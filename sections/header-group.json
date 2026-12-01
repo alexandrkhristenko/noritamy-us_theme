@@ -27,7 +27,8 @@
             "letter_spacing": "normal",
             "case": "none"
           },
-          "blocks": {}
+          "blocks": {},
+          "disabled": true
         },
         "announcement_Ji78WG": {
           "type": "_announcement",
@@ -68,7 +69,6 @@
         "announcement_XXRaty": {
           "type": "_announcement",
           "name": "t:names.announcement",
-          "disabled": true,
           "settings": {
             "text": "Free Shipping | Price Includes All Taxes & Duties",
             "text_uk": "",
