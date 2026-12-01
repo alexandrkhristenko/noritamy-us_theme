@@ -6,11 +6,6 @@
   if localization.country.iso_code == 'GB' and block.settings.text_uk != blank
     assign ann_text = block.settings.text_uk
   endif
-  # Klaviyo popup: GB visitors open the UK form when one is set (UK subscribers must land in the UK list).
-  assign ann_form = block.settings.klaviyo_form_id
-  if localization.country.iso_code == 'GB' and block.settings.klaviyo_form_id_uk != blank
-    assign ann_form = block.settings.klaviyo_form_id_uk
-  endif
 -%}
 {% assign plain_text = ann_text | strip_newlines | strip_html | strip %}
 {%- assign block_index = section.blocks | find_index: 'id', block.id -%}
@@ -37,9 +32,9 @@
     {{ block.shopify_attributes }}
     aria-hidden="{% if block_index == 0 %}false{% else %}true{% endif %}"
   >
-    <p class="announcement-bar__text {% if block.settings.enable_klaviyo_popup and ann_form != blank %}js-klaviyo-announcement{% endif %}"
-       {% if block.settings.enable_klaviyo_popup and ann_form != blank %}
-         data-klaviyo-form-id="{{ ann_form }}"
+    <p class="announcement-bar__text {% if block.settings.enable_klaviyo_popup and block.settings.klaviyo_form_id != blank %}js-klaviyo-announcement{% endif %}"
+       {% if block.settings.enable_klaviyo_popup and block.settings.klaviyo_form_id != blank %}
+         data-klaviyo-form-id="{{ block.settings.klaviyo_form_id }}"
          style="cursor: pointer;"
        {% endif %}
     >
@@ -178,12 +173,6 @@
       "id": "klaviyo_form_id",
       "label": "Klaviyo Form ID",
       "info": "Enter your 6-digit Form ID"
-    },
-    {
-      "type": "text",
-      "id": "klaviyo_form_id_uk",
-      "label": "Klaviyo Form ID (UK visitors)",
-      "info": "Optional. UK visitors open this form instead of the one above."
     },
     {
       "type": "header",
