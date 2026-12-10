@@ -126,7 +126,44 @@
 
   {%- if has_video_1 -%}
     {% assign media_count = media_count | plus: 1 %}
-    {%- if section.settings.mobile_video_1 != blank -%}
+    {%- if section.settings.video_1_file_url != blank -%}
+      {%- comment -%}
+        Slim hero video: plays an .mp4 from Content > Files as uploaded (no Shopify re-encoding)
+        and downloads only the file for the current screen size. The video pickers above still
+        supply the poster images.
+      {%- endcomment -%}
+      {%- liquid
+        assign slim_desktop_url = section.settings.video_1_file_url
+        assign slim_mobile_url = section.settings.mobile_video_1_file_url | default: slim_desktop_url
+        assign slim_desktop_poster = section.settings.video_1.preview_image | image_url: width: 1920
+        if section.settings.mobile_video_1 != blank
+          assign slim_mobile_poster = section.settings.mobile_video_1.preview_image | image_url: width: 1080
+        else
+          assign slim_mobile_poster = slim_desktop_poster
+        endif
+      -%}
+      <link rel="preload" as="image" href="{{ slim_mobile_poster }}" media="(max-width: 749px)" fetchpriority="high">
+      <link rel="preload" as="image" href="{{ slim_desktop_poster }}" media="(min-width: 750px)" fetchpriority="high">
+      <video
+        class="hero__video"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="none"
+        aria-label="{{ section.settings.video_1.alt | escape }}"
+      ></video>
+      <script>
+        (function (v) {
+          var mobile = window.matchMedia('(max-width: 749px)').matches;
+          v.poster = mobile ? {{ slim_mobile_poster | json }} : {{ slim_desktop_poster | json }};
+          v.muted = true;
+          v.src = mobile ? {{ slim_mobile_url | json }} : {{ slim_desktop_url | json }};
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        })(document.currentScript.previousElementSibling);
+      </script>
+    {%- elsif section.settings.mobile_video_1 != blank -%}
       {{
         section.settings.video_1
         | video_tag:
@@ -629,6 +666,20 @@
       "type": "video",
       "id": "mobile_video_1",
       "label": "Mobile video",
+      "visible_if": "{{ section.settings.media_type_1 == 'video' }}"
+    },
+    {
+      "type": "text",
+      "id": "video_1_file_url",
+      "label": "Slim video file URL (desktop)",
+      "info": "Optional. URL of an .mp4 in Content > Files. Plays as uploaded, without Shopify re-encoding. The videos above still give the poster image.",
+      "visible_if": "{{ section.settings.media_type_1 == 'video' }}"
+    },
+    {
+      "type": "text",
+      "id": "mobile_video_1_file_url",
+      "label": "Slim video file URL (mobile)",
+      "info": "Optional. Used on screens under 750px. Empty = the desktop file.",
       "visible_if": "{{ section.settings.media_type_1 == 'video' }}"
     },
     {
