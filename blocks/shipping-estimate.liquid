@@ -6,7 +6,30 @@
 {{ 'shipping-estimate.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'shipping-estimate.js' | asset_url }}" defer="defer"></script>
 
-<shipping-estimate class="shipping-estimate" data-min-days="{{ block.settings.min_days }}" data-max-days="{{ block.settings.max_days }}">
+{% liquid
+  # Each market promises a different delivery window, so the range is set per market.
+  # UK uses the _uk pair, Canada and Australia the _intl pair; an empty field falls back to the default range.
+  assign min_days = block.settings.min_days
+  assign max_days = block.settings.max_days
+  assign intl_countries = 'CA,AU' | split: ','
+  if localization.country.iso_code == 'GB'
+    if block.settings.min_days_uk != blank
+      assign min_days = block.settings.min_days_uk
+    endif
+    if block.settings.max_days_uk != blank
+      assign max_days = block.settings.max_days_uk
+    endif
+  elsif intl_countries contains localization.country.iso_code
+    if block.settings.min_days_intl != blank
+      assign min_days = block.settings.min_days_intl
+    endif
+    if block.settings.max_days_intl != blank
+      assign max_days = block.settings.max_days_intl
+    endif
+  endif
+%}
+
+<shipping-estimate class="shipping-estimate" data-min-days="{{ min_days }}" data-max-days="{{ max_days }}">
   <p class="shipping-estimate__text">
     {{ block.settings.text_prefix }}
     <span class="shipping-estimate__date" data-shipping-date></span>
@@ -36,6 +59,38 @@
       "id": "max_days",
       "label": "Maximum Business Days",
       "default": 8
+    },
+    {
+      "type": "header",
+      "content": "United Kingdom"
+    },
+    {
+      "type": "number",
+      "id": "min_days_uk",
+      "label": "Minimum Business Days (UK)",
+      "info": "Optional. Leave empty to use the default range above."
+    },
+    {
+      "type": "number",
+      "id": "max_days_uk",
+      "label": "Maximum Business Days (UK)",
+      "info": "Optional. Leave empty to use the default range above."
+    },
+    {
+      "type": "header",
+      "content": "Canada & Australia"
+    },
+    {
+      "type": "number",
+      "id": "min_days_intl",
+      "label": "Minimum Business Days (CA and AU)",
+      "info": "Optional. Leave empty to use the default range above."
+    },
+    {
+      "type": "number",
+      "id": "max_days_intl",
+      "label": "Maximum Business Days (CA and AU)",
+      "info": "Optional. Leave empty to use the default range above."
     }
   ],
   "presets": [
