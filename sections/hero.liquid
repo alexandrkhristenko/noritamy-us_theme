@@ -126,7 +126,76 @@
 
   {%- if has_video_1 -%}
     {% assign media_count = media_count | plus: 1 %}
-    {%- if section.settings.mobile_video_1 != blank -%}
+    {%- if section.settings.video_1_file_url != blank -%}
+      {%- comment -%}
+        Slim hero video: plays an .mp4 from Content > Files as uploaded (no Shopify re-encoding)
+        and downloads only the file for the current screen size. The video pickers above must stay
+        filled: has_video_1 depends on video_1, and they supply the poster images.
+
+        <hero-slim-video> is display: contents, so the <video> keeps the hero layout. It is a custom
+        element rather than a one-off inline script so that it also runs when the theme editor
+        re-renders the section. With prefers-reduced-motion or Save-Data the video is not loaded and
+        the poster stays. Without JavaScript the <noscript> poster image is shown.
+      {%- endcomment -%}
+      {%- liquid
+        assign slim_desktop_url = section.settings.video_1_file_url
+        assign slim_mobile_url = section.settings.mobile_video_1_file_url | default: slim_desktop_url
+        assign slim_desktop_poster = section.settings.video_1.preview_image | image_url: width: 1920
+        if section.settings.mobile_video_1 != blank
+          assign slim_mobile_poster = section.settings.mobile_video_1.preview_image | image_url: width: 1080
+        else
+          assign slim_mobile_poster = slim_desktop_poster
+        endif
+        assign slim_alt = section.settings.video_1.alt | escape
+      -%}
+      <link rel="preload" as="image" href="{{ slim_mobile_poster }}" media="(max-width: 749px)" fetchpriority="high">
+      <link rel="preload" as="image" href="{{ slim_desktop_poster }}" media="(min-width: 750px)" fetchpriority="high">
+      <hero-slim-video
+        style="display: contents;"
+        data-desktop-src="{{ slim_desktop_url | escape }}"
+        data-mobile-src="{{ slim_mobile_url | escape }}"
+        data-desktop-poster="{{ slim_desktop_poster }}"
+        data-mobile-poster="{{ slim_mobile_poster }}"
+      >
+        <video
+          class="hero__video"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="none"
+          aria-label="{{ slim_alt }}"
+        ></video>
+        <noscript>
+          <picture>
+            <source media="(max-width: 749px)" srcset="{{ slim_mobile_poster }}">
+            <img class="hero__image" src="{{ slim_desktop_poster }}" alt="{{ slim_alt }}">
+          </picture>
+        </noscript>
+      </hero-slim-video>
+      <script>
+        if (!customElements.get('hero-slim-video')) {
+          customElements.define(
+            'hero-slim-video',
+            class extends HTMLElement {
+              connectedCallback() {
+                var video = this.querySelector('video');
+                if (!video || video.getAttribute('src')) return;
+                var mobile = window.matchMedia('(max-width: 749px)').matches;
+                video.poster = mobile ? this.dataset.mobilePoster : this.dataset.desktopPoster;
+                var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                var saveData = navigator.connection && navigator.connection.saveData;
+                if (reducedMotion || saveData) return;
+                video.muted = true;
+                video.src = mobile ? this.dataset.mobileSrc : this.dataset.desktopSrc;
+                var playing = video.play();
+                if (playing && playing.catch) playing.catch(function () {});
+              }
+            }
+          );
+        }
+      </script>
+    {%- elsif section.settings.mobile_video_1 != blank -%}
       {{
         section.settings.video_1
         | video_tag:
@@ -629,6 +698,20 @@
       "type": "video",
       "id": "mobile_video_1",
       "label": "Mobile video",
+      "visible_if": "{{ section.settings.media_type_1 == 'video' }}"
+    },
+    {
+      "type": "text",
+      "id": "video_1_file_url",
+      "label": "Slim video file URL (desktop)",
+      "info": "Optional. Link of an .mp4 in Content > Files (cdn.shopify.com/videos/c/o/v/...). Plays as uploaded, without Shopify re-encoding. Keep the videos above filled: they give the poster images, and without them this file is not used.",
+      "visible_if": "{{ section.settings.media_type_1 == 'video' }}"
+    },
+    {
+      "type": "text",
+      "id": "mobile_video_1_file_url",
+      "label": "Slim video file URL (mobile)",
+      "info": "Optional. Link of an .mp4 in Content > Files, used on screens under 750px. Empty = the desktop file.",
       "visible_if": "{{ section.settings.media_type_1 == 'video' }}"
     },
     {
