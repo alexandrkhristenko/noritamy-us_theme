@@ -99,6 +99,8 @@
         "mobile_image": "shopify://shop_images/WhatsApp_Image_2026-11-01_at_11.33.44.jpg",
         "video_1": "shopify://files/videos/noritamy-us-banner-desktop-slim.mp4",
         "mobile_video_1": "shopify://files/videos/noritamy-us-banner-mobile-slim.mp4",
+        "video_1_file_url": "https://cdn.shopify.com/videos/c/o/v/5abb8e6f2c8c4dc9b6640a24c3b63072.mp4",
+        "mobile_video_1_file_url": "https://cdn.shopify.com/videos/c/o/v/5bd4370551564d109111cfaddab808de.mp4",
         "media_type_2": "image",
         "content_direction": "column",
         "vertical_on_mobile": false,
