@@ -1,13 +1,12 @@
 function initSizeValidation() {
-  const sizeSelects = Array.from(document.querySelectorAll('.variant-option__select[name="options[Size]"], .variant-option__select[name="options[Ring size]"], .variant-option__select[name="options[Ring Size]"], .variant-option__select[name="options[Размер]"], .variant-option__select[name="options[מידה]"], .variant-option__select[name="options[גודל]"]'));
+  const sizeSelects = Array.from(document.querySelectorAll('.variant-option__select.js-size-select, .variant-option__select[name="options[Size]"], .variant-option__select[name="options[Ring size]"], .variant-option__select[name="options[Ring Size]"], .variant-option__select[name="options[Размер]"], .variant-option__select[name="options[מידה]"], .variant-option__select[name="options[גודל]"]'));
   if (sizeSelects.length === 0) return;
 
   const isHebrew = document.documentElement.lang.startsWith('he');
-  console.log('isHebrew', isHebrew);
   const buttonText = isHebrew ? "בחרי מידה" : "Choose Size";
   const errorText = isHebrew ? "יש צורך במידת טבעת" : "Choose Size";
 
-  const selectPlaceholder = isHebrew ? "יש צורך במידת טבעת" : "Choose a size";
+  const selectPlaceholder = isHebrew ? "בחירת מידה" : "Choose a size";
 
   // Always force the "Choose a size" option on page load
   sizeSelects.forEach(select => {
@@ -177,6 +176,30 @@ function initSizeValidation() {
         }
       });
     });
+  });
+
+  // Choosing a material before a size re-renders the picker with the first size of that material selected, although
+  // nobody chose it: the dropdown read "3" while the button still asked for a size, and size 3 could not be picked
+  // because it already looked picked. Until the customer picks a size, the dropdown goes back to "Choose a size".
+  sectionMap.forEach((data) => {
+    const picker = data.selects[0].closest('variant-picker');
+    if (!picker) return;
+    const picked = new Set();
+    const sizeSelectsNow = () => Array.from(picker.querySelectorAll('select')).filter(s => s.querySelector('option[data-option-value-id="unselected"]'));
+
+    picker.addEventListener('change', (e) => {
+      if (e.target.matches('select') && e.target.value !== '' && sizeSelectsNow().includes(e.target)) picked.add(e.target.name);
+    }, true);
+
+    new MutationObserver(() => {
+      const current = sizeSelectsNow();
+      if (current.length === 0) return;
+      current.forEach(select => {
+        if (!picked.has(select.name) && select.value !== '') select.value = '';
+      });
+      data.selects = current;
+      updateSectionUI(data);
+    }).observe(picker, { childList: true, subtree: true, attributes: true, attributeFilter: ['selected', 'data-variant-id'] });
   });
 
   const observer = new MutationObserver((mutations) => {

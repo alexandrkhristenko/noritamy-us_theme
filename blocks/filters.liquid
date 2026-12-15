@@ -432,7 +432,8 @@
                         assign is_active = true
                       endif
 
-                      render 'price-filter', filter: filter, filter_style: 'vertical', should_render_clear: false, autofocus: should_autofocus
+                      # no autofocus on the price fields: on phones it opened the keyboard over the drawer (QA 2026-12-08 #4)
+                      render 'price-filter', filter: filter, filter_style: 'vertical', should_render_clear: false, autofocus: false
                     -%}
                   {% else %}
                     {% liquid

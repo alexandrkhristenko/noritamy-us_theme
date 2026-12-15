@@ -1,0 +1,18 @@
+{%- doc -%}
+  Makeover: accepted payment methods under the checkout button (icons only, no copy).
+{%- enddoc -%}
+{%- liquid
+  assign is_he = false
+  if request.locale.iso_code == 'he'
+    assign is_he = true
+  endif
+-%}
+<div class="nt-cart-assurance">
+  {%- if shop.enabled_payment_types.size > 0 -%}
+    <div class="nt-cart-assurance__pay" aria-label="{% if is_he %}אמצעי תשלום{% else %}Payment methods{% endif %}">
+      {%- for type in shop.enabled_payment_types limit: 6 -%}
+        {{ type | payment_type_svg_tag: class: 'nt-pay-icon' }}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>

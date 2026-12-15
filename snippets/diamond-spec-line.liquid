@@ -1,0 +1,27 @@
+{%- comment -%}
+  One value cell of the diamond-spec table (blocks/diamond-spec.liquid).
+  Params: v (variant), field ('count' | 'weight' | 'breakdown' | 'gem'), he (bool)
+  Values: variant metafields written by internal-manager scripts/set-diamond-spec-metafields.ts
+  (source: ANNOORY Price list sheet). Text metafields are stored in the store's own language.
+{%- endcomment -%}
+{%- case field -%}
+  {%- when 'count' -%}
+    {{- v.metafields.custom.lab_diamond_count.value -}}
+  {%- when 'weight' -%}
+    {%- liquid
+      assign ct = v.metafields.custom.total_diamond_weight_ct.value | append: ''
+      if ct contains '.'
+        assign ct_parts = ct | split: '.'
+        if ct_parts[1].size == 1
+          assign ct = ct | append: '0'
+        endif
+      elsif ct != blank
+        assign ct = ct | append: '.00'
+      endif
+    -%}
+    {%- if he -%}{{ ct }} קראט{%- else -%}{{ ct }} ct{%- endif -%}
+  {%- when 'breakdown' -%}
+    {{- v.metafields.custom.diamond_breakdown.value -}}
+  {%- when 'gem' -%}
+    {{- v.metafields.custom.gemstone_detail.value -}}
+{%- endcase -%}

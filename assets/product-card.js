@@ -214,6 +214,8 @@ export class ProductCard extends Component {
 
         slide.hidden = slide.getAttribute('slide-id') !== selectedImageId;
       }
+      // the selected variant's image was hidden when the swatch moved to it: move to it now that it is shown
+      slideshow.select({ id: selectedImageId }, undefined, { animate: false });
     }
   }
 
@@ -255,7 +257,25 @@ export class ProductCard extends Component {
     if (!slideshow) return;
 
     this.resetVariant.cancel();
+    // A variant's image slide stays hidden until its variant is selected, and the variant update that
+    // reveals it only arrives after a fetch. Selecting a hidden slide showed an empty (zero-height) slide or
+    // a neighbour, so reveal the target variant slide (and hide the other variant slides) first.
+    this.#showVariantSlide(String(id));
     slideshow.select({ id }, undefined, { animate: false });
+  }
+
+  /**
+   * Shows the variant-image slide with this media id and hides the other variant-image slides.
+   * @param {string} id - The media id of the slide to show.
+   */
+  #showVariantSlide(id) {
+    const slides = this.refs.slideshow?.refs.slides ?? [];
+    const target = slides.find((slide) => slide.getAttribute('slide-id') === id);
+    if (!target || target.getAttribute('variant-image') == null) return;
+    for (const slide of slides) {
+      if (slide.getAttribute('variant-image') == null) continue;
+      slide.hidden = slide !== target;
+    }
   }
 
   /**
@@ -303,6 +323,10 @@ export class ProductCard extends Component {
     const { slideshow } = this.refs;
 
     if (!slideshow) return;
+
+    // previewing another swatch hid the selected variant's image slide: show it again before moving back
+    const selectedMediaId = this.variantPicker?.selectedOption?.dataset.optionMediaId;
+    if (selectedMediaId) this.#showVariantSlide(selectedMediaId);
 
     const defaultSlide = slideshow.defaultSlide;
     const slideId = defaultSlide?.getAttribute('slide-id');

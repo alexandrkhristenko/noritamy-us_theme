@@ -1,0 +1,36 @@
+{%- doc -%}
+  One image inside a media row tile (snippets/nt-media-row.liquid).
+  With a crop the tile shows only that region of the image, so the piece fills the tile (packshot) or the photo is
+  framed on the piece (on-body photo). The region is cut by the Shopify CDN, so it loads sharp and no bigger than needed.
+  Crops come from the product metafield veridian.media_row_crops (set by a script, per image): { "<media id>": [left, top, width, height] } in source pixels, 4:5.
+  Without a crop: the whole image, as before.
+
+  @param {object} media - The image media
+  @param {object} [crop] - [left, top, width, height] in source pixels
+  @param {string} alt - Alt text
+{%- enddoc -%}
+{%- if crop and crop.size == 4 -%}
+  {%- liquid
+    assign c_l = crop[0]
+    assign c_t = crop[1]
+    assign c_w = crop[2]
+    assign c_h = crop[3]
+  -%}
+  {%- comment -%} srcset widths never claim more pixels than the region has (the CDN does not upscale) {%- endcomment -%}
+  {%- capture srcset -%}
+    {{- media | image_url: width: 450, crop: 'region', crop_left: c_l, crop_top: c_t, crop_width: c_w, crop_height: c_h }} {{ c_w | at_most: 450 }}w
+    {%- if c_w > 450 %}, {{ media | image_url: width: 900, crop: 'region', crop_left: c_l, crop_top: c_t, crop_width: c_w, crop_height: c_h }} {{ c_w | at_most: 900 }}w{% endif -%}
+    {%- if c_w > 900 %}, {{ media | image_url: width: 1350, crop: 'region', crop_left: c_l, crop_top: c_t, crop_width: c_w, crop_height: c_h }} {{ c_w | at_most: 1350 }}w{% endif -%}
+  {%- endcapture -%}
+  <img
+    src="{{ media | image_url: width: 900, crop: 'region', crop_left: c_l, crop_top: c_t, crop_width: c_w, crop_height: c_h }}"
+    srcset="{{ srcset }}"
+    sizes="33vw"
+    width="{{ c_w }}"
+    height="{{ c_h }}"
+    loading="lazy"
+    alt="{{ alt | escape }}"
+  >
+{%- else -%}
+  {{ media | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '33vw', alt: alt }}
+{%- endif -%}

@@ -18,7 +18,7 @@
         display: inline-block;
     }
 
-    .breadcrumbs__item:not(:last-child):after {
+    .breadcrumbs__item:has(~ .breadcrumbs__item):after {
         content: '/';
         display: inline-block;
         outline: none;
@@ -29,11 +29,7 @@
     .breadcrumbs__link {
         text-decoration: underline;
        
-{% if request.locale.iso_code == 'he' %}
-     font-family: Rubik;
-{% else %}
-        font-family: Montserrat;
-        {% endif %}
+font-family: var(--font-body--family);
         font-weight: 400;
         font-size: 11px;
         line-height: 13px;

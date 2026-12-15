@@ -11,7 +11,8 @@ window.RING_SIZER_COUNTRY = {{ localization.country.iso_code | json }};
 window.RING_SIZER_NOLANG = "1";
 window.RING_SIZER_SHOP_URL = {{ collections.rings.url | default: "/collections/rings" | json }};
 window.RING_SIZER_WHATSAPP = "972544559091";
-window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/refund-policy" | json }};</script>
+window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/refund-policy" | json }};
+window.RING_SIZER_HOME = {{ routes.root_url | json }};</script>
 {% raw %}
 <style>
   /* Palette and type lifted from the live Noritamy storefront: Oswald headings, Montserrat
@@ -19,7 +20,7 @@ window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/r
      schemes. Hebrew switches to Rubik, which is what the storefront itself uses, because
      neither Oswald nor Montserrat carries Hebrew glyphs. */
   :root {
-    --bg: #ffffff; --surface: #f8f8f8; --ink: #1e1f21; --line: #eae8e6;
+    --bg: #ffffff; --surface: #f5f5f5; --ink: #141414; --line: #e5e5e5; /* DS 2.0 palette */
     --muted: rgba(30,31,33,.55); --accent: #7d5449; --disc-fill: #4cc9e8; --rim-color: #101010; --rim-dark: #ffffff;
     --head: "Oswald", "Helvetica Neue", Arial, sans-serif;
     --body: "Montserrat", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
@@ -67,6 +68,8 @@ window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/r
   .nav::before { content: "‹"; font-size: 17px; margin-inline-end: 5px; vertical-align: -1px; }
   html[dir="rtl"] .nav::before { content: "›"; }
   .nav[hidden] { display: none; }
+  a.nav { text-decoration: none; }
+  #s-desktop { position: relative; }
   /* Fixed, not inside a step's header: a Hebrew speaker who lands on the measuring screen
      still has to be able to switch. */
   .lang { position: fixed; top: 2px; inset-inline-end: 58px; z-index: 5; background: none;
@@ -216,6 +219,9 @@ window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/r
   .minor button, .linkish { background: none; border: 0; color: var(--muted); font: 300 11.5px var(--body);
     letter-spacing: .04em; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
   .linkish { display: block; width: 100%; margin-top: 10px; }
+  /* Pill buttons, as everywhere else on the site (QA 2026-12-08) */
+  button.primary, button.ghost, .wa.cta { border-radius: 999px; }
+  .methods { border-radius: 999px; overflow: hidden; }
   /* The store's own WhatsApp bubble is a theme element, and this tool covers the viewport, so
      the bubble is underneath it and unreachable. Same number, our own doorway. */
   .wa.cta { border: 1px solid #25d366; text-decoration: none; margin-top: 12px;
@@ -316,6 +322,7 @@ window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/r
     color: #b9b2a6; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     white-space: pre-wrap; word-break: break-all; margin: 0; direction: ltr; text-align: left; }
   #dbg[hidden] { display: none; }
+  #dbg-toggle[hidden] { display: none !important; }
   #dbg b { color: #f0e9dd; font-weight: 400; }
 </style>
 
@@ -323,6 +330,7 @@ window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/r
   <!-- STEP 1: calibrate -->
   <section class="step on" id="s-cal">
     <header>
+      <a class="nav js-home" id="c-home" href="/" data-t="toSite"></a>
       <div class="pips"><i class="pip on"></i><i class="pip"></i><i class="pip"></i></div>
       <h1 data-t="calTitle"></h1>
       <p class="sub" id="cal-sub"></p>
@@ -451,6 +459,7 @@ window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/r
 
   <!-- shown INSTEAD of everything above when this is not a phone -->
   <section class="step" id="s-desktop">
+    <a class="nav js-home" href="/" data-t="toSite"></a>
     <div class="desk">
       <div class="phone-glyph"></div>
       <h1 data-t="dtTitle"></h1>
@@ -461,7 +470,7 @@ window.RING_SIZER_POLICY_URL = {{ shop.refund_policy.url | default: "/policies/r
   </section>
 
   <button class="lang" id="lang-toggle"></button>
-  <button class="linkish" id="dbg-toggle">2fd1b85</button>
+  <button class="linkish" id="dbg-toggle" hidden>2fd1b85</button>
   <pre id="dbg" hidden></pre>
 </div>
 
@@ -910,6 +919,7 @@ if (EMBEDDED) trustFramedViewport(true);
 const T = {
   lang:        { en: "עברית", he: "English" },
   back:        { en: "Back", he: "חזרה" },
+  toSite:      { en: "Back to site", he: "חזרה לאתר" },
   calTitle:    { en: "Your phone", he: "הטלפון שלך" },
   mDevice:     { en: "My phone", he: "הטלפון שלי" },
   mCard:       { en: "Bank card", he: "כרטיס אשראי" },
@@ -1637,6 +1647,7 @@ $("m-invert").addEventListener("click", () => {
 });
 $("m-back").addEventListener("click", () => go("s-cal"));
 $("m-nav").addEventListener("click", () => go("s-cal"));
+document.querySelectorAll(".js-home").forEach((a) => { a.href = window.RING_SIZER_HOME || "/"; });
 $("m-next").addEventListener("click", () => { if (innerMm > 0) showResult(); });
 
 if (window.visualViewport) {
@@ -1750,6 +1761,8 @@ function go(id) {
 }
 
 $("dbg-toggle")?.addEventListener("click", () => { $("dbg").hidden = !$("dbg").hidden; dumpDebug(); });
+// The build id is for support screenshots only: shown with ?debug in the URL, never to shoppers (QA 2026-12-08)
+if (/[?&]debug/.test(location.search) && $("dbg-toggle")) $("dbg-toggle").hidden = false;
 $("dbg")?.addEventListener("click", (e) => {
   if (e.target.id !== "swap-store") return;
   CAT = CAT === CATALOGUE.us ? CATALOGUE.il : CATALOGUE.us;

@@ -1,0 +1,56 @@
+{%- comment -%}
+  Reviews block (Pelle "thousands of customers chose us" pattern) built only from Judge.me data:
+  average rating and count from the shop metafields, then the latest reviews from Judge.me's reviews_grid
+  metafield as cards; each product review opens its product. "View all" opens every review
+  (templates/page.reviews.json, shown on the contact page with ?view=reviews until a real reviews page exists).
+  Heading = the existing Judge.me widget title in each language.
+{%- endcomment -%}
+{%- liquid
+  assign jm = shop.metafields.judgeme
+  assign rating = jm.all_reviews_rating | default: jm.shop_reviews_rating
+  assign count = jm.all_reviews_count | default: jm.shop_reviews_count
+  assign grid = jm.reviews_grid.value
+  assign list = grid.all_reviews.reviews
+  assign is_he = false
+  if request.locale.iso_code == 'he'
+    assign is_he = true
+  endif
+  assign all_url = routes.root_url | append: '/pages/contact?view=reviews' | replace: '//', '/'
+-%}
+{%- if count != blank and count != '0' -%}
+<section class="nt-reviews">
+  <div class="page-width">
+    <header class="nt-reviews__head">
+      <h2 class="nt-reviews__title">{% if is_he %}ביקורות לקוחות{% else %}Customer Reviews{% endif %}</h2>
+      <p class="nt-reviews__summary">
+        <span class="nt-stars" aria-hidden="true">★★★★★</span>
+        <span class="num">{{ rating }}</span>
+      </p>
+    </header>
+    {%- if list.size > 0 -%}
+      <div class="nt-rgrid">
+        {%- assign shown = 0 -%}
+        {%- for review in list -%}
+          {%- if review.body == blank -%}{%- continue -%}{%- endif -%}
+          {% render 'nt-review-card', review: review %}
+          {%- assign shown = shown | plus: 1 -%}
+          {%- if shown >= section.settings.limit -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div class="nt-reviews__more"><a class="nt-pcard__btn nt-pcard__btn--wide" href="{{ all_url }}">{%- if is_he -%}{% render 'nt-all-label', title: 'ביקורות' %}{%- else -%}{% render 'nt-all-label', title: 'reviews' %}{%- endif -%}</a></div>
+    {%- else -%}
+      <div class="nt-reviews__carousel">{{ jm.featured_carousel }}</div>
+    {%- endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "NT reviews",
+  "settings": [
+    { "type": "range", "id": "limit", "label": "Reviews", "min": 3, "max": 12, "step": 1, "default": 6 }
+  ],
+  "presets": [{ "name": "NT reviews" }]
+}
+{% endschema %}

@@ -1,0 +1,37 @@
+{%- doc -%}
+  Plain-text excerpt of rich text (a product or collection description) for a short teaser.
+  strip_html alone glued words across <br> and paragraphs ("שלנו,ANNOORY") and kept &nbsp; (double spaces), and
+  truncatewords put its "..." after a sentence's own period ("לליבך....") (QA 2026-12-08 #23, #25).
+  Here line breaks and paragraphs become one space, runs of spaces collapse, and a cut text ends in one "...".
+
+  @param {string} text - Rich text (HTML)
+  @param {number} [words] - Maximum number of words, default 30
+  @param {boolean} [whole_sentences] - When the text is cut, end at the last full sentence that fits instead of "..."
+{%- enddoc -%}
+{%- liquid
+  assign max_words = words | default: 30
+  # raw newlines become <br>; then a space before every <br ...> (any attributes, e.g. data-mce-fragment) and every
+  # closing paragraph / list item, so no two words are glued once the tags are stripped
+  assign plain = text | newline_to_br | replace: '&nbsp;', ' ' | replace: '<br', ' <br' | replace: '</p>', ' </p>' | replace: '</li>', ' </li>' | strip_html
+  # split on ' ' splits on any run of whitespace, newlines included, so words on separate lines stay apart
+  assign parts = plain | split: ' '
+  if parts.size > max_words
+    assign out = parts | slice: 0, max_words | join: ' '
+    assign sentences = out | split: '. '
+    if whole_sentences and sentences.size > 1
+      assign tail = sentences | last | size
+      assign keep = out.size | minus: tail | minus: 1
+      assign out = out | slice: 0, keep
+    else
+      assign last = out | slice: -1
+      if last == '.' or last == ',' or last == ';' or last == ':'
+        assign keep = out.size | minus: 1
+        assign out = out | slice: 0, keep
+      endif
+      assign out = out | append: '...'
+    endif
+  else
+    assign out = parts | join: ' '
+  endif
+  echo out
+-%}

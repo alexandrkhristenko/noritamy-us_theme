@@ -16,7 +16,8 @@
     {% endif %}
 
     {% capture heading_text %}
-      <h3>{{ heading_text }}</h3>
+      {%- comment -%} The page's main heading is an H1 (QA 2026-12-08 #13); class h3 keeps the size it had {%- endcomment -%}
+      <h1 class="h3">{{ heading_text }}</h1>
     {% endcapture %}
 
     {% content_for 'block', id: 'heading', type: '_heading', text: heading_text %}

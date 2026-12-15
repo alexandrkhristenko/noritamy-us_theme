@@ -59,6 +59,11 @@
 {% endif %}
 
 {% liquid
+  # Draft A: collection grids are 3 columns from 990px (nt-draft-a.css); the autofill estimate above assumes 4
+  # at 1408px+ and fetched images a quarter too small for the card.
+  if template.name == 'collection' and section.settings.product_card_size
+    assign image_sizes = '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+  endif
   assign product = closest.product
 
   assign lazy_image_sizes = 'auto, ' | append: image_sizes

@@ -1,0 +1,17 @@
+{%- comment -%}
+  Black strip under the hero. noritamy.com: the promises already used on the product page. Installments are a
+  US offer (Shop Pay), so other markets get their own delivery line.
+{%- endcomment -%}
+{%- liquid
+  assign nt_country = localization.country.iso_code
+-%}
+<div class="nt-strip">
+  {%- case nt_country -%}
+    {%- when 'US', 'IL' -%}Free Shipping · Up to 12 Installments · 1 Year Warranty
+    {%- when 'GB' -%}Free UK delivery, duties paid · 1 Year Warranty
+    {%- else -%}Free delivery, duties paid · 1 Year Warranty
+  {%- endcase -%}
+</div>
+{% schema %}
+{ "name": "NT strip", "settings": [], "presets": [{ "name": "NT strip" }] }
+{% endschema %}

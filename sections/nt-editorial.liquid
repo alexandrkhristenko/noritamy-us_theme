@@ -1,0 +1,69 @@
+{%- comment -%}
+  Makeover: editorial split, large image beside existing content.
+  Content comes from a collection (title, description, link) or from heading/text settings
+  that hold copy already published elsewhere on the site. No copy of its own.
+  Tones: 'paper' / 'tile' / 'ink'. Image side can be flipped.
+{%- endcomment -%}
+{%- liquid
+  assign is_he = false
+  if request.locale.iso_code == 'he'
+    assign is_he = true
+  endif
+  assign c = section.settings.collection
+  if c != blank
+    assign heading = c.title
+    assign text = c.description
+    assign link = c.url
+    capture cta
+      render 'nt-all-label', title: c.title
+    endcapture
+  else
+    if is_he
+      assign heading = section.settings.heading_he
+      assign text = section.settings.text_he
+    else
+      assign heading = section.settings.heading_en
+      assign text = section.settings.text_en
+    endif
+    assign link = section.settings.link
+    assign cta = 'content.read_more' | t | remove: '...'
+    if is_he and section.settings.cta_he != blank
+      assign cta = section.settings.cta_he
+    elsif is_he == false and section.settings.cta_en != blank
+      assign cta = section.settings.cta_en
+    endif
+  endif
+  assign image = section.settings.image | default: c.image
+-%}
+<section class="nt-editorial nt-editorial--{{ section.settings.tone }}{% if section.settings.flip %} nt-editorial--flip{% endif %}">
+  <div class="nt-editorial__media">
+    {%- if image != blank -%}
+      {{ image | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 50vw, 100vw', widths: '600, 900, 1200, 1600' }}
+    {%- endif -%}
+  </div>
+  <div class="nt-editorial__body">
+    <h2 class="nt-display">{{ heading }}</h2>
+    {%- if text != blank -%}<div class="nt-editorial__text">{{ text }}</div>{%- endif -%}
+    {%- if link != blank -%}<a class="nt-link" href="{{ link }}">{{ cta }}</a>{%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "NT editorial",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "collection", "id": "collection", "label": "Collection (uses its title, description, link)" },
+    { "type": "select", "id": "tone", "label": "Tone", "default": "paper", "options": [{ "value": "paper", "label": "Paper" }, { "value": "ink", "label": "Ink" }, { "value": "tile", "label": "Sand" }] },
+    { "type": "checkbox", "id": "flip", "label": "Image on the other side", "default": false },
+    { "type": "text", "id": "heading_he", "label": "Heading (he)" },
+    { "type": "richtext", "id": "text_he", "label": "Text (he)" },
+    { "type": "text", "id": "heading_en", "label": "Heading (en)" },
+    { "type": "richtext", "id": "text_en", "label": "Text (en)" },
+    { "type": "text", "id": "cta_he", "label": "Link text (he), only existing site copy" },
+    { "type": "text", "id": "cta_en", "label": "Link text (en), only existing site copy" },
+    { "type": "url", "id": "link", "label": "Link" }
+  ],
+  "presets": [{ "name": "NT editorial" }]
+}
+{% endschema %}

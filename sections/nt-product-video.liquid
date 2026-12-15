@@ -1,0 +1,27 @@
+{%- comment -%}
+  Draft A: one product told by its own video, in the collection feature band layout (Design System):
+  the product's first video at 4:5 beside a mist panel with the product's title, the start of its
+  description and its price. The video and the title open the product.
+  No copy of its own: everything is the product's.
+{%- endcomment -%}
+{%- assign pv = section.settings.product -%}
+{%- if pv != blank -%}
+{%- assign pv_video = pv.media | where: 'media_type', 'video' | first -%}
+{%- if pv_video != blank -%}
+<section class="nt-fband nt-fband--video page-width">
+  <a class="nt-fband__photo" href="{{ pv.url }}" aria-label="{{ pv.title | escape }}">
+    {{ pv_video | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: '1200x' }}
+  </a>
+  <div class="nt-fband__panel">
+    <h2 class="nt-fband__title"><a href="{{ pv.url }}">{{ pv.title }}</a></h2>
+    {%- if pv.description != blank -%}<p class="nt-fband__desc">{% render 'nt-plain-excerpt', text: pv.description, words: 30 %}</p>{%- endif -%}
+    <span class="nt-fband__price nt-fband__price--lead">{% render 'price', product_resource: pv, show_unit_price: false %}</span>
+  </div>
+</section>
+{%- endif -%}
+{%- endif -%}
+{% schema %}
+{ "name": "NT product video", "settings": [
+  { "type": "product", "id": "product", "label": "Product (its first video is shown)" } ],
+  "presets": [{ "name": "NT product video" }] }
+{% endschema %}

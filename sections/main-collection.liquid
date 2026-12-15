@@ -73,8 +73,53 @@
         {% render 'product-grid', section: section, children: children, products: products, paginate: paginate %}
       {% endpaginate %}
     {% else %}
-      {% paginate collection.products by 24 %}
+      {%- liquid
+        # Draft A: the editorial tile is one product-sized cell (2026-11-16, was 2 x 2), so a collection that
+        # shows it pages by 35: 35 + 1 = 36 cells fill full rows at 2, 3 and 4 columns. Same size on every page.
+        assign nt_per_page = 24
+        if collection.image != blank and collection.metafields.custom.story_card.value == blank
+          capture nt_tile_check
+            render 'nt-grid-editorial', collection: collection, check: true
+          endcapture
+          if nt_tile_check contains '1'
+            assign nt_per_page = 35
+            # An active filter hides the tile on every page, so the grid is products only: 36 keeps full rows.
+            # The filter state is the same on every page of a filtered listing, so the page size stays uniform.
+            for filter in collection.filters
+              if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
+                assign nt_per_page = 36
+              endif
+            endfor
+          endif
+        endif
+      -%}
+      {% paginate collection.products by nt_per_page %}
+        {%- liquid
+          # Story card (snippets/collection-story-card.liquid): page 1 only, hidden while filters are active
+          assign story = collection.metafields.custom.story_card.value
+          assign story_after = 0
+          if story and story.image.value and paginate.current_page == 1
+            assign story_after = story.position.value | default: 4 | at_least: 1
+            for filter in collection.filters
+              if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
+                assign story_after = 0
+              endif
+            endfor
+          endif
+        -%}
+        {%- liquid
+          assign nt_editorial = false
+          if story_after == 0 and paginate.current_page == 1 and collection.image != blank
+            assign nt_editorial = true
+            for filter in collection.filters
+              if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
+                assign nt_editorial = false
+              endif
+            endfor
+          endif
+        -%}
         {% capture children %}
+          {%- if nt_editorial -%}{% render 'nt-grid-editorial', collection: collection %}{%- endif -%}
           {% for product in collection.products %}
           {%- liquid
             assign served_position = paginate.current_offset | plus: forloop.index
@@ -107,6 +152,10 @@
             {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
             {% # theme-check-enable %}
           </li>
+          {%- comment -%} Pages after the first have no opening tile: closing one fills the 36th cell of a full page. {%- endcomment -%}
+          {%- if forloop.last and forloop.length == 35 and nt_per_page == 35 and paginate.current_page > 1 -%}
+            {% render 'nt-grid-editorial', collection: collection, lazy: true %}
+          {%- endif -%}
         {% endfor %}
         {% endcapture %}
         {% render 'product-grid',

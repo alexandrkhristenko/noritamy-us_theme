@@ -1,0 +1,2408 @@
+/* Draft A styles in one file (was six render-blocking stylesheets, loaded in this order):
+   noritamy-type, noritamy-makeover, noritamy-editorial, nt-ds, nt-pelle, nt-ds2.
+   Each part keeps its original header; order matters, later parts override earlier ones.
+
+   Selector cost: Chrome files a rule under the class / tag / id of its rightmost part and only
+   tests it on matching elements. A rule ending in :is(...), [class*=...] or * is tested on every
+   element of the page, and an :is(...) ancestor defeats the fast ancestor check. With ~170 such
+   rules the collection page spent 3.5 s (4x CPU) on style recalcs vs 0.9 s live. So:
+   - :is() lists are written out as plain selector lists;
+   - :not(._) / :not(#_) / :not(nt-_) pad an entry to the specificity the :is() version had
+     (:is takes its strongest argument). No element has those, so they never change a match;
+   - where an entry carries more type selectors than that, html / body go into :where() (they
+     match for every element anyway) so the padding can land on the exact specificity;
+   - no [class*=...] substrings where the real class names are known.
+   Keep new rules in the same shape. */
+
+/* ==== noritamy-type.css ==== */
+/* ==========================================================================
+   Noritamy type system: the last stylesheet, so it settles every older
+   override (noritamy-overrides.css, noritamy-polish.css, inline section CSS).
+   Tokens: snippets/noritamy-type-tokens.liquid
+
+   Rules of the system
+   1. One font stack everywhere: Jost (Latin) + Assistant (Hebrew).
+   2. Two weights: 400 and 500. Bold only inside running text (<strong>).
+   3. Uppercase + tracking only on small labels (nav, buttons, eyebrows,
+      badges). Titles and product names are never uppercase.
+   4. Sizes come from the 7-step scale, nothing in between.
+   ========================================================================== */
+
+/* ---- 1. One font stack ------------------------------------------------- */
+html body, html body :where(*:not(.jdgm-star, [class*='icon'], i, code, pre)) {
+  font-family: var(--nt-font) !important;
+}
+
+html body {
+  font-size: var(--nt-size-body);
+  line-height: var(--nt-lh-body);
+  font-weight: var(--nt-weight-regular);
+  letter-spacing: 0;
+}
+
+html body b, html body strong { font-weight: 600; }
+
+/* ---- 2. Headings ------------------------------------------------------- */
+:where(html) :where(body) h1:not(._):not(nt-_), html body .h1, html body .text-block.h1 > * {
+  font-size: var(--nt-size-display) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  line-height: var(--nt-lh-title) !important;
+  letter-spacing: var(--nt-track-title) !important;
+  text-transform: none !important;
+}
+
+:where(html) :where(body) h2:not(._):not(nt-_), html body .h2, html body .text-block.h2 > * {
+  font-size: var(--nt-size-title) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  line-height: var(--nt-lh-title) !important;
+  letter-spacing: var(--nt-track-title) !important;
+  text-transform: none !important;
+}
+
+:where(html) :where(body) h3:not(._):not(nt-_), html body .h3, html body .text-block.h3 > * {
+  font-size: var(--nt-size-sub) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  line-height: 1.3 !important;
+  letter-spacing: var(--nt-track-title) !important;
+  text-transform: none !important;
+}
+
+/* h4-h6 are eyebrows: small, uppercase, tracked */
+:where(html) :where(body) h4:not(._):not(nt-_),
+:where(html) :where(body) h5:not(._):not(nt-_),
+:where(html) :where(body) h6:not(._):not(nt-_),
+html body .h4,
+html body .h5,
+html body .h6,
+html body .text-block.h4 > *,
+html body .text-block.h5 > *,
+html body .text-block.h6 > *,
+html body .featured-collections__subheading,
+html body .story-card__eyebrow,
+html body .gcr__how-title {
+  font-size: var(--nt-size-label) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  line-height: 1.5 !important;
+  letter-spacing: var(--nt-track-label) !important;
+  text-transform: uppercase !important;
+}
+
+/* Theme-editor "custom" sizes are snapped server-side (typography-style.liquid);
+   make sure the snapped value is the one used. */
+html body .text-block.custom-font-size, html body .text-block.custom-font-size > * {
+  font-size: var(--font-size) !important;
+}
+
+/* ---- 3. Running text --------------------------------------------------- */
+:where(html) :where(body) p:not(._):not(._):not(nt-_),
+:where(html) :where(body) li:not(._):not(._):not(nt-_),
+html body .rte:not(._),
+:where(html) :where(body) rte-formatter:not(._):not(._):not(nt-_),
+html body .text-block.paragraph,
+html body .text-block.rte,
+:where(html) :where(body) td:not(._):not(._):not(nt-_),
+:where(html) :where(body) th:not(._):not(._):not(nt-_),
+:where(html) :where(body) label:not(._):not(._):not(nt-_),
+:where(html) :where(body) legend:not(._):not(._):not(nt-_),
+:where(html) :where(body) input:not(._):not(._):not(nt-_),
+:where(html) :where(body) select:not(._):not(._):not(nt-_),
+:where(html) :where(body) textarea:not(._):not(._):not(nt-_) {
+  font-size: var(--nt-size-body);
+  letter-spacing: 0 !important;
+}
+:where(html) :where(body) p:not(._):not(nt-_),
+:where(html) :where(body) li:not(._):not(nt-_),
+html body .rte,
+:where(html) :where(body) rte-formatter:not(._):not(nt-_) { line-height: var(--nt-lh-body); }
+
+/* ---- 4. Header: announcement + menu ------------------------------------ */
+html body .announcement-bar__text, html body .announcement-bar__text * {
+  font-size: var(--nt-size-small) !important;
+  font-weight: var(--nt-weight-regular) !important;
+  letter-spacing: 0.04em !important;
+  text-transform: none !important;
+}
+
+html body .menu-list__link-title, html body .menu-list__link {
+  font-size: var(--nt-size-label) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  letter-spacing: var(--nt-track-label) !important;
+  text-transform: uppercase !important;
+}
+
+html body .account-actions__title, html body .account-actions__fallback-text {
+  font-size: var(--nt-size-label) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  letter-spacing: var(--nt-track-label) !important;
+  text-transform: uppercase !important;
+}
+
+/* ---- 5. Breadcrumbs ---------------------------------------------------- */
+html body .breadcrumbs__list, html body .breadcrumbs__list a, html body .breadcrumbs__link {
+  font-size: var(--nt-size-micro) !important;
+  font-weight: var(--nt-weight-regular) !important;
+  letter-spacing: var(--nt-track-label) !important;
+  text-transform: uppercase !important;
+}
+
+/* ---- 6. Product cards (collection grid, carousels, recommendations) ---- */
+html body .product-card .product-card__title:not(nt-_),
+html body .product-card .product-card__content p,
+html body .product-card .product-card__content a,
+html body .product-card h3:not(._),
+html body .resource-card__title {
+  font-size: var(--nt-size-ui) !important;
+  font-weight: var(--nt-weight-regular) !important;
+  letter-spacing: 0.01em !important;
+  line-height: 1.4 !important;
+  text-transform: none !important;
+}
+
+html body .price,
+html body .compare-at-price,
+html body .product-price,
+:where(html) :where(body) product-price:not(._):not(nt-_),
+html body .gcr__card-amount,
+html body .cart-items__price,
+html body .cart-total,
+html body .totals__total-value {
+  font-size: var(--nt-size-ui) !important;
+  font-weight: var(--nt-weight-regular) !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+html body .compare-at-price { opacity: 0.6; }
+
+/* Badges: NEW / Save 15% */
+html body .noritamy-badge, html body .product-badges__badge, html body .badge {
+  font-size: var(--nt-size-micro) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  letter-spacing: var(--nt-track-label) !important;
+  text-transform: uppercase !important;
+}
+
+/* ---- 7. Collection page ------------------------------------------------ */
+html body .facets__label:not(nt-_),
+html body .sorting-filter__label:not(nt-_),
+html body .checkbox__label-text:not(nt-_),
+html body .price-facet__separator:not(nt-_),
+html body .facets__summary:not(nt-_),
+html body .facets summary {
+  font-size: var(--nt-size-small) !important;
+  font-weight: var(--nt-weight-regular) !important;
+  letter-spacing: 0.02em !important;
+}
+
+/* ---- 8. Product page --------------------------------------------------- */
+html body .product-details h1, html body .product-information h1 {
+  font-size: var(--nt-size-title) !important;  /* product title one step under page titles */
+  text-transform: none !important;
+}
+
+html body .product-details .price, html body .product-information .price, html body .product-details product-price .price {
+  font-size: var(--nt-size-sub) !important;
+  font-weight: var(--nt-weight-regular) !important;
+}
+
+:where(html) :where(body) .product-details label:not(._):not(nt-_),
+:where(html) :where(body) .product-details legend:not(._):not(nt-_),
+html body .product-details .variant-option__label,
+html body .product-details .se-option-name,
+html body .product-details .se-selected-value {
+  font-size: var(--nt-size-small) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* Accordions everywhere (PDP details, FAQ blocks) */
+html body .details__header, :where(html) :where(body) details > summary:not(._) {
+  font-size: var(--nt-size-ui) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+}
+
+html body .shipping-estimate__text,
+html body .shipping-estimate__date,
+html body .studio-cta__address,
+html body .studio-cta__helper,
+html body .gcr__sub,
+html body .gcr__how-note,
+html body .gcr__counter {
+  font-size: var(--nt-size-small) !important;
+}
+html body .shipping-estimate__date { font-weight: var(--nt-weight-medium) !important; }
+
+html body .studio-cta__title, html body .read-more-text {
+  font-size: var(--nt-size-ui) !important;
+  font-weight: var(--nt-weight-medium) !important;
+}
+
+/* ---- 9. Buttons -------------------------------------------------------- */
+html body .button:not(nt-_),
+html body button.button,
+html body .add-to-cart-text__content:not(nt-_),
+html body .submit-button:not(nt-_),
+html body .story-card__button:not(nt-_),
+html body .jm-button:not(nt-_),
+html body .skip-to-content-link:not(nt-_) {
+  font-size: var(--nt-size-label) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  letter-spacing: var(--nt-track-label) !important;
+  text-transform: uppercase !important;
+}
+html body .add-to-cart-text__content * { font-size: inherit !important; letter-spacing: inherit !important; }
+
+/* ---- 10. Footer -------------------------------------------------------- */
+html body footer h2,
+html body footer h3,
+html body footer h4,
+html body footer h5,
+html body footer h6,
+html body .footer h2,
+html body .footer h3,
+html body .footer h4,
+html body .footer h5,
+html body .footer h6 {
+  font-size: var(--nt-size-label) !important;
+  font-weight: var(--nt-weight-medium) !important;
+  letter-spacing: var(--nt-track-label) !important;
+  text-transform: uppercase !important;
+}
+html body footer p,
+html body footer a,
+html body footer li,
+html body footer span,
+html body footer strong {
+  font-size: var(--nt-size-small) !important;
+  letter-spacing: 0.01em !important;
+}
+html body footer strong { font-weight: var(--nt-weight-medium) !important; }
+html body .footer-utilities__text, html body .footer-utilities__text a {
+  font-size: var(--nt-size-micro) !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* ---- 11. Judge.me reviews widget -------------------------------------- */
+html body .jm-text,
+html body .jdgm-tab,
+html body .jdgm-rev__body,
+html body .jdgm-rev__author,
+html body .jdgm-prev-badge__text,
+html body .jdgm-verified-by__text {
+  font-size: var(--nt-size-ui) !important;
+  font-weight: var(--nt-weight-regular) !important;
+}
+html body .jm-review-widget-minimal-header__title, html body .jm-other-languages-section__heading {
+  font-size: var(--nt-size-sub) !important;
+  font-weight: var(--nt-weight-medium) !important;
+}
+html body .jm-reviewer-info__name { font-weight: var(--nt-weight-medium) !important; }
+
+/* ---- 12. Story card + gift card builder -------------------------------- */
+html body .story-card__title {
+  font-size: var(--nt-size-title) !important;
+  font-weight: var(--nt-weight-medium) !important;
+}
+html body .gcr__label {
+  font-size: var(--nt-size-small) !important;
+  font-weight: var(--nt-weight-medium) !important;
+}
+
+/* ---- 13. Text blocks that were hand-tuned to a size via inline style -- */
+html body .product-list__title p,
+html body .product-list__title strong,
+html body .product-list__title h2,
+html body .product-list__title h3,
+html body .section-header p,
+html body .section-header strong {
+  font-size: var(--nt-size-title) !important;
+  font-weight: var(--nt-weight-medium) !important;
+}
+
+/* ==== noritamy-makeover.css ==== */
+/* ==========================================================================
+   Noritamy makeover v2 (draft). Loaded after noritamy-type.css.
+   Visual language: warm paper background, product photos on a sand tile,
+   hairline rules instead of boxes, one black primary action per screen.
+   ========================================================================== */
+
+:root:root {
+  --nt-paper: #fbfaf7;
+  --nt-tile: #f3f0ea;
+  --nt-ink: #1c1b19;
+  --nt-muted: #6f6a63;
+  --nt-line: #e6e1d8;
+  --nt-gold: #9a7a45;
+  --nt-radius: 0;
+  --nt-gutter: 16px;
+}
+@media screen and (min-width: 750px) { :root:root { --nt-gutter: 40px; } }
+
+html body { background: var(--nt-paper); color: var(--nt-ink); }
+html body .color-scheme-1, html body .section-background.color-scheme-1 { background-color: var(--nt-paper); }
+
+/* ---- Header -------------------------------------------------------------- */
+html body .header__row { border-bottom: 1px solid var(--nt-line); }
+html body .announcement-bar__text { color: var(--nt-ink) !important; }
+
+/* ---- Buttons: one primary style, one secondary style --------------------- */
+html body .button:not(.button-unstyled):not(.button-secondary), html body .add-to-cart-button:not(.button-secondary), html body .shopify-payment-button__button--unbranded {
+  background: var(--nt-ink) !important;
+  color: #fff !important;
+  border: 1px solid var(--nt-ink) !important;
+  border-radius: var(--nt-radius) !important;
+  min-height: 52px;
+  box-shadow: none !important;
+  transition: background .2s ease, color .2s ease;
+}
+html body .button:not(.button-unstyled):not(.button-secondary):hover, html body .add-to-cart-button:not(.button-secondary):hover {
+  background: #000 !important;
+}
+html body .button-secondary:not(.button-unstyled) {
+  background: transparent !important;
+  color: var(--nt-ink) !important;
+  border: 1px solid var(--nt-ink) !important;
+  border-radius: var(--nt-radius) !important;
+  min-height: 48px;
+  box-shadow: none !important;
+}
+
+/* ---- Product cards (grid, carousels, recommendations) -------------------- */
+html body .product-card .card-gallery,
+html body .product-card slideshow-component,
+html body .product-card .product-media-container,
+html body .product-card__content .card-gallery {
+  background: var(--nt-tile);
+}
+html body .product-card img { mix-blend-mode: multiply; }   /* white packshot backgrounds melt into the tile */
+html body .product-card__content { gap: 2px; }
+html body .product-card .product-card__title:not(nt-_), html body .product-card .product-card__content p, html body .product-card h3:not(._) { margin-top: 10px; }
+html body .product-card .compare-at-price { margin-inline-start: 6px; }
+
+/* cards are borderless: the sand tile is the only frame */
+html body .product-grid .product-card.product-card,
+html body .product-grid__item .product-card.product-card,
+html body product-card.product-card,
+html body .product-card {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+@media (hover: hover) {
+  html body .product-grid .product-card.product-card:hover { box-shadow: none !important; }
+  html body .product-card:hover img { transform: scale(1.03); }
+  html body .product-card img { transition: transform .6s ease; }
+}
+/* the greige gradient ground behind the grid gives way to the paper background */
+html body .shopify-section:has(.product-grid), html body .product-grid-container.product-grid-container { background: var(--nt-paper) !important; }
+
+/* Buy now (dynamic checkout) is the secondary action; add to cart stays the black one */
+html body .shopify-payment-button__button--unbranded {
+  background: transparent !important;
+  color: var(--nt-ink) !important;
+  border: 1px solid var(--nt-ink) !important;
+}
+
+/* badges sit on the photo as quiet white tags */
+html body .noritamy-badge {
+  background: rgba(255,255,255,.92) !important;
+  color: var(--nt-ink) !important;
+  border: 0 !important;
+  padding: 4px 8px !important;
+  border-radius: 0 !important;
+}
+html body .noritamy-badge--savings { color: #8a2d1b !important; }
+
+/* quick-add "+" becomes a small round button on the photo instead of a stray glyph */
+html body .product-card .quick-add__button, html body .product-card [class*='quick-add'] button {
+  background: rgba(255,255,255,.92) !important;
+  border-radius: 50% !important;
+  width: 34px; height: 34px; min-height: 34px !important;
+  color: var(--nt-ink) !important;
+  border: 0 !important;
+}
+
+/* ---- Collection header + chips ------------------------------------------- */
+.nt-collection-nav { padding-top: 28px; padding-bottom: 8px; text-align: center; }
+.nt-collection-nav__title { margin: 0 0 8px; }
+.nt-collection-nav__desc {
+  max-width: 56ch; margin: 0 auto 18px;
+  color: var(--nt-muted); font-size: var(--nt-size-small); line-height: 1.6;
+}
+.nt-chips {
+  display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+  padding: 4px 0 8px;
+}
+.nt-chip {
+  display: inline-flex; align-items: center;
+  height: 34px; padding: 0 16px;
+  border: 1px solid var(--nt-line); border-radius: 999px;
+  font-size: var(--nt-size-small); color: var(--nt-ink); text-decoration: none;
+  white-space: nowrap; background: #fff;
+  transition: border-color .2s ease;
+}
+.nt-chip:hover { border-color: var(--nt-ink); }
+.nt-chip.is-active { background: var(--nt-ink); border-color: var(--nt-ink); color: #fff; }
+@media screen and (max-width: 749px) {
+  .nt-collection-nav { padding-top: 20px; }
+  .nt-chips {
+    flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto;
+    margin-inline: 0; padding-inline: 0; max-width: 100%;
+    scrollbar-width: none;
+  }
+  .nt-chips::-webkit-scrollbar { display: none; }
+}
+
+/* filter / sort bar: hairlines, sticky on mobile */
+html body .facets, html body .facets-block-wrapper { border-block: 1px solid var(--nt-line); }
+@media screen and (max-width: 749px) {
+  html body .facets-block-wrapper, html body .facets--horizontal { position: sticky; top: 0; z-index: 3; background: var(--nt-paper); }
+}
+
+/* ---- Product page --------------------------------------------------------- */
+html body .product-details { gap: 14px; }
+html body .product-details h1 { margin-bottom: 0; }
+
+.nt-installments {
+  margin: -6px 0 4px !important;
+  font-size: var(--nt-size-small) !important;
+  color: var(--nt-muted);
+}
+.nt-installments strong { color: var(--nt-ink); font-weight: 500; }
+
+/* product photos on the sand tile */
+html body .product-information .product-media-container, html body .product-information .media-gallery__grid li { background: var(--nt-tile); }
+html body .product-information .product-media img { mix-blend-mode: multiply; }
+
+/* buy row: quantity small, add to cart wide */
+html body .product-form-buttons { gap: 8px; }
+html body .product-form-buttons .add-to-cart-button { flex: 1 1 auto; }
+
+/* delivery promise reads as a line, not fine print */
+html body .shipping-estimate {
+  display: flex; align-items: center; gap: 8px;
+  padding: 2px 0;
+}
+html body .shipping-estimate::before {
+  content: ""; width: 7px; height: 7px; border-radius: 50%;
+  background: #4f7a52; flex: none;
+}
+html body .shipping-estimate__text { font-size: var(--nt-size-small) !important; color: var(--nt-ink); }
+
+/* assurance row */
+.nt-assurance {
+  /* one equal column per item (three today), so the row is always centred */
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  border-block: 1px solid var(--nt-line);
+  padding: 16px 0; margin-top: 6px;
+}
+.nt-assurance__item {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-align: center; font-size: 12px; line-height: 1.35; color: var(--nt-ink);
+}
+.nt-assurance__item + .nt-assurance__item { border-inline-start: 1px solid var(--nt-line); }
+.nt-assurance__item svg { color: var(--nt-gold); }
+
+.nt-help {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: var(--nt-size-small); color: var(--nt-ink); text-decoration: none;
+  padding: 4px 0;
+}
+.nt-help svg { color: #25a244; }
+
+/* accordions: hairline list */
+html body .product-details details { border-bottom: 1px solid var(--nt-line); }
+html body .product-details details > summary { padding-block: 16px; }
+html body .product-details .accordion { border-top: 1px solid var(--nt-line); }
+
+/* studio-first products: one black action (WhatsApp), navigate is secondary */
+html body .studio-cta--card {
+  background: var(--nt-tile) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html body .studio-cta--card .studio-cta__actions .studio-cta__button:nth-child(n+2) {
+  background: transparent !important;
+  color: var(--nt-ink) !important;
+  border: 1px solid var(--nt-ink) !important;
+}
+html body .studio-cta__title { color: var(--nt-ink) !important; }
+
+/* sticky add to cart: white bar with hairline */
+html body .sticky-add-to-cart, html body sticky-add-to-cart { background: #fff; border-top: 1px solid var(--nt-line); box-shadow: none; }
+
+/* ---- Home trust bar -------------------------------------------------------- */
+.nt-trust-bar { background: var(--nt-tile); }
+.nt-trust-bar__inner {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+  padding-block: 36px;
+}
+.nt-trust-bar__item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+.nt-trust-bar__item svg { color: var(--nt-gold); margin-bottom: 4px; }
+.nt-trust-bar__title { margin: 0 !important; font-size: var(--nt-size-ui) !important; font-weight: 500 !important; }
+.nt-trust-bar__text { margin: 0 !important; font-size: var(--nt-size-small) !important; color: var(--nt-muted); }
+@media screen and (max-width: 749px) {
+  .nt-trust-bar__inner { grid-template-columns: 1fr 1fr; gap: 22px 12px; padding-block: 26px; }
+}
+
+/* ---- Section rhythm --------------------------------------------------------- */
+html body .shopify-section + .shopify-section { scroll-margin-top: 80px; }
+
+/* ---- Footer ------------------------------------------------------------------ */
+html body footer, html body .footer { background: var(--nt-tile); border-top: 1px solid var(--nt-line); }
+html body footer a { color: var(--nt-ink); text-decoration: none; }
+html body footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---- Cart drawer ---------------------------------------------------------- */
+.nt-cart-assurance { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--nt-line); }
+.nt-cart-assurance__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.nt-cart-assurance__list li {
+  display: flex; align-items: center; gap: 10px;
+  font-size: var(--nt-size-small); color: var(--nt-ink); line-height: 1.4;
+}
+.nt-cart-assurance__list svg { color: var(--nt-gold); flex: none; }
+.nt-cart-assurance__pay { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
+.nt-cart-assurance__pay .nt-pay-icon { width: 38px; height: 24px; }
+
+/* remove-item: quiet icon, not a black block */
+html body .cart-items__remove.cart-items__remove {
+  background: transparent !important;
+  color: var(--nt-muted) !important;
+  border: 0 !important;
+  min-height: 0 !important;
+}
+html body .cart-items__remove:hover { color: var(--nt-ink) !important; }
+html body .cart-drawer__inner, html body .cart-drawer__dialog { background: #fff; }
+
+/* Buy now label is drawn by the theme (sometimes in a pseudo element): keep it ink on the outline button */
+html body .shopify-payment-button__button--unbranded,
+html body .shopify-payment-button__button--unbranded *,
+html body .shopify-payment-button__button--unbranded::before,
+html body .shopify-payment-button__button--unbranded::after { color: var(--nt-ink) !important; }
+
+/* ==== noritamy-editorial.css ==== */
+/* ==========================================================================
+   Noritamy makeover v3: editorial layer (draft). Loaded last.
+   Serif display (Frank Ruhl Libre) for titles, sans for everything you act on.
+   ========================================================================== */
+
+/* ---- Display type ----------------------------------------------------------- */
+:where(html) :where(body) h1:not(._):not(nt-_),
+:where(html) :where(body) h2:not(._):not(nt-_),
+html body .h1,
+html body .h2,
+html body .nt-display,
+html body .text-block.h1 > *,
+html body .text-block.h2 > *,
+html body .product-list .text-block h2,
+html body .product-list .text-block h3,
+html body .product-recommendations h2,
+html body .product-recommendations h3,
+html body .product-recommendations h5,
+html body .nt-collection-nav__title,
+:where(html) :where(body) .product-details h1:not(._):not(nt-_),
+html body .product-details .view-product-title,
+html body .product-details h1 {
+  font-family: var(--nt-font) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+}
+html body .nt-display { font-size: clamp(30px, 4.2vw, 52px) !important; line-height: 1.08 !important; margin: 0; }
+html body .section-resource-list__header h2,
+html body .section-resource-list__header h3,
+html body .section-resource-list__header h2 strong,
+html body .section-resource-list__header h3 strong {
+  font-family: var(--nt-serif) !important; text-align: center !important; width: 100%;
+  font-size: clamp(26px, 3vw, 40px) !important; font-weight: 500 !important; line-height: 1.1 !important; letter-spacing: -0.02em !important;
+}
+.nt-eyebrow {
+  font-family: var(--nt-font) !important;
+  font-size: 11px !important; letter-spacing: .22em !important; text-transform: uppercase;
+  font-weight: 500 !important; margin: 0 0 14px !important; color: inherit; opacity: .75;
+}
+
+/* ---- Buttons and links -------------------------------------------------------- */
+.nt-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 50px; padding: 0 34px;
+  font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  text-decoration: none; border: 1px solid currentColor; transition: background .25s, color .25s;
+}
+.nt-btn--light { background: #fff; color: var(--nt-ink); border-color: #fff; }
+.nt-btn--light:hover { background: transparent; color: #fff; }
+.nt-btn--ghost-light { background: transparent; color: #fff; }
+.nt-btn--ghost-light:hover { background: #fff; color: var(--nt-ink); }
+.nt-link {
+  display: inline-block; margin-top: 22px;
+  font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  color: inherit; text-decoration: none; padding-bottom: 6px; border-bottom: 1px solid currentColor;
+}
+
+/* ---- Announcement bar: ink ---------------------------------------------------- */
+html body .announcement-bar, html body [class*='announcement-bar'] .section-background, html body .shopify-section-group-header-group:first-child { background: var(--nt-ink) !important; }
+html body .announcement-bar__text, html body .announcement-bar__text * { color: #fff !important; letter-spacing: .08em !important; }
+html body .announcement-bar button, html body .announcement-bar svg { color: #fff !important; }
+
+/* ---- Header ------------------------------------------------------------------- */
+html body .header__row { background: #fff; }
+html body .menu-list__link-title { font-weight: 400 !important; }
+
+/* ---- Hero --------------------------------------------------------------------- */
+.nt-hero { position: relative; height: min(92svh, 920px); min-height: 560px; overflow: hidden; color: #fff; background: var(--nt-ink); }
+.nt-hero__media,
+.nt-hero__media video,
+.nt-hero__media img,
+.nt-hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nt-hero__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%); }
+.nt-hero__video--mobile, .nt-hero__img--mobile { display: none; }
+.nt-hero__media img { object-position: var(--nt-hero-pos, 50% 35%); }
+@media screen and (max-width: 749px) {
+  .nt-hero__video--desktop { display: none; }
+  .nt-hero__video--mobile, .nt-hero__img--mobile { display: block; }
+  .nt-hero__img--desktop { display: none; }
+  .nt-hero { height: 86svh; min-height: 520px; }
+}
+.nt-hero__content {
+  position: absolute; inset-inline: 0; bottom: 0; z-index: 1;
+  padding: 0 var(--nt-gutter) clamp(40px, 7vh, 80px);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+html body .nt-hero__heading {
+  font-size: clamp(44px, 7.5vw, 104px) !important; line-height: .98 !important;
+  color: #fff !important; margin: 0 0 26px !important; font-weight: 300 !important;
+}
+.nt-hero__text { max-width: 44ch; margin: -10px 0 26px; font-size: 16px; opacity: .9; }
+.nt-hero__actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+/* ---- Section heads ------------------------------------------------------------ */
+.nt-section-head { text-align: center; margin-bottom: clamp(28px, 4vw, 48px); }
+html body .section-resource-list__header { justify-content: center !important; text-align: center; margin-bottom: 28px; }
+html body .section-resource-list__header .group-block-content { justify-content: center !important; }
+html body .section-resource-list__header .text-block { width: 100%; text-align: center !important; }
+
+/* ---- Category tiles ----------------------------------------------------------- */
+.nt-categories { padding-block: clamp(56px, 8vw, 110px) clamp(28px, 4vw, 50px); }
+.nt-categories__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media screen and (max-width: 749px) { .nt-categories__grid { grid-template-columns: 1fr 1fr; gap: 10px; } }
+.nt-cat { position: relative; display: block; color: #fff; text-decoration: none; overflow: hidden; }
+.nt-cat__media { display: block; aspect-ratio: 3 / 4; background: var(--nt-tile); }
+.nt-cat__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.1s cubic-bezier(.2,.7,.2,1); }
+.nt-cat:hover .nt-cat__media img { transform: scale(1.05); }
+.nt-cat::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,.45)); pointer-events: none; }
+.nt-cat__label {
+  position: absolute; z-index: 1; inset-inline: 0; bottom: 22px; text-align: center;
+  font-size: 13px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; line-height: 1;
+}
+.nt-cat__more {
+  position: absolute; z-index: 1; inset-inline: 0; bottom: 18px; text-align: center;
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase; opacity: .9;
+}
+
+/* ---- Product lists on home ---------------------------------------------------- */
+html body .product-list { padding-block: clamp(36px, 5vw, 70px); }
+
+/* ---- Editorial split ---------------------------------------------------------- */
+.nt-editorial { display: grid; grid-template-columns: 1fr 1fr; min-height: min(86vh, 820px); }
+.nt-editorial--flip .nt-editorial__media { order: 2; }
+.nt-editorial__media { position: relative; overflow: hidden; background: var(--nt-tile); }
+.nt-editorial__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.nt-editorial__body {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: clamp(40px, 7vw, 120px);
+}
+.nt-editorial__body .nt-display { max-width: 15ch; }
+.nt-editorial__text { max-width: 42ch; margin-top: 22px; font-size: 16px; line-height: 1.75; opacity: .85; }
+.nt-editorial__text p { margin: 0; font-size: inherit !important; }
+.nt-editorial--paper { background: var(--nt-paper); color: var(--nt-ink); }
+.nt-editorial--tile { background: var(--nt-tile); color: var(--nt-ink); }
+.nt-editorial--ink { background: var(--nt-ink); color: #f4efe6; }
+html body .nt-editorial--ink .nt-display { color: #f4efe6 !important; }
+@media screen and (max-width: 749px) {
+  .nt-editorial { grid-template-columns: 1fr; min-height: 0; }
+  .nt-editorial__media { aspect-ratio: 4 / 5; }
+  .nt-editorial--flip .nt-editorial__media { order: 0; }
+  .nt-editorial__body { padding: 44px var(--nt-gutter) 56px; }
+}
+
+/* ---- Trust bar: thinner, sits under the hero --------------------------------- */
+.nt-trust-bar { background: #fff; border-bottom: 1px solid var(--nt-line); }
+.nt-trust-bar__inner { padding-block: 26px; }
+
+/* ---- Press marquee: ink band -------------------------------------------------- */
+html body .shopify-section:has(.marquee-component), html body .shopify-section:has(marquee-component), html body [class*='marquee'] .section-background { background: var(--nt-ink) !important; }
+html body .marquee__wrapper img { opacity: .9; }
+
+/* ---- Collection page ----------------------------------------------------------- */
+html body .nt-collection-nav { padding-top: clamp(34px, 5vw, 64px); }
+html body .nt-collection-nav__title { font-size: clamp(34px, 4.4vw, 56px) !important; line-height: 1 !important; margin-bottom: 14px; font-weight: 500 !important; letter-spacing: -0.025em !important; }
+
+/* ---- Product page: big gallery, sticky details --------------------------------- */
+@media screen and (min-width: 990px) {
+  html body .product-details { position: sticky; top: 96px; align-self: start; padding-top: 12px; }
+}
+:where(html) :where(body) .product-details h1:not(._):not(nt-_), html body .product-details .view-product-title, html body .product-details h1 { font-size: clamp(30px, 3vw, 42px) !important; line-height: 1.1 !important; }
+html body .product-details .price { font-size: 20px !important; }
+
+/* ---- Footer: ink --------------------------------------------------------------- */
+html body footer,
+html body .footer,
+html body .shopify-section-group-footer-group .section-background,
+html body .shopify-section-group-footer-group > * { background: var(--nt-ink) !important; color: #e9e3d8 !important; }
+html body .shopify-section-group-footer-group h2,
+html body .shopify-section-group-footer-group h3,
+html body .shopify-section-group-footer-group h4,
+html body .shopify-section-group-footer-group h5,
+html body .shopify-section-group-footer-group h6,
+html body .shopify-section-group-footer-group p,
+html body .shopify-section-group-footer-group a,
+html body .shopify-section-group-footer-group span,
+html body .shopify-section-group-footer-group li,
+html body .shopify-section-group-footer-group strong,
+html body .shopify-section-group-footer-group label { color: #e9e3d8 !important; }
+html body .shopify-section-group-footer-group h2 { font-size: clamp(26px, 3vw, 38px) !important; font-weight: 500 !important; letter-spacing: -0.02em !important; }
+html body .shopify-section-group-footer-group input { background: transparent !important; color: #fff !important; border-color: rgba(255,255,255,.4) !important; }
+html body .shopify-section-group-footer-group svg { color: #e9e3d8; fill: currentColor; }
+html body .shopify-section-group-footer-group { border-top: 0 !important; }
+
+/* ---- Product page v3: wide gallery column, serif title ------------------------ */
+html body .product-information .product-title-text:not(nt-_), html body .product-information .product-title-text p, html body .product-information .product-title-text h1 {
+  font-family: var(--nt-font) !important; font-weight: 500 !important;
+  font-size: clamp(26px, 2.6vw, 36px) !important; line-height: 1.12 !important;
+  letter-spacing: -0.02em !important; text-transform: none !important;
+}
+
+
+/* ---- Announcement bar: one quiet line ------------------------------------------ */
+html body .announcement-bar { min-height: 0 !important; padding-block: 0 !important; overflow: hidden; max-width: 100vw; }
+html body .announcement-bar .announcement-bar__slider, :where(html) :where(body) .announcement-bar slideshow-slides:not(._):not(nt-_), html body .announcement-bar .announcement-bar__slide { min-width: 0 !important; max-width: 100% !important; overflow: hidden; }
+html body .announcement-bar__slide { width: 100% !important; }
+html body .announcement-bar .section-background ~ *, html body .announcement-bar > * { padding-block: 0 !important; }
+html body .announcement-bar__text { display: block; max-width: 100%; }
+html body .announcement-bar__text, html body .announcement-bar__text * {
+  font-size: 11px !important; line-height: 32px !important; letter-spacing: .1em !important;
+  white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; margin: 0 !important;
+}
+:where(html) :where(body) .announcement-bar button:not(._):not(nt-_), html body .announcement-bar .slideshow-control { min-height: 32px !important; height: 32px !important; padding-block: 0 !important; }
+html body .announcement-bar svg { width: 12px !important; height: 12px !important; }
+
+/* ---- Floating buttons: smaller, same margins, clear of sticky bars and CTAs ----- */
+html body a.floating__btn {
+  width: 44px !important; height: 44px !important; min-width: 0 !important; padding: 0 !important;
+  bottom: 16px !important; right: 16px !important; left: auto !important;
+}
+html body a.floating__btn svg, html body a.floating__btn img { width: 100% !important; height: 100% !important; }
+html body #Sea-Accessibility__ButtonWidget {
+  width: 44px !important; height: 44px !important;
+  bottom: 16px !important; left: 16px !important; right: auto !important;
+}
+html body #Sea-Accessibility__ButtonWidget img, html body #Sea-Accessibility__ButtonWidget svg { max-width: 100% !important; max-height: 100% !important; }
+html body #Sea-Accessibility__LoaderButton { bottom: 16px !important; left: 16px !important; }
+/* product pages have a sticky add-to-cart bar at the bottom: lift the floaters above it */
+html body:has(.product-information) a.floating__btn, html body:has(.product-information) #Sea-Accessibility__ButtonWidget { bottom: 88px !important; }
+@media screen and (max-width: 749px) {
+  .nt-hero__content { padding-bottom: 84px; }
+}
+
+/* ---- Mobile menu drawer: large, readable, accordion -------------------------- */
+html body .menu-drawer__menu-item, html body .menu-drawer__menu-item .menu-drawer__menu-item-text {
+  font-size: 18px !important; font-weight: 400 !important; letter-spacing: 0 !important;
+  text-transform: none !important; color: var(--nt-ink) !important; line-height: 1.3 !important;
+}
+html body .menu-drawer__menu-item--mainlist { padding-block: 16px !important; }
+html body .menu-drawer__menu-item--child, html body .menu-drawer__menu-item--child .menu-drawer__menu-item-text {
+  font-size: 16px !important; color: var(--nt-muted) !important; padding-block: 10px !important;
+}
+html body .menu-drawer__list-item--divider { border-bottom: 1px solid var(--nt-line) !important; }
+html body .menu-drawer__menu--childlist { padding-bottom: 12px !important; }
+html body .menu-drawer .icon-plus svg { width: 12px; height: 12px; }
+
+/* ---- Language toggle (mobile header) ------------------------------------------- */
+.nt-lang-toggle { display: none; margin: 0; }
+@media screen and (max-width: 989px) {
+  .nt-lang-toggle { display: inline-flex; align-items: center; }
+  .nt-lang-toggle__btn {
+    font: 500 11px/1 var(--nt-font) !important; letter-spacing: .06em !important;
+    padding: 6px 9px; border: 1px solid var(--nt-line); border-radius: 999px;
+    background: transparent; color: var(--nt-ink); cursor: pointer; white-space: nowrap;
+  }
+}
+
+/* ---- Product page: wide gallery, same orientation as live (gallery left in both languages) */
+@media screen and (min-width: 990px) {
+  html body .product-information__grid.product-information__grid--half {
+    direction: ltr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(380px, 0.8fr) !important;
+  }
+  html body .product-information__grid--half .product-information__media { grid-column: 1 !important; }
+  html body .product-information__grid--half .product-details { grid-column: 2 !important; }
+  html[dir='rtl'] body .product-information__grid--half > * { direction: rtl; }
+}
+
+/* ---- Mixed Hebrew/English product names: let the name pick its own direction ---- */
+html body .product-title-text p:not(._),
+html body .product-title-text h1:not(._),
+html body .product-details h1:not(._),
+html body .product-card .product-title:not(nt-_),
+html body .product-card .noritamy-title-row p,
+html body .product-card .product-title-text p,
+html body .resource-card__title:not(._):not(nt-_),
+html body .breadcrumbs__list li:last-child,
+html body .cart-items__title:not(._):not(nt-_),
+html body .sticky-add-to-cart .sticky-add-to-cart__title:not(nt-_) {
+  unicode-bidi: plaintext;
+}
+html[dir='rtl'] body .product-title-text p, html[dir='rtl'] body .product-title-text h1, html[dir='rtl'] body .product-details h1 { text-align: right !important; }
+
+/* ---- Floaters: off while scrolling down, back on scroll up (nt-floaters.js) ------ */
+html body a.floating__btn, html body #Sea-Accessibility__ButtonWidget { transition: transform .3s ease, opacity .3s ease !important; }
+html.nt-scroll-down body a.floating__btn,
+html.nt-scroll-down body #Sea-Accessibility__ButtonWidget,
+html.nt-drawer-open body a.floating__btn,
+html.nt-drawer-open body #Sea-Accessibility__ButtonWidget { opacity: 0 !important; transform: translateY(24px) !important; pointer-events: none !important; }
+/* the product page already has WhatsApp in the help block and the studio card */
+html body:has(.product-information) a.floating__btn { display: none !important; }
+html body .menu-drawer__menu-item-text { display: inline-block; }
+html body .menu-drawer__menu-item-text::first-letter { text-transform: uppercase; }
+@media screen and (max-width: 989px) {
+  .nt-lang-toggle__btn { padding: 5px 7px; font-size: 10px !important; }
+  html body header-actions { gap: 6px; }
+}
+@media screen and (max-width: 989px) { .nt-lang-toggle { margin-inline: 6px; } }
+@media screen and (max-width: 749px) {
+  html body .header-logo img, html body .header-logo svg { max-width: 112px !important; height: auto !important; }
+  html body .header-logo { max-width: 120px; }
+}
+@media screen and (max-width: 749px) {
+  html body .header__row--top .header__columns { position: relative; }
+  html body .header__row--top .header__columns a.header-logo { position: absolute !important; left: 50% !important; top: 50%; transform: translate(-50%, -50%); margin: 0 !important; z-index: 1; }
+}
+@media screen and (max-width: 749px) {
+  html body .header__row--top .header-actions__action:not(nt-_),
+html body .header__row--top .account-popover summary,
+html body .header__row--top .account-button:not(nt-_),
+:where(html) :where(body) .header__row--top header-actions > a:not(._):not(nt-_),
+:where(html) :where(body) .header__row--top header-actions > details > summary:not(._),
+html body .header__row--top .header__icon:not(nt-_) { min-width: 36px !important; width: 36px !important; padding-inline: 0 !important; }
+  html body header-actions { gap: 0 !important; }
+  html body .header-logo img, html body .header-logo svg { max-width: 104px !important; }
+}
+
+/* ==== nt-ds.css ==== */
+/* ==========================================================================
+   Noritamy Design System 1.1: implementation layer. Loaded LAST.
+   The document (noritamy-design-system.html) is the source of truth; every value
+   here is a token from snippets/noritamy-type-tokens.liquid. Selectors start with
+   `html:root body` so they settle every older layer (type, makeover, editorial).
+   ========================================================================== */
+
+/* ---- 5. Type: headings on the scale (nothing taller than the logo) ---------- */
+/* display: page title, collection title, product name */
+html:root body h1:not(._):not(._),
+html:root body .h1:not(._):not(nt-_),
+html:root body .nt-collection-nav__title:not(._):not(nt-_),
+html:root body .product-information .product-title-text:not(nt-_),
+html:root body .product-information .product-title-text p,
+html:root body .product-information .product-title-text h1,
+html:root body .product-details h1:not(._) {
+  font-size: var(--nt-size-display) !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+}
+/* title: every section heading (home sections, editorial blocks, footer newsletter) */
+html:root body h2:not(._),
+html:root body .h2:not(nt-_),
+html:root body .nt-display:not(nt-_),
+html:root body .section-resource-list__header h2,
+html:root body .section-resource-list__header h3,
+html:root body .section-resource-list__header strong,
+html:root body .product-recommendations h2,
+html:root body .product-recommendations h3,
+html:root body .shopify-section-group-footer-group h2 {
+  font-size: var(--nt-size-title) !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+}
+/* sub: h3 inside content (FAQ heading, accordion group titles) */
+:where(html):root :where(body) h3:not(._):not(nt-_), html:root body .h3 {
+  font-size: var(--nt-size-sub) !important;
+  font-weight: 500 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+
+/* ---- 5. Running text and every form field: 16px ----------------------------- */
+:where(html):root :where(body) p:not(._):not(nt-_),
+:where(html):root :where(body) li:not(._):not(nt-_),
+:where(html):root :where(body) dd:not(._):not(nt-_),
+:where(html):root :where(body) dt:not(._):not(nt-_),
+:where(html):root :where(body) td:not(._):not(nt-_),
+:where(html):root :where(body) th:not(._):not(nt-_),
+:where(html):root :where(body) label:not(._):not(nt-_),
+:where(html):root :where(body) legend:not(._):not(nt-_),
+html:root body .rte,
+:where(html):root :where(body) rte-formatter:not(._):not(nt-_),
+:where(html):root :where(body) em:not(._):not(nt-_),
+:where(html):root :where(body) blockquote:not(._):not(nt-_) { font-size: var(--nt-size-body); line-height: 1.6; }
+html:root body input:not([type=checkbox]):not([type=radio]), html:root body select:not(._):not(._), html:root body textarea:not(._):not(._) {
+  font-size: var(--nt-size-body) !important;   /* iOS zooms into fields under 16px */
+}
+html:root body input:not([type=checkbox]):not([type=radio]):not([type=submit]), html:root body select:not(._):not(._):not(._), html:root body textarea:not(._):not(._):not(._) { border-color: var(--nt-muted) !important; }
+
+/* ---- 5. Labels: 12px, never smaller -------------------------------------------- */
+html:root body .noritamy-badge,
+html:root body .product-badges__badge,
+html:root body .badge,
+html:root body .add-to-cart-text__content,
+html:root body .add-to-cart-text__content *,
+html:root body .nt-eyebrow,
+html:root body .menu-list__link-title {
+  font-size: var(--nt-size-label) !important;
+}
+:where(html):root :where(body) .product-form-buttons span:not(._):not(nt-_), html:root body .product-form-buttons .add-to-cart-button { font-size: var(--nt-size-label) !important; }
+
+/* ---- 5. Names are never uppercase: breadcrumbs and product names --------------- */
+html:root body .breadcrumbs__list, html:root body .breadcrumbs__list *, html:root body .breadcrumbs__link {
+  font-size: var(--nt-size-small) !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+html:root body .product-card .noritamy-title-row,
+html:root body .product-card .product-title-text,
+html:root body .product-card .noritamy-title-row *,
+html:root body .product-card .product-title-text *,
+html:root body .resource-card__title:not(._),
+html:root body .cart-items__title:not(._) {
+  text-transform: none !important; font-size: var(--nt-size-ui) !important; font-weight: 400 !important; letter-spacing: 0 !important; line-height: 1.4 !important;
+}
+
+/* ---- 9. Product page price ----------------------------------------------------- */
+html:root body .product-details .price, html:root body .product-information .price { font-size: var(--nt-size-sub) !important; }
+
+/* ---- 7. Announcement bar: 36px, one line, label -------------------------------- */
+html:root body .announcement-bar { min-height: 36px !important; }
+html:root body .announcement-bar__text, html:root body .announcement-bar__text * {
+  font-size: var(--nt-size-label) !important;
+  line-height: 36px !important;
+}
+:where(html):root :where(body) .announcement-bar button:not(._):not(nt-_), html:root body .announcement-bar .slideshow-control { min-height: 36px !important; height: 36px !important; min-width: 24px; }
+
+/* ---- 7. Header: desktop 64 + 40, mobile 56 -------------------------------------- */
+html:root body .header__row--top .header__columns { min-height: 64px !important; padding-block: 0 !important; align-items: center; }
+html:root body .header__row--bottom .header__columns { min-height: 40px !important; padding-block: 0 !important; align-items: center; }
+html:root body .header__row--top, html:root body .header__row--bottom { min-height: 0 !important; }
+html:root body .header__row--top .header__column > *, html:root body .header__row--top .header__columns > * { margin-block: 0 !important; }
+html:root body .header__row--bottom .menu-list, html:root body .header__row--bottom .menu-list__list { padding-block: 0 !important; min-height: 40px; align-items: center; }
+@media screen and (max-width: 749px) {
+  html:root body .header__row--top .header__columns { min-height: 56px !important; height: 56px; }
+  html:root body .header-logo img, html:root body .header-logo svg { max-width: 110px !important; width: 110px !important; height: auto !important; }
+}
+
+/* ---- 7. Language switch: the language's own name, top of the mobile drawer -------- */
+html:root body header-actions .nt-lang-toggle { display: none !important; }
+html:root body .menu-drawer .nt-lang-toggle { display: flex !important; margin: 0 0 8px; padding-bottom: 12px; border-bottom: 1px solid var(--nt-line); }
+html:root body .menu-drawer .nt-lang-toggle__btn {
+  font-size: var(--nt-size-ui) !important; letter-spacing: 0 !important; font-weight: 500 !important;
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--nt-line); border-radius: 999px; background: #fff; color: var(--nt-ink);
+}
+/* mobile header icons: 44px touch targets */
+@media screen and (max-width: 749px) {
+  html:root body .header__row--top .header-actions__action:not(nt-_),
+:where(html):root :where(body) .header__row--top header-actions > a:not(._):not(nt-_),
+:where(html):root :where(body) .header__row--top header-actions > details > summary:not(._),
+html:root body .header__row--top .header__icon:not(nt-_),
+html:root body .header__row--top .account-popover summary { min-width: 44px !important; width: 44px !important; height: 44px; }
+}
+
+/* ---- 7. Footer: column titles label, links small ------------------------------- */
+html:root body .shopify-section-group-footer-group h3 {
+  font-size: var(--nt-size-label) !important; letter-spacing: .12em !important; font-weight: 500 !important;
+}
+html:root body .shopify-section-group-footer-group p,
+html:root body .shopify-section-group-footer-group a,
+html:root body .shopify-section-group-footer-group li,
+html:root body .shopify-section-group-footer-group span,
+html:root body .shopify-section-group-footer-group em,
+html:root body .shopify-section-group-footer-group strong,
+html:root body .shopify-section-group-footer-group label { font-size: var(--nt-size-small) !important; }
+html:root body .shopify-section-group-footer-group input { font-size: var(--nt-size-body) !important; }
+html:root body .footer-utilities__text, html:root body .footer-utilities__text a { font-size: var(--nt-size-small) !important; letter-spacing: 0 !important; }
+
+/* ---- 6. Section rhythm: 64 desktop / 48 mobile, heading to content 24 / 16 ------ */
+html:root body .nt-categories { padding-block: 64px 32px; }
+html:root body .product-list { padding-block: 32px !important; }
+html:root body .section-resource-list__header { margin-bottom: 24px !important; }
+@media screen and (max-width: 749px) {
+  html:root body .nt-categories { padding-block: 48px 24px; }
+  html:root body .product-list { padding-block: 24px !important; }
+  html:root body .section-resource-list__header { margin-bottom: 16px !important; }
+}
+
+/* ---- 3. Hero: no headline on the image, buttons only ----------------------------- */
+html:root body .nt-hero { height: min(80svh, 820px); }
+
+/* ---- 13. Focus is always visible ---------------------------------------------- */
+:where(html):root :where(body) a:focus-visible:not(._):not(nt-_),
+:where(html):root :where(body) button:focus-visible:not(._):not(nt-_),
+:where(html):root :where(body) summary:focus-visible:not(._):not(nt-_),
+:where(html):root :where(body) input:focus-visible:not(._):not(nt-_),
+:where(html):root :where(body) select:focus-visible:not(._):not(nt-_),
+:where(html):root :where(body) textarea:focus-visible:not(._):not(nt-_),
+html:root body [tabindex]:focus-visible {
+  outline: 2px solid var(--nt-ink) !important; outline-offset: 2px !important;
+}
+html:root body .header__row--bottom .header__columns { height: 40px; }
+html:root body .header__row--bottom .menu-list__link:not(nt-_), html:root body .header__row--bottom .menu-list__item:not(nt-_), html:root body .header__row--bottom .menu-list__list > li { padding-block: 0 !important; min-height: 40px; display: flex; align-items: center; }
+
+/* ==========================================================================
+   Components added in DS 1.3 (from the Pelle study), in system tokens.
+   ========================================================================== */
+/* Editorial tile inside the collection grid */
+/* tile = 2 columns x 2 rows, close to the 4:5 of the photos it shows (1 column x 2 rows was ~1:3.3 and cropped every photo) */
+html:root body .product-grid .nt-grid-editorial { grid-column: span 2; grid-row: span 2; background: var(--nt-tile); overflow: hidden; }
+html:root body .product-grid .nt-grid-editorial img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+@media screen and (max-width: 749px) {
+  html:root body .product-grid .nt-grid-editorial { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 5; }
+}
+
+/* Video row */
+.nt-reels { padding-block: 64px; }
+@media screen and (max-width: 749px) { .nt-reels { padding-block: 48px; } }
+.nt-reels__head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+html:root body .nt-reels__title { margin: 0 !important; }
+.nt-reels .nt-link { margin-top: 0; }
+.nt-reels__track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--nt-gutter); scrollbar-width: none; }
+.nt-reels__track::-webkit-scrollbar { display: none; }
+.nt-reel { flex: 0 0 220px; scroll-snap-align: start; text-decoration: none; color: var(--nt-ink); display: flex; flex-direction: column; gap: 4px; }
+@media screen and (max-width: 749px) { .nt-reel { flex-basis: 60vw; } }
+.nt-reel__media { aspect-ratio: 9 / 16; background: var(--nt-tile); overflow: hidden; display: block; margin-bottom: 8px; }
+.nt-reel__media video, .nt-reel__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+html:root body .nt-reel__name, html:root body .nt-reel__price { font-size: var(--nt-size-ui) !important; text-align: center; unicode-bidi: plaintext; }
+
+/* Reviews block */
+.nt-reviews { padding-block: 64px; border-block: 1px solid var(--nt-line); background: #fff; }
+@media screen and (max-width: 749px) { .nt-reviews { padding-block: 48px; } }
+.nt-reviews__head { text-align: center; margin-bottom: 24px; }
+html:root body .nt-reviews__title { margin: 0 0 8px !important; }
+html:root body .nt-reviews__summary { font-size: var(--nt-size-ui) !important; margin: 0; color: var(--nt-ink); }
+.nt-stars { color: var(--nt-ink); letter-spacing: .08em; margin-inline-end: 8px; }
+
+/* ==========================================================================
+   QA round (DS 1.3): fixes found by the full page-type audit, mobile + desktop.
+   ========================================================================== */
+/* Collection grid: 4 columns desktop, 3 tablet, 2 mobile (section 6) */
+@media screen and (min-width: 990px) { html:root body .product-grid { --product-grid-columns-desktop: repeat(4, minmax(0, 1fr)) !important; } }
+@media screen and (min-width: 750px) and (max-width: 989px) { html:root body .product-grid { --product-grid-columns-desktop: repeat(3, minmax(0, 1fr)) !important; } }
+
+/* Spacing back on the 4px grid */
+html:root body .breadcrumbs, html:root body [class*='breadcrumbs'] { padding-block: 8px !important; }
+html:root body .nt-collection-nav { padding-top: 32px !important; }
+@media screen and (max-width: 749px) { html:root body .nt-collection-nav { padding-top: 24px !important; } }
+html:root body .article-studio-bar { padding-block: 12px !important; }
+
+/* Touch targets: 44px (section 7) */
+html:root body .header__row--bottom .menu-list__link { min-height: 44px !important; }
+html:root body .noritamy-cardnav__btn { min-width: 44px !important; min-height: 44px !important; background-clip: content-box; padding: 7px !important; }
+html:root body .email-signup__button:not(nt-_),
+html:root body .read-more-toggle:not(nt-_),
+html:root body .cart-note__summary:not(nt-_),
+html:root body .cart-discount__summary:not(nt-_),
+html:root body button.link { min-height: 44px !important; min-width: 44px; }
+html:root body .nt-link { padding-block: 13px 9px; }
+
+/* Cart: sizes on the scale */
+html:root body .cart-bubble, html:root body .cart-bubble * { font-size: var(--nt-size-label) !important; }
+html:root body .cart-items__price,
+html:root body .cart-total,
+html:root body .totals__total-value,
+html:root body .cart__total-value { font-size: var(--nt-size-sub) !important; }
+
+/* Video row inside the page grid, six across on desktop, nothing cut at the edges */
+html:root body .nt-reels__track { padding-inline: 0 !important; margin-inline: auto; max-width: var(--page-width, 1360px); width: calc(100% - 2 * var(--nt-gutter)); }
+@media screen and (min-width: 990px) { html:root body .nt-reel { flex: 0 0 calc((100% - 5 * 12px) / 6) !important; } }
+@media screen and (max-width: 749px) { html:root body .nt-reel { flex-basis: 44vw !important; } }
+
+/* Reviews: real reviews as a grid of boxes (Pelle element, system styling) */
+html:root body .nt-reviews .jdgm-carousel__arrows,
+html:root body .nt-reviews .jdgm-carousel__left-arrow,
+html:root body .nt-reviews .jdgm-carousel__right-arrow,
+html:root body .nt-reviews .jdgm-carousel-title,
+html:root body .nt-reviews .jdgm-carousel-number-of-reviews,
+html:root body .nt-reviews .jdgm-carousel-item__product { display: none !important; }
+html:root body .nt-reviews .jdgm-carousel,
+html:root body .nt-reviews .jdgm-carousel-wrapper,
+html:root body .nt-reviews .jdgm-carousel__item-container,
+html:root body .nt-reviews .jdgm-carousel__item-wrapper,
+html:root body .nt-reviews .jdgm-carousel-item { height: auto !important; max-height: none !important; min-height: 0 !important; overflow: visible !important; }
+html:root body .nt-reviews .jdgm-carousel__item-container { display: block !important; width: 100% !important; max-width: 960px; margin-inline: auto; }
+html:root body .nt-reviews .jdgm-carousel__item-wrapper { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 16px !important; transform: none !important; width: 100% !important; }
+@media screen and (max-width: 749px) { html:root body .nt-reviews .jdgm-carousel__item-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; } }
+html:root body .nt-reviews .jdgm-carousel-item { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 16px !important; background: var(--nt-paper); border: 1px solid var(--nt-line) !important; text-align: start; }
+html:root body .nt-reviews .jdgm-carousel-item:nth-child(n+5) { display: none !important; }
+html:root body .nt-reviews .jdgm-carousel-item * { position: static !important; }
+html:root body .nt-reviews .jdgm-carousel-item__review, html:root body .nt-reviews .jdgm-carousel-item__review-content, html:root body .nt-reviews .jdgm-carousel-item__review-body { height: auto !important; -webkit-line-clamp: unset !important; }
+html:root body .nt-reviews .jdgm-carousel-item__review-body p { font-size: var(--nt-size-ui) !important; line-height: 1.5; margin: 8px 0; }
+html:root body .nt-reviews .jdgm-carousel-item__reviewer-name { font-size: var(--nt-size-small) !important; font-weight: 500 !important; }
+html:root body .nt-reviews .jdgm-carousel-item__timestamp { display: block !important; font-size: var(--nt-size-label) !important; color: var(--nt-muted); }
+html:root body .nt-reviews .jdgm-star { color: var(--nt-ink) !important; font-size: 13px !important; }
+
+/* Editorial image never stretched past its file: inner margin on light editorial blocks */
+@media screen and (min-width: 750px) {
+  html:root body .nt-editorial--paper .nt-editorial__media { padding: 48px; background: var(--nt-paper); }
+  html:root body .nt-editorial--paper .nt-editorial__media img { position: static; width: 100%; height: 100%; object-fit: cover; }
+}
+/* QA round 2 */
+:where(html):root :where(body) .product-card .quick-add button:not(._):not(nt-_), html:root body .product-card .quick-add__button:not(._), html:root body .product-card [class*='quick-add'] .button { min-width: 44px !important; min-height: 44px !important; }
+html:root body .facets summary,
+html:root body .facets button,
+html:root body .facets__summary:not(nt-_),
+html:root body .facets-toggle:not(nt-_),
+html:root body .facets__open:not(nt-_),
+html:root body .sorting-filter summary { min-height: 44px !important; }
+html:root body .search__reset:not(nt-_),
+html:root body .search-modal button,
+:where(html):root :where(body) predictive-search button:not(._):not(nt-_),
+html:root body .search-input__reset:not(nt-_),
+html:root body button[type='reset'] { min-width: 44px !important; min-height: 44px !important; }
+/* Visual QA round */
+/* video row header inside the page margins */
+html:root body .nt-reels__head { padding-inline: var(--nt-gutter); }
+@media screen and (min-width: 750px) { html:root body .nt-reels .page-width { padding-inline: 0; } html:root body .nt-reels__head { max-width: var(--page-width, 1360px); margin-inline: auto; width: calc(100% - 2 * var(--nt-gutter)); padding-inline: 0; } }
+/* product cards: centred text, quick add on the image corner (not inline with the name) */
+html:root body product-card.product-card, html:root body .product-card { position: relative; }
+html:root body .product-card .noritamy-quick-add-inline { position: absolute !important; top: 8px; inset-inline-end: 8px; z-index: 3; margin: 0 !important; }
+:where(html):root :where(body) .product-card .noritamy-quick-add-inline button:not(._):not(nt-_), html:root body .product-card .noritamy-quick-add-inline .button { background: rgba(255,255,255,.94) !important; border-radius: 50% !important; width: 44px !important; height: 44px !important; min-height: 44px !important; padding: 0 !important; border: 0 !important; color: var(--nt-ink) !important; }
+html:root body .product-card .noritamy-title-row { justify-content: center !important; text-align: center !important; }
+html:root body .product-card .group-block:has(> .noritamy-title-row, > * > .noritamy-title-row), html:root body .product-card .group-block-content:has(> .noritamy-title-row, > * > .noritamy-title-row) { position: static !important; }
+html:root body .product-card .product-card__content { position: relative !important; }
+html:root body .product-card .noritamy-title-row { display: block !important; width: 100% !important; }
+html:root body .product-card .noritamy-title-row .product-title-text, html:root body .product-card .noritamy-title-row .product-title-text p { text-align: center !important; justify-content: center !important; width: 100% !important; }
+html:root body .product-card .group-block:has(.noritamy-title-row) { padding-inline: 8px !important; }
+html:root body .product-card .product-card__content, html:root body .product-card .product-card__content > *, html:root body .product-card .group-block-content { justify-content: center !important; text-align: center !important; align-items: center !important; }
+html:root body .product-card .noritamy-title-row,
+html:root body .product-card .product-title-text,
+html:root body .product-card .price,
+html:root body .product-card [ref='priceContainer'] { text-align: center !important; justify-content: center !important; width: 100%; }
+/* Hebrew labels: Hebrew has no capitals, wide tracking breaks the letters apart */
+html[lang='he'] body .button,
+html[lang='he'] body .nt-btn,
+html[lang='he'] body .nt-link,
+html[lang='he'] body .nt-cat__label,
+html[lang='he'] body .menu-list__link-title,
+html[lang='he'] body .add-to-cart-text__content,
+html[lang='he'] body .noritamy-badge,
+html[lang='he'] body .badge,
+html[lang='he'] body .nt-eyebrow,
+html[lang='he'] :where(body) h4:not(._),
+html[lang='he'] :where(body) h5:not(._),
+html[lang='he'] :where(body) h6:not(._),
+html[lang='he'] body .announcement-bar__text { letter-spacing: 0.04em !important; }
+/* collection description wraps inside the screen */
+html:root body .nt-collection-nav__desc { max-width: min(56ch, 100%) !important; margin-inline: auto !important; overflow-wrap: anywhere; }
+html:root body .nt-collection-nav { padding-inline: var(--nt-gutter) !important; }
+html:root body .nt-collection-nav { overflow: hidden; }
+
+/* Content pages: body copy is start-aligned (DS 3.4). The page editor left some paragraphs centered inline. */
+:where(html):root body:has(.page-width-content) main rte-formatter p[style*="text-align"]:not(._),
+:where(html):root body:has(.page-width-content) main rte-formatter li[style*="text-align"]:not(._),
+html:root body:has(.page-width-content) main .rte p[style*="text-align"],
+html:root body:has(.page-width-content) main .rte li[style*="text-align"] { text-align: start !important; }
+
+/* English PDP: the base section hardcodes direction:rtl on the buy box and gallery (inherited from live),
+   so English lists and dates rendered right-to-left. Follow the document direction instead. */
+html[dir='ltr'] body .product-information__media, html[dir='ltr'] body .product-details { direction: ltr !important; }
+/* The theme paints a Hebrew "Buy now" label over Shopify's button for every language.
+   Keep it for Hebrew; elsewhere show Shopify's own localized label. */
+html:not([lang='he']) body .product-form-buttons .shopify-payment-button__button { font-size: var(--nt-size-ui) !important; }
+html:not([lang='he']) body .product-form-buttons .shopify-payment-button__button::after { content: none !important; }
+
+/* Chips: ui size (14), DS 10. makeover.css set 13. */
+html:root body .nt-chip { font-size: var(--nt-size-ui) !important; }
+
+/* ==== nt-pelle.css ==== */
+/* ==========================================================================
+   Draft A: close copy of the pelle-sg.co.il visual language and structure.
+   Loaded after nt-ds.css on theme "Noritamy draft A" only (branch ben/pelle-close-copy).
+   Measured on Pelle: white ground, #F5F5F5 product tiles, black text, Noto Sans Hebrew,
+   section titles 30px bold centred, pill buttons (#292929), round + / - steppers,
+   circle-plus accordions, 64px header, dark footer.
+   Since 2026-11-01 on Design System 2.0 (nt-ds2.css loads after this file): DS colours, the four sizes
+   (24/20, 16, 14, 12), weights 400/500, tracking 0 and 44px pill controls. Pelle keeps its structure.
+   Font and the font rule come from the system (noritamy-type.css: Inter Tight + Heebo, Judge.me star glyphs excluded).
+   ========================================================================== */
+:root:root {
+  --p-dark: var(--nt-ink);
+}
+html:root body { background: var(--nt-paper); color: var(--nt-ink); }
+/* White page sections. Not inside the footer: it is ink, and its text is white (nt-ds2.css). */
+html:root body .color-scheme-1:not(.shopify-section-group-footer-group, .shopify-section-group-footer-group *):not(._),
+html:root body .section-background.color-scheme-1:not(.shopify-section-group-footer-group, .shopify-section-group-footer-group *),
+html:root body .shopify-section:has(.product-grid),
+html:root body .product-grid-container.product-grid-container { background: var(--nt-paper) !important; }
+
+/* ---- Section titles: 24 / 20, centred ---------------------------------- */
+html:root body h2:not(._),
+html:root body .h2:not(nt-_),
+html:root body .nt-display:not(nt-_),
+html:root body .section-resource-list__header h2,
+html:root body .section-resource-list__header h3,
+html:root body .section-resource-list__header strong,
+html:root body .nt-reels__title:not(nt-_),
+html:root body .nt-reviews__title:not(nt-_),
+html:root body .nt-collection-nav__title:not(nt-_) {
+  font-size: var(--nt-size-display) !important; font-weight: 500 !important; letter-spacing: 0 !important; line-height: 1.25 !important; text-align: center !important;
+}
+html:root body .nt-reels__head { flex-direction: column; align-items: center; }
+
+/* ---- Header: one 64px row, white ------------------------------------------------ */
+html:root body .header__row--top .header__columns { min-height: 64px !important; }
+html:root body .header__row--bottom { border-top: 1px solid var(--nt-line); }
+html:root body .menu-list__link-title, html:root body .menu-list__link { font-size: 14px !important; letter-spacing: 0 !important; text-transform: none !important; font-weight: 400 !important; }
+html:root body .announcement-bar, html:root body .shopify-section-group-header-group:first-child { background: var(--nt-ink) !important; }
+.nt-phone { display: none; }
+@media screen and (min-width: 990px) {
+  .nt-phone { display: inline-flex; align-items: center; gap: 6px; font-size: var(--nt-size-ui); color: var(--nt-ink); text-decoration: none; white-space: nowrap; margin-inline: 12px; direction: ltr; }
+}
+
+/* ---- Buttons: pills ------------------------------------------------------------- */
+html:root body .button:not(.button-unstyled):not(.button-secondary), html:root body .add-to-cart-button:not(.button-secondary) {
+  background: var(--p-dark) !important; border-color: var(--p-dark) !important; color: #fff !important;
+  border-radius: 9999px !important; min-height: var(--nt-ctl); font-size: var(--nt-size-ui) !important; font-weight: 500 !important;
+  letter-spacing: 0 !important; text-transform: none !important;
+}
+html:root body .add-to-cart-text__content, html:root body .add-to-cart-text__content * { font-size: var(--nt-size-ui) !important; letter-spacing: 0 !important; text-transform: none !important; font-weight: 500 !important; }
+html:root body .button-secondary:not(.button-unstyled) {
+  border-radius: 9999px !important; border-color: var(--nt-ink) !important; font-size: var(--nt-size-ui) !important; letter-spacing: 0 !important; text-transform: none !important; font-weight: 500 !important;
+}
+/* Buy now: shape only. Its label is drawn by the theme, never set its font size (overlapping text). */
+html:root body .shopify-payment-button__button--unbranded { border-radius: 9999px !important; border-color: var(--nt-ink) !important; }
+html:root body .nt-btn, html:root body .nt-link { border-radius: 9999px; text-transform: none; letter-spacing: 0; font-size: var(--nt-size-ui); font-weight: 500; }
+html:root body .nt-link { display: inline-flex; align-items: center; justify-content: center; min-height: var(--nt-ctl); box-sizing: border-box; border: 1px solid var(--nt-ink); padding: 0 28px; }
+/* quantity: one 44px pill from nt-ds2.css (Pelle's separate round steppers did not fit its 124px width) */
+
+/* ---- Product cards: grey tile, centred, pill quick add --------------------------- */
+html:root body .product-card .card-gallery, html:root body .product-card slideshow-component, html:root body .product-card .product-media-container { background: var(--nt-tile) !important; }
+html:root body .product-card .noritamy-title-row, html:root body .product-card .product-title-text { font-size: 14px !important; text-align: center !important; }
+html:root body .product-card .price { font-size: 14px !important; font-weight: 500 !important; }
+html:root body .product-card .quick-add__button:not(nt-_), html:root body .product-card [class*='quick-add'] button {
+  border-radius: 9999px !important; width: auto !important; min-width: 64px; height: var(--nt-ctl) !important; min-height: var(--nt-ctl) !important;
+  border: 1px solid var(--nt-ink) !important; background: var(--nt-paper) !important; padding: 0 16px !important;
+}
+html:root body .noritamy-badge { background: var(--nt-paper) !important; font-size: 12px !important; border-radius: 9999px !important; padding: 2px 10px !important; }
+
+/* ---- Collection page: centred title, outline pill chips --------------------------- */
+html:root body .nt-collection-nav { text-align: center; }
+html:root body .nt-chip { border-radius: 9999px; border-color: var(--nt-line); background: var(--nt-paper); font-size: var(--nt-size-ui); height: var(--nt-ctl); }
+html:root body .nt-chip.is-active { background: var(--nt-ink); border-color: var(--nt-ink); color: #fff; }
+html:root body .facets, html:root body .facets-block-wrapper { border-block-color: transparent !important; }
+
+/* ---- Product page: image beside info, Pelle order ---------------------------------- */
+@media screen and (min-width: 990px) {
+  html:root body .product-information__grid.product-information__grid--half { direction: inherit !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 48px !important; }
+  html[dir='rtl'] body .product-information__grid--half > * { direction: rtl; }
+}
+html:root body .product-information .product-title-text:not(nt-_), html:root body .product-information .product-title-text p, html:root body .product-information .product-title-text h1 { font-size: var(--nt-size-display) !important; font-weight: 400 !important; }
+html:root body .product-details .price, html:root body .product-information .price { font-size: var(--nt-size-display) !important; font-weight: 500 !important; }
+html:root body .product-information .product-media-container { background: var(--nt-tile) !important; border-radius: 0; }
+/* trust as one line under the button, separated by bars (Pelle) */
+html:root body .nt-assurance { display: flex !important; justify-content: center; gap: 0; border: 0 !important; background: var(--nt-tile); padding: 8px 12px !important; }
+html:root body .nt-assurance__item { flex-direction: row !important; gap: 6px !important; font-size: var(--nt-size-small) !important; font-weight: 500; }
+html:root body .nt-assurance__item + .nt-assurance__item { border-inline-start: 1px solid var(--nt-ink) !important; padding-inline-start: 12px; margin-inline-start: 12px; }
+html:root body .nt-assurance__item svg { display: none; }
+/* accordions with circle plus */
+html:root body .product-details details > summary { font-size: var(--nt-size-body) !important; font-weight: 500 !important; }
+html:root body .product-details details > summary .icon-plus, html:root body .product-details details > summary svg { border: 1px solid var(--nt-ink); border-radius: 50%; padding: 4px; width: 22px !important; height: 22px !important; }
+
+/* ---- Reviews block: Pelle "customers chose us" ---------------------------------- */
+html:root body .nt-reviews { background: var(--nt-paper); border: 0; }
+html:root body .nt-stars { color: var(--nt-ink); }
+
+/* ---- Footer: dark (ink, text white in nt-ds2.css) --------------------------------- */
+html body footer,
+html body .footer,
+html body .shopify-section-group-footer-group .section-background,
+html body .shopify-section-group-footer-group > * { background: var(--nt-ink) !important; }
+
+/* ==== Structural Pelle elements (round 2) ==================================== */
+/* Header: one row, burger + phone on desktop too, no second nav row */
+@media screen and (min-width: 750px) {
+  html:root body .header__row--bottom { display: none !important; }
+  html:root body .header__drawer.desktop\:hidden { display: flex !important; }
+}
+/* Hero shorter, then the black strip */
+html:root body .nt-hero { height: min(68svh, 640px) !important; min-height: 420px; }
+.nt-strip { background: var(--nt-ink); color: #fff; text-align: center; font-size: var(--nt-size-small); padding: 12px 16px; letter-spacing: 0; }
+
+/* Home grid: title, chips, lead image tile + cards */
+.nt-pgrid { padding-block: 48px; text-align: center; }
+html:root body .nt-pgrid__title { margin: 0 0 16px !important; }
+.nt-pgrid__chips { justify-content: center; margin-bottom: 32px; }
+.nt-pgrid__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; text-align: center; }
+@media screen and (max-width: 749px) { .nt-pgrid__grid { grid-template-columns: repeat(2, 1fr); gap: 12px; } }
+.nt-pgrid__lead { grid-row: span 2; background: var(--nt-tile); overflow: hidden; }
+.nt-pgrid__lead img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media screen and (max-width: 749px) { .nt-pgrid__lead { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 3; } }
+.nt-pcard { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.nt-pcard__media { display: block; width: 100%; aspect-ratio: 1 / 1.1; background: var(--nt-tile); overflow: hidden; }
+.nt-pcard__media img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; display: block; }
+.nt-pcard__name { font-size: var(--nt-size-ui); color: var(--nt-ink); text-decoration: none; margin-top: 8px; unicode-bidi: plaintext; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nt-pcard__price { font-size: var(--nt-size-ui); font-weight: 500; }
+.nt-pcard__btn { display: inline-flex; align-items: center; justify-content: center; height: var(--nt-ctl); padding: 0 16px; border: 1px solid var(--nt-ink); border-radius: 9999px; background: var(--nt-paper); color: var(--nt-ink); font: 500 var(--nt-size-ui)/1 var(--nt-font); text-decoration: none; cursor: pointer; }
+.nt-pcard__btn--wide { height: var(--nt-ctl); padding: 0 40px; margin-top: 24px; }
+
+/* Reviews: 2 x 2 boxes, not a carousel */
+html:root body .nt-reviews .jdgm-carousel__arrows,
+html:root body .nt-reviews .jdgm-carousel__left-arrow,
+html:root body .nt-reviews .jdgm-carousel__right-arrow,
+html:root body .nt-reviews .jdgm-carousel-title,
+html:root body .nt-reviews .jdgm-carousel-number-of-reviews { display: none !important; }
+html:root body .nt-reviews .jdgm-carousel__item-container { display: block !important; width: 100% !important; max-width: 760px; margin-inline: auto; overflow: visible !important; }
+html:root body .nt-reviews .jdgm-carousel__item-wrapper { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px !important; transform: none !important; width: 100% !important; }
+html:root body .nt-reviews .jdgm-carousel-item { display: block !important; width: auto !important; max-width: none !important; margin: 0 !important; border: 1px solid var(--nt-line) !important; padding: 16px !important; background: var(--nt-paper); text-align: start; }
+html:root body .nt-reviews .jdgm-carousel-item:nth-child(n+5) { display: none !important; }
+html:root body .nt-reviews .jdgm-carousel-wrapper, html:root body .nt-reviews .jdgm-carousel { overflow: visible !important; height: auto !important; }
+html:root body .nt-reviews { background: var(--nt-paper) !important; }
+
+/* New drop: image | big type | image */
+.nt-drop { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: stretch; min-height: 420px; }
+.nt-drop__img { display: block; overflow: hidden; background: var(--nt-tile); }
+.nt-drop__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nt-drop__text { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 40px; gap: 16px; }
+html:root body .nt-drop__title { font-size: var(--nt-size-display) !important; line-height: 1.1 !important; font-weight: 500 !important; text-transform: uppercase !important; text-align: start !important; margin: 0 !important; }
+.nt-drop__desc { font-size: var(--nt-size-ui); line-height: 1.5; max-width: 30ch; }
+@media screen and (max-width: 749px) {
+  .nt-drop { grid-template-columns: 1fr 1fr; }
+  .nt-drop__text { grid-column: 1 / -1; grid-row: 1; padding: 32px 16px; }
+}
+
+/* PDP row of three images: styled in nt-ds.css (three equal 4:5 tiles on every width) */
+
+/* Collection cards: show the existing "add to cart" text as a pill under the card */
+html:root body .product-card .add-to-cart-text__content { display: inline !important; position: static !important; width: auto !important; height: auto !important; clip: auto !important; font-size: var(--nt-size-ui) !important; }
+html:root body .product-card .add-to-cart-icon { display: none !important; }
+html:root body .nt-reviews .jdgm-carousel-item * { position: static !important; }
+html:root body .nt-reviews .jdgm-carousel-item__review, html:root body .nt-reviews .jdgm-carousel-item__review-content, html:root body .nt-reviews .jdgm-carousel-item__review-body { height: auto !important; max-height: none !important; overflow: visible !important; -webkit-line-clamp: unset !important; }
+html:root body .nt-reviews .jdgm-carousel-item__review-body p { font-size: var(--nt-size-ui) !important; line-height: 1.5; margin: 8px 0; }
+html:root body .nt-reviews .jdgm-carousel-item__timestamp { display: block !important; font-size: var(--nt-size-small) !important; color: var(--nt-muted); }
+html:root body .nt-reviews .jdgm-carousel-item__reviewer-name { font-weight: 500 !important; font-size: var(--nt-size-ui) !important; }
+html:root body .nt-reviews .jdgm-star { color: var(--nt-ink) !important; font-size: var(--nt-size-ui) !important; }
+html:root body .nt-reviews .jdgm-carousel-item__product { display: none !important; }
+html:root body .nt-reviews .jdgm-carousel,
+html:root body .nt-reviews .jdgm-carousel-wrapper,
+html:root body .nt-reviews .jdgm-carousel__item-container,
+html:root body .nt-reviews .jdgm-carousel__item-wrapper,
+html:root body .nt-reviews .jdgm-carousel-item { height: auto !important; max-height: none !important; min-height: 0 !important; }
+
+/* Pelle category grid: 3 columns on desktop (A only) */
+@media screen and (min-width: 990px) {
+  html:root body:has(.nt-collection-nav) .product-grid { --product-grid-columns-desktop: repeat(3, minmax(0, 1fr)) !important; }
+  /* the 9-dot view (zoom out) is denser */
+  html:root body:has(.nt-collection-nav) .product-grid[product-grid-view='zoom-out'] { --product-grid-columns-desktop: repeat(5, minmax(0, 1fr)) !important; }
+}
+/* Reviews in A: 2 x 2 like Pelle, on white */
+html:root body .nt-reviews .jdgm-carousel__item-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+html:root body .nt-reviews .jdgm-carousel-item { background: var(--nt-paper) !important; border-color: var(--nt-line) !important; }
+
+/* ==== 2026-11-02: larger logo, lighter buttons ======================================= */
+/* Logo about 10% larger on desktop (header logo height setting 30 -> 33, so the file is fetched at that size), 20% on phones */
+@media screen and (max-width: 749px) { html:root:root body .header-logo img, html:root:root body .header-logo svg { width: 132px !important; max-width: none !important; } }
+
+/* Secondary pills (over the hero image, on product cards): 36px drawn, same pill proportions, 12px label.
+   The 44px touch area stays, as an invisible extension. Hover fills gradually. */
+html:root:root:root body .nt-hero .nt-btn, html:root:root:root body .nt-pcard__btn:not(._), html:root:root:root body .product-card .quick-add__button {
+  min-height: 36px !important; height: 36px !important; padding: 0 18px !important;
+  font-size: var(--nt-size-small) !important; font-weight: 500 !important; line-height: 1 !important;
+  border-radius: 999px !important; position: relative;
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease !important;
+}
+html:root:root:root body .nt-hero .nt-btn::after, html:root:root:root body .nt-pcard__btn:not(._)::after, html:root:root:root body .product-card .quick-add__button::after { content: ''; position: absolute; inset: -4px 0; }
+html:root:root:root body .nt-pcard__btn--wide { padding: 0 32px !important; }
+/* over the image: white at 72%, solid on hover */
+html:root:root:root body .nt-hero .nt-btn--light, html:root:root:root body .nt-hero .nt-btn--ghost-light { background: rgb(255 255 255 / .72) !important; border-color: rgb(255 255 255 / 0) !important; color: var(--nt-ink) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html:root:root:root body .nt-hero .nt-btn--light:hover,
+html:root:root:root body .nt-hero .nt-btn--light:focus-visible,
+html:root:root:root body .nt-hero .nt-btn--ghost-light:hover,
+html:root:root:root body .nt-hero .nt-btn--ghost-light:focus-visible { background: rgb(255 255 255 / 1) !important; }
+/* on cards: outline, ink fill on hover */
+html:root:root:root body .nt-pcard__btn:not(._), html:root:root:root body .product-card .quick-add__button { background: transparent !important; border: 1px solid rgb(20 20 20 / .55) !important; color: var(--nt-ink) !important; }
+html:root:root:root body .nt-pcard__btn:hover:not(._),
+html:root:root:root body .nt-pcard__btn:focus-visible:not(._),
+html:root:root:root body .product-card .quick-add__button:hover,
+html:root:root:root body .product-card .quick-add__button:focus-visible { background: var(--nt-ink) !important; border-color: var(--nt-ink) !important; color: #fff !important; }
+html:root:root:root body .product-card .quick-add__button:hover *, html:root:root:root body .product-card .quick-add__button:focus-visible * { color: #fff !important; }
+
+/* Media row: on phones it sits right after the purchase area (theme block), on desktop full width under the product */
+@media screen and (max-width: 749px) { html:root body .nt-mrow--section { display: none !important; } }
+@media screen and (min-width: 750px) { html:root body .nt-mrow--block { display: none !important; } }
+html:root body .nt-mrow--block { margin: 8px 0 !important; padding-inline: 0 !important; max-width: none !important; }
+
+/* Editorial tile starts where the product photos start (cards have 8px above the photo) */
+html:root body .product-grid .nt-grid-editorial { padding-block-start: 8px; box-sizing: border-box; background: transparent !important; }
+html:root body .product-grid .nt-grid-editorial img { background: var(--nt-tile); }
+
+/* Card quick add: a bag, not a "+" */
+html:root body .noritamy-quick-add-inline::before {
+  content: '' !important; width: 20px; height: 20px; margin: 4px auto 0;
+  background: no-repeat center / 20px 20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath stroke='%23141414' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round' d='M3.392 6.875h13.216v8.016c0 .567-.224 1.112-.624 1.513-.4.402-.941.627-1.506.627H5.522a2.13 2.13 0 0 1-1.506-.627 2.15 2.15 0 0 1-.624-1.513zM8.818 2.969h2.333c.618 0 1.211.247 1.649.686a2.35 2.35 0 0 1 .683 1.658v1.562H6.486V5.313c0-.622.246-1.218.683-1.658a2.33 2.33 0 0 1 1.65-.686'/%3E%3C/svg%3E");
+}
+
+/* Reviews: three across and six on desktop, 2 x 2 on phones */
+@media screen and (min-width: 990px) {
+  html:root:root body .nt-reviews .jdgm-carousel__item-container { max-width: 1120px !important; }
+  html:root:root body .nt-reviews .jdgm-carousel__item-wrapper { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  html:root:root body .nt-reviews .jdgm-carousel-item:nth-child(n+5) { display: block !important; }
+  html:root:root body .nt-reviews .jdgm-carousel-item:nth-child(n+7) { display: none !important; }
+}
+
+/* Collection header: tighter, breadcrumbs inside the page edge */
+html:root:root body .breadcrumbs:not(li):not(a), html:root:root body [class*='breadcrumbs']:not(li):not(a) { padding-inline: var(--nt-gutter, 16px) !important; box-sizing: border-box; }
+html:root:root body .nt-collection-nav { padding-top: 8px !important; padding-bottom: 0 !important; }
+html:root:root body .nt-collection-nav__title { margin: 0 0 6px !important; }
+html:root:root body .nt-collection-nav .nt-chips { margin-block: 16px 0 !important; }
+html:root:root body .breadcrumbs { padding-block: 4px !important; margin: 0 !important; }
+
+/* Footer: inside the page frame with the same gutter on both sides (the section is full width and its
+   groups had 15px / 16px, so on wide screens the newsletter field and the copyright touched the edges) */
+html:root:root body .shopify-section-group-footer-group .section--full-width > .layout-panel-flex { grid-column: 2 !important; }
+html:root:root body .shopify-section-group-footer-group .section--full-width > .layout-panel-flex > .group-block { padding-inline: 0 !important; box-sizing: border-box; }
+@media screen and (max-width: 749px) { html:root:root body .shopify-section-group-footer-group .section--full-width > .layout-panel-flex > .group-block { padding-inline: 16px !important; } }
+/* a block that renders nothing here (the phones-only ring sizer link, on desktop) takes no gap in its column */
+html:root:root body .shopify-section-group-footer-group .shopify-block:has(> .rs-footer-link[hidden]) { display: none !important; }
+
+/* Editorial blocks never crop the photo: the image keeps its own proportions, up to 85% of the screen
+   height; a taller photo is scaled down whole (tile ground around it), never cut (heads were cut before). */
+html:root:root body .nt-editorial__media { display: flex; align-items: center; justify-content: center; aspect-ratio: auto !important; min-height: 0; padding: 0 !important; }
+html:root:root body .nt-editorial__media img { position: static !important; inset: auto; width: 100% !important; height: auto !important; max-height: min(85vh, 900px); object-fit: contain !important; display: block; }
+@media screen and (max-width: 749px) { html:root:root body .nt-editorial__media img { max-height: none; } }
+/* the collection tile is a fixed 2 x 2 slot: keep heads in frame (only the sides may be trimmed) */
+html:root body .product-grid .nt-grid-editorial img { object-position: center top !important; }
+
+/* Home best sellers: the lead photo is a 2 x 2 tile (portrait, close to the photo's own 4:5) beside 8 products:
+   3 full rows on desktop, 4 on phones. A one-column, two-row slot was a 1:3 strip that blew up and cut any photo. */
+html:root body .nt-pgrid__lead { grid-column: span 2; grid-row: span 2; }
+html:root body .nt-pgrid__lead img { object-position: center 30%; }
+@media screen and (max-width: 749px) { html:root body .nt-pgrid__lead { grid-column: 1 / -1; grid-row: auto; aspect-ratio: 4 / 5 !important; } }
+
+/* Home best sellers: chips first, then the title; the chip row scrolls from its first chip on phones
+   (a centred row that overflows hides its start where no scroll reaches it) */
+html:root body .nt-pgrid__chips { justify-content: safe center !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; margin-bottom: 20px !important; }
+html:root body .nt-pgrid__chips::-webkit-scrollbar { display: none; }
+@media screen and (max-width: 749px) { html:root body .nt-pgrid__chips { justify-content: flex-start !important; margin-inline: 0 !important; padding-inline: var(--nt-gutter, 16px) !important; scroll-padding-inline: var(--nt-gutter, 16px); } }
+html:root body .nt-pgrid__title { margin: 0 0 24px !important; }
+/* lead tile is a link: the product's video (or the image) fills it */
+html:root body .nt-pgrid__lead-link { display: block; width: 100%; height: 100%; }
+html:root body .nt-pgrid__lead img, html:root body .nt-pgrid__lead video { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+/* cards line up at the bottom: names take two lines, the action sits at the foot of the card */
+
+/* Reviews: Judge.me leaves the date with its spinner class (an endless spinning 40px ring): plain text */
+html:root:root body .nt-reviews .jdgm-carousel-item__timestamp { animation: none !important; transform: none !important; border: 0 !important; border-radius: 0 !important; width: auto !important; height: auto !important; }
+html:root:root body .nt-reviews .jdgm-carousel-item__timestamp::before, html:root:root body .nt-reviews .jdgm-carousel-item__timestamp::after { display: none !important; }
+/* and less empty space under the block */
+html:root:root body .nt-reviews { padding-bottom: 16px !important; }
+html:root:root body .shopify-section:has(> .nt-reviews) + .shopify-section .nt-reels { padding-top: 24px !important; }
+
+/* Bag icon on cards: no oversized tap square */
+html:root body .noritamy-quick-add-inline, html:root body .noritamy-quick-add-inline * { -webkit-tap-highlight-color: transparent; }
+html:root body .noritamy-quick-add-inline button:focus, html:root body .noritamy-quick-add-inline a:focus { outline: none; }
+html:root body .noritamy-quick-add-inline button:focus-visible, html:root body .noritamy-quick-add-inline a:focus-visible { outline: 1px solid var(--nt-ink); outline-offset: 2px; border-radius: 999px; }
+
+/* Collection feature band (home 14K): photo at its own 4:5 beside a mist panel; capped height; tight */
+.nt-fband { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; margin-block: 48px; padding-inline: 40px; box-sizing: border-box; max-width: 1360px; margin-inline: auto; }
+.nt-fband__photo { display: block; height: 560px; aspect-ratio: 4 / 5; overflow: hidden; background: var(--nt-tile); }
+.nt-fband__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nt-fband__panel { background: var(--nt-tile); padding: 40px 48px; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-width: 0; }
+html:root body .nt-fband__title { margin: 0 !important; text-align: start !important; }
+.nt-fband__desc { margin: 0; max-width: 56ch; font-size: var(--nt-size-body); line-height: 1.5; }
+.nt-fband__products { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.nt-fband__product { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.nt-fband__media { display: block; aspect-ratio: 1; background: var(--nt-paper); overflow: hidden; }
+.nt-fband__media img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; display: block; }
+.nt-fband__name { font-size: var(--nt-size-ui); color: var(--nt-ink); text-decoration: none; line-height: 1.4; min-height: calc(2 * 1.4em); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nt-fband__price { font-size: var(--nt-size-ui); }
+html:root:root:root body .nt-fband__more { align-self: flex-start; margin-top: 8px; }
+@media screen and (max-width: 989px) {
+  .nt-fband { grid-template-columns: 1fr; padding-inline: 0; margin-block: 32px; }
+  .nt-fband__photo { height: auto; width: 100%; }
+  .nt-fband__panel { padding: 24px 16px 32px; }
+  .nt-fband__products { display: flex; overflow-x: auto; scrollbar-width: none; gap: 12px; margin-inline: -16px; padding-inline: 16px; }
+  .nt-fband__products::-webkit-scrollbar { display: none; }
+  .nt-fband__product { flex: 0 0 42%; }
+}
+html:root:root:root body .nt-fband .nt-fband__title { text-align: start !important; }
+html:root body .nt-fband__media { background: var(--nt-tile); }
+
+/* Reviews as our own cards (Judge.me data): each product review opens its product */
+.nt-rgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 1120px; margin: 24px auto 0; }
+.nt-rcard { display: flex; flex-direction: column; gap: 8px; padding: 20px; background: var(--nt-paper); border: 1px solid var(--nt-line); color: var(--nt-ink); text-decoration: none; text-align: start; transition: border-color .25s ease; }
+a.nt-rcard:hover { border-color: var(--nt-ink); }
+.nt-rcard__stars { letter-spacing: .1em; font-size: var(--nt-size-ui); }
+.nt-rcard__title { font-weight: 500; font-size: var(--nt-size-ui); }
+.nt-rcard__body { font-size: var(--nt-size-ui); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.nt-rcard__by { font-size: var(--nt-size-small); color: var(--nt-muted); margin-top: auto; }
+.nt-rcard__product { font-size: var(--nt-size-small); text-decoration: underline; text-underline-offset: 3px; }
+.nt-reviews__more { display: flex; justify-content: center; margin-top: 24px; }
+.nt-rgrid--all { max-width: 1360px; }
+@media screen and (max-width: 989px) { .nt-rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .nt-rcard { padding: 16px; } }
+@media screen and (max-width: 749px) { .nt-reviews:not(.nt-reviews--all) .nt-rgrid > :nth-child(n+5) { display: none; } }
+@media screen and (max-width: 479px) { .nt-rgrid--all { grid-template-columns: 1fr; } }
+
+/* One vertical rhythm between home and product page sections: 40px on phones, 56px on desktop
+   (sections used 48 + 48 of their own padding, 96 to 124px of empty space between blocks) */
+html:root:root:root body .nt-pgrid, html:root:root:root body .nt-reviews, html:root:root:root body .nt-reels { padding-block: 20px !important; }
+html:root:root:root body .nt-fband { margin-block: 20px !important; }
+@media screen and (min-width: 750px) {
+  html:root:root:root body .nt-pgrid, html:root:root:root body .nt-reviews, html:root:root:root body .nt-reels { padding-block: 28px !important; }
+  html:root:root:root body .nt-fband { margin-block: 28px !important; }
+}
+/* product page: the media row's own 64px bottom margin joins the same rhythm */
+html:root:root:root body .nt-mrow--section { margin-block: 20px 0 !important; }
+
+/* Sideways scroll rows are the containing block of what they hold: an absolutely positioned child (the
+   price's visually-hidden label) is otherwise not clipped by the row and widens the whole page, which then
+   scrolls sideways on phones (the 14K band pushed every page 6px off the screen edge) */
+html:root body .nt-fband__products, html:root body .nt-reels__track, html:root body .nt-chips { position: relative; }
+
+/* Product video band: the video fills its 4:5 tile like the photo does */
+html:root body .nt-fband__photo video { width: 100%; height: 100%; object-fit: cover; display: block; }
+html:root body .nt-fband__price--lead { font-size: var(--nt-size-body); }
+
+/* Hero pills: almost clear (white at 20%, white label) until hover, then a gradual solid fill */
+html:root:root:root:root body .nt-hero .nt-btn--light, html:root:root:root:root body .nt-hero .nt-btn--ghost-light { background: rgb(255 255 255 / .2) !important; border: 1px solid rgb(255 255 255 / .55) !important; color: #fff !important; }
+html:root:root:root:root body .nt-hero .nt-btn--light:hover,
+html:root:root:root:root body .nt-hero .nt-btn--light:focus-visible,
+html:root:root:root:root body .nt-hero .nt-btn--ghost-light:hover,
+html:root:root:root:root body .nt-hero .nt-btn--ghost-light:focus-visible { background: rgb(255 255 255 / 1) !important; border-color: #fff !important; color: var(--nt-ink) !important; }
+
+/* Cards without a button: photo, name, price; prices line up because names keep two lines */
+html:root body .nt-fband__title a { color: inherit; text-decoration: none; }
+
+/* Home grid cards: the price sits right under the name (no reserved second line) */
+
+/* ==== One frame for the home page on desktop (2026-11-02) ===========================================
+   Every block sits in the same frame as the header and footer: content up to 1440px wide, at least 40px
+   from each edge. Only the hero and the strip under it run edge to edge. Phones keep their own layout. */
+@media screen and (min-width: 750px) {
+  html:root:root:root:root body .nt-pgrid,
+html:root:root:root:root body .nt-reviews,
+html:root:root:root:root body .nt-reels,
+html:root:root:root:root body .nt-fband,
+html:root:root:root:root body .nt-editorial {
+    width: min(1440px, 100% - 80px) !important; max-width: none !important;
+    margin-inline: auto !important; padding-inline: 0 !important; box-sizing: border-box;
+  }
+  html:root:root:root:root body .nt-reviews > .page-width, html:root:root:root:root body .nt-reels > .page-width { width: 100% !important; max-width: none !important; padding-inline: 0 !important; margin-inline: 0 !important; }
+  html:root:root:root:root body .nt-reels__head, html:root:root:root:root body .nt-reels__track { width: 100% !important; max-width: none !important; margin-inline: 0 !important; padding-inline: 0 !important; }
+  html:root:root:root:root body .nt-rgrid { max-width: none !important; }
+  /* editorial blocks: framed, at the bands' height, no longer cut at the screen edge */
+  html:root:root:root:root body .nt-editorial { min-height: 0 !important; margin-block: 28px !important; }
+  html:root:root:root:root body .nt-editorial__media img { max-height: 640px !important; }
+  /* the two feature bands alternate sides: the second one has its photo at the other edge */
+  html:root:root:root:root body .shopify-section:has(.nt-fband) + .shopify-section .nt-fband .nt-fband__photo { order: 2; }
+  html:root:root:root:root body .shopify-section:has(.nt-fband) + .shopify-section .nt-fband { grid-template-columns: minmax(0, 1fr) auto; }
+}
+/* footer: the row's first column divider sat on the frame line and pushed the first column 46px in */
+@media screen and (min-width: 750px) { html:root:root body .shopify-section-group-footer-group .group-block-content > .divider:first-child { display: none !important; } }
+
+/* Feature bands on desktop, aligned (2026-11-02): the band is exactly the photo's height (560, photo 448 x 560
+   at its own 4:5), the panel fills that height, products are fixed 200px squares filled edge to edge by their
+   own photo (no inner box when a packshot has its own background), name and price directly under, all on the
+   panel's reading edge. */
+@media screen and (min-width: 750px) {
+  html:root:root:root body .nt-fband { height: 560px; align-items: stretch; overflow: hidden; }
+  html:root:root:root body .nt-fband__photo { height: 560px; width: 448px; aspect-ratio: auto; }
+  html:root:root:root body .nt-fband__panel { height: 560px; box-sizing: border-box; padding: 40px 48px; justify-content: center; gap: 16px; overflow: hidden; }
+  html:root:root:root body .nt-fband__products { grid-template-columns: repeat(3, minmax(0, 200px)); justify-content: start; gap: 24px; margin-top: 8px; }
+  html:root:root:root body .nt-fband__media { width: 100%; height: auto; aspect-ratio: 1; background: var(--nt-paper); }
+  html:root:root:root body .nt-fband__media img { object-fit: cover; mix-blend-mode: normal; }
+  html:root:root:root body .nt-fband__product { gap: 4px; }
+  html:root:root:root body .nt-fband__name { min-height: 0; margin-top: 8px; -webkit-line-clamp: 1; line-clamp: 1; }
+  html:root:root:root body .nt-fband__more { margin-top: 8px; }
+}
+
+/* Ring sizer at the top of the size guide drawer, where the measuring video was (2026-11-16).
+   Phones only (the launcher stays hidden elsewhere). A full-width outline button: the drawer's
+   one action, ahead of the table. */
+html:root:root body .size-guide-drawer .rs-launch.nt-rs-drawer { display: block; margin: 0 0 24px; }
+html:root:root body .size-guide-drawer .rs-launch.nt-rs-drawer[hidden] { display: none; }
+html:root:root body .size-guide-drawer .nt-rs-drawer .rs-launch__btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 48px; padding: 0 16px; border: 1px solid var(--nt-ink); border-radius: 999px; background: none; color: var(--nt-ink); font: inherit; font-size: var(--nt-size-ui); font-weight: 500; text-decoration: none; cursor: pointer; }
+
+/* ==== Home split blocks share one geometry on desktop (2026-11-16) ==================================
+   14K, the product video, the story and the studio block were two different layouts (photo a third at
+   560, photo a half at 640). Now all four: photo half, panel half, 640 tall, the split on the frame's
+   centre line, 56px panel padding so every text column starts on the same edge for its side. The sides
+   alternate down the page. 14K's three products share the panel's full width instead of 200px boxes
+   that left a gap. */
+@media screen and (min-width: 990px) {
+  html:root:root:root:root body .nt-fband { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; height: 640px; }
+  html:root:root:root:root body .nt-fband__photo { width: 100%; height: 640px; }
+  html:root:root:root:root body .nt-fband__photo img, html:root:root:root:root body .nt-fband__photo video { object-position: center 25%; }
+  html:root:root:root:root body .nt-fband__panel { height: 640px; padding: 56px; }
+  html:root:root:root:root body .nt-fband__products { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; width: 100%; }
+  html:root:root:root:root body .nt-editorial { height: 640px; }
+  html:root:root:root:root body .nt-editorial__media { height: 640px; }
+  html:root:root:root:root body .nt-editorial__body { padding: 56px; }
+}
+
+/* ==== Smaller, calmer controls (2026-11-16, user: "the ovals are huge, keep them centred but small,
+   hugging the words"). Higher specificity than nt-ds2 (loaded after this file). ==================== */
+/* product page: quantity + add to cart on one centred row, buy now centred under it, each pill sized to its label */
+html:root:root:root:root body .product-form-buttons { justify-content: center !important; column-gap: 8px !important; }
+html:root:root:root:root body .product-form-buttons > span:has(add-to-cart-component) { flex: 0 0 auto !important; width: auto !important; }
+html:root:root:root:root body .product-form-buttons .add-to-cart-button { width: auto !important; min-width: 0 !important; height: 40px !important; min-height: 40px !important; padding-inline: 32px !important; }
+html:root:root:root:root body .product-form-buttons quantity-selector-component { height: 40px !important; min-height: 40px !important; }
+html:root:root:root:root body .product-form-buttons .accelerated-checkout-block { flex: 0 0 100% !important; display: flex !important; justify-content: center; }
+html:root:root:root:root body .product-form-buttons .shopify-payment-button { width: auto !important; }
+html:root:root:root:root body .product-form-buttons .shopify-payment-button__button { width: auto !important; min-width: 0 !important; height: 40px !important; min-height: 40px !important; padding-inline: 32px !important; }
+/* price and category chips */
+html:root:root:root:root body .nt-chip { height: 34px !important; min-height: 34px !important; padding: 0 14px !important; font-size: 13px !important; }
+/* card badges (SALE, SAVE 20%, BEST SELLER): inside the photo, never on its top edge */
+html:root:root:root:root body .product-badges { top: 20px !important; left: 12px !important; }
+/* card photos: wide packshots show whole on the tile, portrait photos fill the card (no side margins) */
+:where(html):root:root:root:root :where(body) product-card .product-media:not(.nt-media--wide) .product-media__image:not(._):not(nt-_), html:root:root:root:root body .product-card .product-media:not(.nt-media--wide) .product-media__image { object-fit: cover !important; }
+:where(html):root:root:root:root :where(body) product-card .nt-media--wide .product-media__image:not(._):not(nt-_), html:root:root:root:root body .product-card .nt-media--wide .product-media__image { object-fit: contain !important; }
+/* the two buy pills share one width and never wrap ("מעבר לתשלום" broke onto two lines) */
+html:root:root:root:root body .product-form-buttons .add-to-cart-button, html:root:root:root:root body .product-form-buttons .shopify-payment-button__button { min-width: 176px !important; white-space: nowrap !important; }
+/* dropdowns: shorter, and the size guide link sits on the dropdown's own row (size-guide.js wraps label + link) */
+html:root:root:root:root body .variant-option--dropdowns { display: grid !important; grid-template-columns: minmax(0, 260px) auto; justify-content: start; align-items: center; column-gap: 20px; }
+html:root:root:root:root body .variant-option--dropdowns > label { grid-column: 1 / -1; grid-row: 1; }
+html:root:root:root:root body .variant-option--dropdowns .size-guide-label-wrapper { display: contents !important; }
+html:root:root:root:root body .variant-option--dropdowns .size-guide-label-wrapper > label { grid-column: 1 / -1; grid-row: 1; margin-bottom: 8px !important; }
+html:root:root:root:root body .variant-option--dropdowns .variant-option__select-wrapper { grid-column: 1; grid-row: 2; width: 100%; }
+html:root:root:root:root body .variant-option--dropdowns .js-size-guide-block { grid-column: 2; grid-row: 2; margin: 0 !important; }
+
+/* Hebrew: the menu drawer opens from the right, the side its hamburger is on (2026-11-16). Sub-panels
+   follow. English keeps the left. */
+html[dir='rtl'] .menu-drawer { left: auto !important; right: 0 !important; transform: translateX(100%); border-right: 0; border-left: var(--style-border-drawer); }
+html[dir='rtl'] .menu-open > .menu-drawer { transform: translateX(0); }
+html[dir='rtl'] .menu-drawer__submenu { left: auto; right: 0; transform: translateX(5%); }
+html[dir='rtl'] details[open] > .menu-drawer__submenu { transform: translateX(0); }
+
+/* Collection grid content tile = exactly one product card (2026-11-16, was 2 x 2): one cell, the photo at the
+   card photo's 4:5 and on the same top line, empty below where a card has its name and price. */
+html:root:root:root body .product-grid .nt-grid-editorial { grid-column: auto !important; grid-row: auto !important; aspect-ratio: auto !important; align-self: start; }
+html:root:root:root body .product-grid .nt-grid-editorial img { width: 100%; height: auto !important; aspect-ratio: 4 / 5; object-fit: cover; }
+/* photo slots in the reels row fill the same frame as the videos */
+html:root:root:root body .nt-reel--still .nt-reel__media img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+
+/* ==== Buy box as one column (2026-11-16, user sketch): the dropdowns and the buy row share one width on
+   the reading edge; add to cart leads the row, the quantity stepper sits after it. noritamy.com takes
+   Shopify Payments, so the express button (Shop Pay) stays, under the row at the column's width. ===================================== */
+html:root:root:root:root body .product-details { --nt-buy-w: 340px; }
+html:root:root:root:root body .variant-option--dropdowns { grid-template-columns: minmax(0, var(--nt-buy-w)) auto !important; }
+html:root:root:root:root body .product-form-buttons { justify-content: flex-start !important; flex-wrap: nowrap !important; width: min(100%, var(--nt-buy-w)) !important; column-gap: 8px !important; }
+html:root:root:root:root body .product-form-buttons > span:has(add-to-cart-component) { order: -1; flex: 1 1 auto !important; min-width: 0; }
+html:root:root:root:root body .product-form-buttons .add-to-cart-button { width: 100% !important; min-width: 0 !important; height: 42px !important; min-height: 42px !important; padding-inline: 16px !important; }
+html:root:root:root:root body .product-form-buttons quantity-selector-component { flex: 0 0 104px !important; width: 104px !important; height: 42px !important; min-height: 42px !important; }
+html:root:root:root:root body .product-form-buttons { flex-wrap: wrap !important; row-gap: 8px !important; }
+html:root:root:root:root body .product-form-buttons > span:has(add-to-cart-component) { flex: 1 1 calc(100% - 112px) !important; max-width: calc(100% - 112px); }
+html:root:root:root:root body .product-form-buttons .accelerated-checkout-block { display: block !important; flex: 0 0 100% !important; width: 100%; order: 3; --shopify-accelerated-checkout-button-block-size: 42px; --shopify-accelerated-checkout-button-border-radius: 999px; --shopify-accelerated-checkout-inline-alignment: start; }
+html:root:root:root:root body .product-form-buttons .accelerated-checkout-block :is(.shopify-payment-button, shopify-accelerated-checkout) { width: 100%; }
+/* phones: the size guide link moves up to the label row so every dropdown keeps the column's full width */
+@media screen and (max-width: 749px) {
+  html:root:root:root:root body .variant-option--dropdowns { grid-template-columns: minmax(0, 1fr) auto !important; width: min(100%, var(--nt-buy-w)); }
+  html:root:root:root:root body .variant-option--dropdowns .size-guide-label-wrapper > label { grid-column: 1; }
+  html:root:root:root:root body .variant-option--dropdowns .js-size-guide-block { grid-column: 2; grid-row: 1; align-self: end; margin-bottom: 8px !important; }
+  html:root:root:root:root body .variant-option--dropdowns .variant-option__select-wrapper { grid-column: 1 / -1; }
+}
+
+/* ==== Product page blocks share the page frame (2026-11-16): the product, the media row, the reels, the
+   recommendations and the FAQ all run from 40 to 1400 at 1440, like the header and footer. The gallery sits
+   on its column's outer edge. ============================================================================ */
+@media screen and (min-width: 750px) {
+  html:root:root:root:root body .product-information__grid { padding-inline: 0 !important; }
+  html:root:root:root:root body .product-information__media media-gallery { margin-inline-start: 0 !important; }
+  html:root:root:root:root body .nt-mrow--section { padding-inline: 0 !important; }
+}
+/* reviews: no filter or sort controls while there are only a few reviews */
+html:root:root:root body .jm-review-widget-minimal-header__filter-container { display: none !important; }
+/* the recommendations heading speaks at the FAQ heading's size */
+html:root:root:root body .prod-rec .text-block h3 { font-size: 16px !important; font-weight: 500 !important; }
+/* product column content runs to the frame edge; the gallery sits on the other frame edge */
+@media screen and (min-width: 750px) {
+  html:root:root:root:root body .product-information__media { padding-inline: 0 !important; }
+  html:root:root:root:root body .product-details { padding-inline: 0 !important; }
+  html:root:root:root:root body .product-details > .group-block { padding-inline: 0 !important; }
+}
+/* FAQ block: no extra inner gutter, its heading and rows start on the frame edge like the other blocks */
+html:root:root:root:root body [id$='__section_YNndPV'] .custom-section-content > .layout-panel-flex { padding-inline: 0 !important; }
+
+/* ==== Footer join band (2026-11-16, user): everything above the social links is white, with mood photos
+   on the right and left; the social row and the footer below stay black. The privacy line sits under the
+   email field. Desktop: photo | text + form | photo. Phones: text + form only. ========================== */
+html:root:root:root body [id$='__section_t7A68H'] .section, html:root:root:root body [id$='__section_t7A68H'] .section-background { background: #fff !important; }
+html:root:root:root body [id$='__section_t7A68H'] .section { padding-block: 0 !important; }
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex { color: var(--nt-ink); background: #fff; padding-block: 64px 0 !important; }
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex h2,
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex p,
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex em,
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex a,
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex span,
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex label,
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex input,
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex button { color: var(--nt-ink) !important; }
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex input { border-color: var(--nt-ink) !important; background: #fff !important; }
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex > :last-child { background: var(--nt-ink); align-self: stretch; width: auto !important; padding-block: 32px; margin-inline: calc(50% - 50vw); }
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex > :last-child a, html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex > :last-child svg, html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex > :last-child span { color: #fff !important; fill: currentColor; }
+@media screen and (min-width: 990px) {
+  html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex {
+    display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 600px) minmax(0, 1fr); column-gap: 48px; row-gap: 20px; padding-block: 0 !important; align-content: start;
+  }
+  html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex > * { grid-column: 2; justify-self: center; }
+  html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex > :first-child { margin-top: 72px; }
+  html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex > :nth-last-child(2) { margin-bottom: 72px; }
+  html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex > :last-child { grid-column: 1 / -1; justify-self: stretch; margin-inline: calc(50% - 50vw); }
+  html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex::before, html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex::after {
+    content: ''; grid-row: 1 / span 4; align-self: stretch; min-height: 420px; background-size: cover; background-position: center 25%;
+  }
+  html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex::before { grid-column: 1; background-image: url('https://cdn.shopify.com/s/files/1/0768/9719/0037/files/IMG_5712.jpg?width=1000'); }
+  html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex::after { grid-column: 3; background-image: url('https://cdn.shopify.com/s/files/1/0768/9719/0037/files/IMG_5811.jpg?width=1000'); }
+}
+html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex form button, html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex form svg, html:root:root:root body [id$='__section_t7A68H'] .custom-section-content > .layout-panel-flex form svg * { color: var(--nt-ink) !important; stroke: currentColor; }
+/* studio block: the interior photo fills its half (a landscape room shot, letterboxed it left grey bands) */
+html:root:root:root:root body [id$='__nt_studio'] .nt-editorial__media img { height: 100% !important; max-height: none !important; object-fit: cover !important; object-position: center 60%; }
+/* join band: the email arrow sits on the field's centre line (it was 9px low) */
+html:root:root:root body [id$='__section_t7A68H'] .email-signup__button--integrated { top: 0 !important; bottom: 0 !important; height: 100% !important; display: flex !important; align-items: center; }
+/* per-image zoom for wide packshots in cards (snippets/nt-card-zoom-map.liquid): each photo is enlarged only as far
+   as its own jewellery allows, so a small bracelet fills the card and a wide pair of earrings is never cut */
+:where(html):root:root:root:root :where(body) product-card .nt-media--wide .product-media__image:not(._):not(nt-_), html:root:root:root:root body .product-card .nt-media--wide .product-media__image { transform: scale(var(--nt-zoom, 1)); }
+
+/* 2026-11-17: anything the page scrolls to (anchors, filters, back navigation) stops below the sticky header
+   and announcement bar, never under them */
+html { scroll-padding-top: calc(var(--header-height, 72px) + var(--header-group-height, 0px) + 16px); }
+/* footer contact icons were black on black: draw them in the footer's light ink */
+html:root:root:root body .shopify-section-group-footer-group img[src*='mail-account'], html:root:root:root body .shopify-section-group-footer-group img[src*='phone_2874811'] { filter: invert(1); }
+
+/* ==== nt-ds2.css ==== */
+/* ==========================================================================
+   NORITAMY Design System & Guidelines 2.0: implementation layer. Loaded LAST.
+   Source of truth: noritamy-design-system.html (2.0).
+   - 7 neutral colours (no beige, no green)
+   - 4 sizes site-wide: 24/20, 16, 14, 12. Two weights.
+   - Tracking 0 everywhere; only uppercase Latin labels on English pages: +6%
+   - One control height (44), pill shape, 14px / 500, sentence case
+   ========================================================================== */
+
+/* ---- Tokens ------------------------------------------------------------------ */
+:root:root:root {
+  --nt-paper: #ffffff;   /* white: page */
+  --nt-tile: #f5f5f5;    /* mist: sections, product ground */
+  --nt-line: #e5e5e5;
+  --nt-muted: #6b6b6b;
+  --nt-ink: #141414;
+  --nt-gold: #9a7a45;
+  --nt-sale: #8a2d1b;
+  --nt-radius: 999px;
+  --nt-ctl: 44px;
+
+  --nt-size-display: 1.25rem; /* 20 mobile, 24 desktop */
+  --nt-size-title: 1.25rem;
+  --nt-size-sub: 1rem;        /* 16 */
+  --nt-size-body: 1rem;       /* 16 */
+  --nt-size-ui: 0.875rem;     /* 14 */
+  --nt-size-small: 0.75rem;   /* 12 */
+  --nt-size-label: 0.75rem;   /* 12 */
+  --nt-track-label: 0;
+  --nt-track-title: 0;
+}
+@media screen and (min-width: 750px) {
+  :root:root:root { --nt-size-display: 1.5rem; --nt-size-title: 1.5rem; --nt-size-sub: 1rem; }
+}
+
+/* theme colour schemes: neutral borders, mist instead of off-white */
+html:root:root body .color-scheme-1, html:root:root body .color-scheme-4, html:root:root body .color-scheme-7 { --color-border: rgb(229 229 229); }
+html:root:root body .color-scheme-4 { --color-background: rgb(245 245 245); }
+html:root:root body, html:root:root body .section-background.color-scheme-1 { background-color: var(--nt-paper); }
+
+/* ---- Tracking: one rule ------------------------------------------------------ */
+html:root:root:root:root body, html:root:root:root:root body * { letter-spacing: 0 !important; }
+html:root:root:root:root[lang='en'] body .menu-list__link-title,
+html:root:root:root:root[lang='en'] body .product-badges__badge,
+html:root:root:root:root[lang='en'] body .noritamy-badge,
+html:root:root:root:root[lang='en'] body .badge,
+html:root:root:root:root[lang='en'] body .nt-eyebrow {
+  letter-spacing: .06em !important;
+}
+
+/* ---- Four sizes ------------------------------------------------------------------ */
+html:root:root body h1:not(._):not(._),
+html:root:root body .h1:not(._):not(nt-_),
+html:root:root body h2:not(._):not(._),
+html:root:root body .h2:not(._):not(nt-_),
+html:root:root body .nt-display:not(._):not(nt-_),
+html:root:root body .nt-collection-nav__title:not(._):not(nt-_),
+html:root:root body .product-information .product-title-text:not(nt-_),
+html:root:root body .product-information .product-title-text p,
+html:root:root body .product-details h1:not(._),
+html:root:root body .section-resource-list__header h2:not(._),
+html:root:root body .section-resource-list__header h3:not(._),
+html:root:root body .section-resource-list__header strong:not(._),
+html:root:root body .product-recommendations h2:not(._),
+html:root:root body .product-recommendations h3:not(._),
+html:root:root body .shopify-section-group-footer-group h2:not(._) {
+  font-size: var(--nt-size-display) !important; line-height: 1.25 !important; font-weight: 500 !important;
+}
+:where(html):root:root :where(body) h3:not(._):not(nt-_), html:root:root body .h3 { font-size: var(--nt-size-body) !important; line-height: 1.4 !important; }
+html:root:root body .shopify-section-group-footer-group h3 { font-size: var(--nt-size-label) !important; }
+html:root:root body .breadcrumbs__list:not(nt-_),
+html:root:root body .breadcrumbs__list *:not(nt-_),
+html:root:root body .breadcrumbs__link:not(nt-_),
+html:root:root body .shipping-estimate__text:not(nt-_),
+html:root:root body .footer-utilities__text:not(nt-_),
+html:root:root body .footer-utilities__text a { font-size: var(--nt-size-small) !important; }
+html:root:root body .shopify-section-group-footer-group p,
+html:root:root body .shopify-section-group-footer-group a,
+html:root:root body .shopify-section-group-footer-group li,
+html:root:root body .shopify-section-group-footer-group span,
+html:root:root body .shopify-section-group-footer-group em,
+html:root:root body .shopify-section-group-footer-group strong,
+html:root:root body .shopify-section-group-footer-group label { font-size: var(--nt-size-ui) !important; }
+html:root:root body .product-form-buttons .shopify-payment-button__button::after { font-size: 14px !important; letter-spacing: 0 !important; }
+html:root:root body .nt-reviews .jdgm-star { font-size: 14px !important; }
+
+/* ---- Controls: one height, pill, 14 / 500, sentence case ---------------------- */
+html:root:root body .button:not(.button-unstyled),
+html:root:root body .add-to-cart-button:not(.button-unstyled),
+html:root:root body .button-secondary:not(.button-unstyled),
+html:root:root body .nt-btn:not(.button-unstyled),
+html:root:root body .shopify-payment-button__button--unbranded:not(.button-unstyled) {
+  min-height: var(--nt-ctl) !important; height: auto; border-radius: 999px !important;
+  padding-inline: 24px !important; text-transform: none !important; font-weight: 500 !important;
+}
+:where(html):root:root :where(body) .button:not(.button-unstyled) span:not(._):not(nt-_),
+html:root:root body .button:not(.button-unstyled) .add-to-cart-text__content,
+html:root:root body .button:not(.button-unstyled) .add-to-cart-text__content *,
+:where(html):root:root :where(body) .add-to-cart-button:not(.button-unstyled) span:not(._):not(nt-_),
+html:root:root body .add-to-cart-button:not(.button-unstyled) .add-to-cart-text__content,
+html:root:root body .add-to-cart-button:not(.button-unstyled) .add-to-cart-text__content *,
+:where(html):root:root :where(body) .button-secondary:not(.button-unstyled) span:not(._):not(nt-_),
+html:root:root body .button-secondary:not(.button-unstyled) .add-to-cart-text__content,
+html:root:root body .button-secondary:not(.button-unstyled) .add-to-cart-text__content *,
+:where(html):root:root :where(body) .nt-btn:not(.button-unstyled) span:not(._):not(nt-_),
+html:root:root body .nt-btn:not(.button-unstyled) .add-to-cart-text__content,
+html:root:root body .nt-btn:not(.button-unstyled) .add-to-cart-text__content *,
+html:root:root body .button:not(.button-unstyled),
+html:root:root body .add-to-cart-button:not(.button-unstyled),
+html:root:root body .button-secondary:not(.button-unstyled),
+html:root:root body .nt-btn:not(.button-unstyled) {
+  font-size: var(--nt-size-ui) !important; text-transform: none !important;
+}
+html:root:root body .product-form-buttons .shopify-payment-button__button { min-height: var(--nt-ctl) !important; border-radius: 999px !important; }
+html:root:root body .nt-chip { min-height: var(--nt-ctl) !important; height: var(--nt-ctl) !important; padding: 0 18px !important; border-radius: 999px !important; border-color: var(--nt-line) !important; font-size: var(--nt-size-ui) !important; display: inline-flex; align-items: center; }
+html:root:root body .nt-chip.is-active { border-color: var(--nt-ink) !important; }
+html:root:root body input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input), html:root:root body select:not(._):not(._):not(._):not(._):not(._):not(nt-_) {
+  min-height: var(--nt-ctl) !important; border-radius: 999px !important; padding-inline: 20px !important;
+}
+/* selects keep room at the inline end for whatever chevron sits there (theme, Judge.me); base-select sizes the
+   field to the chosen value, so without this the chevron runs into the text. Same selector as the field rule
+   above so it outranks it. */
+html:root:root body input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input):is(select), html:root:root body select:not(nt-_):not(._):not(._):not(._):not(._):not(._):not(nt-_) { padding-inline-end: 36px !important; }
+html:root:root body .language-selector input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input):is(select), html:root:root body .language-selector select:not(nt-_):not(._):not(._):not(._):not(._):not(._):not(nt-_) { padding-inline-end: 24px !important; }
+html:root:root body textarea { border-radius: 22px !important; padding: 12px 20px !important; }
+html:root:root body .quantity-selector, :where(html):root:root :where(body) quantity-selector-component:not(._):not(nt-_) { min-height: var(--nt-ctl) !important; height: var(--nt-ctl) !important; border-radius: 999px !important; border: 1px solid var(--nt-line) !important; overflow: hidden; }
+html:root:root body .quantity-selector button,
+html:root:root body .quantity-selector input,
+:where(html):root:root :where(body) quantity-selector-component button:not(._):not(nt-_),
+:where(html):root:root :where(body) quantity-selector-component input:not(._):not(nt-_) { border: 0 !important; border-radius: 0 !important; min-height: 0 !important; padding-inline: 0 !important; background: transparent !important; }
+html:root:root body .product-badges__badge, html:root:root body .noritamy-badge, html:root:root body .badge {
+  height: 24px; min-height: 24px; padding: 0 10px !important; border-radius: 999px !important; display: inline-flex !important; align-items: center;
+  background: var(--nt-paper) !important; font-size: var(--nt-size-label) !important; font-weight: 500 !important; line-height: 1 !important;
+}
+html:root:root body details.accordion summary, :where(html):root:root :where(body) accordion-custom details summary:not(._):not(nt-_), html:root:root body .accordion summary:not(nt-_) { min-height: 52px; display: flex; align-items: center; font-size: var(--nt-size-ui) !important; font-weight: 500 !important; }
+
+/* ---- Delivery and confirmation: ink text, gold point (no green) -------------- */
+html:root:root body .shipping-estimate::before { background: var(--nt-gold) !important; width: 6px; height: 6px; }
+
+/* ---- Product ground: neutral mist ------------------------------------------------- */
+html:root:root body .product-card .card-gallery,
+:where(html):root:root :where(body) .product-card slideshow-component:not(._):not(nt-_),
+html:root:root body .product-card .product-media-container,
+html:root:root body .product-media-container:not(._),
+html:root:root body .product-grid .nt-grid-editorial,
+html:root:root body .nt-reel__media:not(._) { background: var(--nt-tile) !important; }
+html:root:root body .product-grid-container.product-grid-container { background: var(--nt-paper) !important; }
+html:root:root body .product-information .product-media-container img { mix-blend-mode: multiply; }
+
+/* ---- Theme colour schemes mapped onto the 2.0 palette -------------------------- */
+:root:root:root,
+html:root:root body .color-scheme-1,
+html:root:root body .color-scheme-4,
+html:root:root body .color-scheme-6,
+html:root:root body .color-scheme-7 {
+  --color-foreground: rgb(20 20 20); --color-foreground-heading: rgb(20 20 20);
+  --color-primary: rgb(20 20 20); --color-primary-hover: rgb(0 0 0);
+  --color-border: rgb(229 229 229); --color-input-border: rgb(107 107 107); --color-input-text: rgb(20 20 20); --color-input-background: rgb(255 255 255);
+  --color-primary-button-background: rgb(20 20 20); --color-primary-button-border: rgb(20 20 20); --color-primary-button-text: rgb(255 255 255);
+  --color-secondary-button-text: rgb(20 20 20); --color-secondary-button-border: rgb(20 20 20);
+  --color-variant-border: rgb(229 229 229); --color-variant-text: rgb(20 20 20);
+  --color-selected-variant-background: rgb(20 20 20); --color-selected-variant-border: rgb(20 20 20); --color-selected-variant-text: rgb(255 255 255);
+}
+html:root:root body .color-scheme-6 { --color-foreground: rgb(255 255 255); --color-foreground-heading: rgb(255 255 255); }
+html:root:root body .color-scheme-2, html:root:root body .color-scheme-3, html:root:root body .color-scheme-5 {
+  --color-background: rgb(20 20 20); --color-foreground: rgb(255 255 255); --color-foreground-heading: rgb(255 255 255);
+  --color-border: rgb(229 229 229); --color-primary: rgb(255 255 255);
+  --color-primary-button-background: rgb(255 255 255); --color-primary-button-border: rgb(255 255 255); --color-primary-button-text: rgb(20 20 20);
+}
+/* footer and ink editorial: white and line instead of beige */
+html:root:root body .shopify-section-group-footer-group > * { color: #fff !important; }
+html:root:root body .shopify-section-group-footer-group h2,
+html:root:root body .shopify-section-group-footer-group h3,
+html:root:root body .shopify-section-group-footer-group h4,
+html:root:root body .shopify-section-group-footer-group h5,
+html:root:root body .shopify-section-group-footer-group h6,
+html:root:root body .shopify-section-group-footer-group strong,
+html:root:root body .shopify-section-group-footer-group a,
+html:root:root body .shopify-section-group-footer-group li,
+html:root:root body .shopify-section-group-footer-group span,
+html:root:root body .shopify-section-group-footer-group label,
+html:root:root body .shopify-section-group-footer-group em,
+html:root:root body .shopify-section-group-footer-group p { color: #fff !important; }
+html:root:root body .shopify-section-group-footer-group .footer-utilities__text, html:root:root body .shopify-section-group-footer-group .footer-utilities__text * { color: rgb(229 229 229) !important; }
+html:root:root body .shopify-section-group-footer-group svg { color: #fff; }
+html:root:root body .nt-editorial--ink:not(._),
+html:root:root body .nt-editorial--ink .nt-display,
+:where(html):root:root :where(body) .nt-editorial--ink p:not(._):not(nt-_),
+:where(html):root:root :where(body) .nt-editorial--ink a:not(._):not(nt-_) { color: #fff !important; }
+/* prices, breadcrumbs, reviews */
+html:root:root body .price,
+html:root:root body .price *,
+html:root:root body .breadcrumbs__link,
+html:root:root body .breadcrumbs__list * { color: var(--nt-ink) !important; }
+html:root:root body .compare-at-price:not(nt-_),
+html:root:root body .compare-at-price *:not(nt-_),
+html:root:root body .price s,
+html:root:root body .price del { color: var(--nt-muted) !important; }
+html:root:root body .price__savings, html:root:root body .price__savings * { color: var(--nt-sale) !important; }
+:root:root:root { --jdgm-primary-color: #141414; --jdgm-paginate-color: #141414; --jdgm-reviewer-name-color: #141414; --jdgm-star-color: #141414; }
+html:root:root body .jdgm-verified-by__text { color: var(--nt-muted) !important; }
+
+/* ---- leftover sizes ---------------------------------------------------------------- */
+html:root:root body .menu-drawer__menu-item-text { font-size: var(--nt-size-body) !important; }
+html:root:root body .nt-cat__label { font-size: var(--nt-size-label) !important; }
+html:root:root body .compare-at-price, html:root:root body .compare-at-price * { font-size: var(--nt-size-ui) !important; }
+/* base.css paints every text block #42544F (green grey): follow the section's foreground instead */
+html:root:root body .group-block-content .text-block,
+html:root:root body .group-block-content .text-block *,
+:where(html):root:root :where(body) .group-block-content strong:not(._):not(nt-_),
+html:root:root body .product-card__content .compare-at-price { color: var(--color-foreground, var(--nt-ink)) !important; }
+html:root:root body .product-card__content .compare-at-price { color: var(--nt-muted) !important; }
+:root:root:root { --studio-accent: #141414; }
+html:root:root body h4:not(.shopify-section-group-footer-group *), html:root:root body h5:not(.shopify-section-group-footer-group *), html:root:root body h6:not(.shopify-section-group-footer-group *) { color: var(--color-foreground-heading, var(--nt-ink)); }
+html:root:root body .menu-list__link-title, html:root:root body .price-facet__label, html:root:root body .facets__label { color: var(--color-foreground, var(--nt-ink)) !important; }
+html:root:root body .jdgm-widget:not(:is(button, .jm-button, .jdgm-btn, a[class*='button'], [class*='button--primary']) *):not(:is(button, .jm-button, .jdgm-btn, a[class*='button'], [class*='button--primary'], option)),
+html:root:root body .jdgm-widget *:not(:is(button, .jm-button, .jdgm-btn, a[class*='button'], [class*='button--primary']) *):not(:is(button, .jm-button, .jdgm-btn, a[class*='button'], [class*='button--primary'], option)),
+html:root:root body .jm-text:not(:is(button, .jm-button, .jdgm-btn, a[class*='button'], [class*='button--primary']) *):not(:is(button, .jm-button, .jdgm-btn, a[class*='button'], [class*='button--primary'], option)),
+html:root:root body .jdgm-tab--active:not(:is(button, .jm-button, .jdgm-btn, a[class*='button'], [class*='button--primary']) *):not(:is(button, .jm-button, .jdgm-btn, a[class*='button'], [class*='button--primary'], option)) { color: var(--nt-ink) !important; }
+/* Judge.me primary buttons: ink fill, white text (the ink text rule above must never reach them) */
+html:root:root body .jm-button--primary, html:root:root body .jdgm-btn--solid, html:root:root body .jdgm-write-rev-link { background: var(--nt-ink) !important; border-color: var(--nt-ink) !important; color: #fff !important; border-radius: 999px !important; }
+html:root:root body .jm-button--primary *, html:root:root body .jdgm-btn--solid *, html:root:root body .jdgm-write-rev-link * { color: #fff !important; }
+html:root:root body .jdgm-tab:not(.jdgm-tab--active) { color: var(--nt-muted) !important; }
+/* variant dropdowns: the border lives on the wrapper */
+html:root:root body .variant-option__select-wrapper { border-radius: 999px !important; min-height: var(--nt-ctl) !important; height: var(--nt-ctl) !important; overflow: hidden; border-color: var(--nt-muted) !important; }
+/* the select sits INSIDE the wrapper's border: same specificity as the field rule (which sets min-height 44 and
+   would push it 2px past the 42px inside), and transparent, since iOS Safari does not clip it to the rounded
+   wrapper and its white fill covered the straight top and bottom of the border */
+html:root:root body .variant-option__select-wrapper input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input):is(select), html:root:root body .variant-option__select-wrapper select:not(nt-_):not(._):not(._):not(._):not(._):not(._):not(nt-_) { min-height: 0 !important; height: 100% !important; border: 0 !important; background-color: transparent !important; box-shadow: none !important; }
+html:root:root body .variant-option__select-wrapper svg { inset-inline-end: 18px; }
+/* accordion and help titles: sentence case, like every other control */
+html:root:root body summary.details__header,
+html:root:root body .details__header *:not(nt-_),
+html:root:root body [class*='help'] h2,
+html:root:root body [class*='help'] h3,
+html:root:root body [class*='help'] h4,
+html:root:root body [class*='help'] h5,
+html:root:root body [class*='help'] p,
+html:root:root body [class*='help'] strong,
+html:root:root body [class*='help'] span { text-transform: none !important; }
+html:root:root body input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not([type=hidden]):not(:is(.quantity-selector, quantity-selector-component) input) { height: var(--nt-ctl) !important; padding-block: 0 !important; }
+
+/* ---- 2.0.1 fixes (mobile QA) ---------------------------------------------------- */
+/* icon buttons are not pills: drawer close, slideshow arrows, quantity steppers */
+html:root:root body .menu-drawer__close-button:not(._),
+html:root:root body .button.menu-drawer__close-button,
+html:root:root body [class*='close-button']:not(._),
+html:root:root body .slideshow-control:not(._),
+:where(html):root:root :where(body) .quantity-selector button:not(._):not(nt-_),
+:where(html):root:root :where(body) quantity-selector-component button:not(._):not(._) {
+  background: transparent !important; color: var(--nt-ink) !important; border: 0 !important; padding: 0 !important;
+  min-height: 44px !important; min-width: 44px !important; width: 44px; height: 44px; border-radius: 50% !important; box-shadow: none !important;
+}
+/* quantity: the number must stay visible, and takes what the two 44px steppers leave (a fixed 40px overflowed the theme's 124px field) */
+html:root:root body .quantity-selector input, :where(html):root:root :where(body) quantity-selector-component input:not(._):not(nt-_) { height: 100% !important; width: auto !important; flex: 1 1 0; min-width: 0; text-align: center; padding: 0 !important; font-size: var(--nt-size-ui) !important; color: var(--nt-ink) !important; }
+/* footer is ink: its colour scheme must be the dark one, whatever scheme the blocks use */
+html:root:root body .shopify-section-group-footer-group,
+html:root:root body .shopify-section-group-footer-group [class*='color-scheme'],
+html:root:root body .shopify-section-group-footer-group .section,
+html:root:root body .shopify-section-group-footer-group .group-block {
+  --color-foreground: rgb(255 255 255); --color-foreground-heading: rgb(255 255 255); --color-border: rgb(255 255 255 / .3);
+  --color-input-text: rgb(255 255 255); --color-input-border: rgb(255 255 255 / .5); --color-input-background: rgb(255 255 255 / 0);
+  --color-primary: rgb(255 255 255); --color-background: rgb(20 20 20);
+}
+:where(html):root:root :where(body) .shopify-section-group-footer-group h2:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group h3:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group h4:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group h5:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group h6:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group p:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group a:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group li:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group span:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group strong:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group em:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group label:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group input:not(._):not(nt-_),
+html:root:root body .shopify-section-group-footer-group .text-block,
+html:root:root body .shopify-section-group-footer-group .text-block *,
+:where(html):root:root :where(body) .shopify-section-group-footer-group rte-formatter:not(._):not(nt-_),
+:where(html):root:root :where(body) .shopify-section-group-footer-group rte-formatter *:not(._):not(nt-_) { color: #fff !important; }
+html:root:root body .shopify-section-group-footer-group input::placeholder { color: rgb(229 229 229) !important; }
+/* PDP trust row: three equal columns across the full width */
+html:root:root body .product-information .noritamy-trust,
+html:root:root body .product-information [class*='trust-row'],
+html:root:root body .product-information [class*='trust-badges'],
+html:root:root body .product-information .trust-badges { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; width: 100% !important; }
+html:root:root body .trust-strip { width: 100% !important; align-self: stretch !important; grid-template-columns: repeat(3, 1fr) !important; gap: 0 !important; border-color: var(--nt-line) !important; padding: 12px 0 !important; }
+html:root:root body .trust-strip__item { font-family: var(--nt-font) !important; font-size: var(--nt-size-label) !important; font-weight: 400 !important; color: var(--nt-ink) !important; gap: 6px !important; padding-inline: 4px; }
+html:root:root body .trust-strip__item + .trust-strip__item { border-inline-start: 1px solid var(--nt-line); }
+html:root:root body .trust-strip__icon svg { color: var(--nt-gold); }
+/* hero buttons: two equal white pills, neither looks selected */
+html:root:root body .nt-hero .nt-btn--light, html:root:root body .nt-hero .nt-btn--ghost-light { background: #fff !important; color: var(--nt-ink) !important; border: 1px solid #fff !important; }
+/* product cards: dots instead of big arrows; small arrows only on desktop hover */
+html:root:root body .product-card slideshow-component { position: relative; }
+html:root:root body .nt-dots { position: absolute; bottom: 10px; inset-inline: 0; display: flex; justify-content: center; gap: 5px; pointer-events: none; z-index: 2; }
+html:root:root body .nt-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgb(20 20 20 / .22); transition: background .2s; }
+html:root:root body .nt-dots i.on { background: var(--nt-ink); }
+html:root:root body .noritamy-cardnav { display: none !important; }
+@media (hover: hover) and (min-width: 750px) {
+  html:root:root body .product-card:hover .noritamy-cardnav { display: flex !important; }
+  html:root:root body .noritamy-cardnav__btn { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; background: rgb(255 255 255 / .9) !important; box-shadow: none !important; backdrop-filter: none !important; border: 0 !important; }
+  html:root:root body .noritamy-cardnav__btn svg { width: 12px; height: 12px; }
+}
+
+/* ---- Product page proportions (desktop): page margins, image within the screen, row of three ---- */
+@media screen and (min-width: 990px) {
+  html:root:root body .product-information__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr) !important; column-gap: 64px !important;
+    max-width: 1360px; margin-inline: auto !important; padding-inline: 40px !important; box-sizing: border-box; width: 100%;
+  }
+  html:root:root body .product-information__media media-gallery { max-width: calc((100vh - 150px) * 0.8); margin-inline: auto; }
+  html:root:root body .product-information__media slideshow-component { grid-template-columns: minmax(0, 1fr) !important; }
+  /* only a thumbnails column would squeeze the image; dots and the counter stay: they show the image can be paged */
+  html:root:root body .product-information__media slideshow-controls[thumbnails] { display: none !important; }
+  html:root:root body .product-information__media .slideshow-control { color: rgb(20 20 20 / .7) !important; }
+}
+.nt-mrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 1360px; margin: 24px auto 64px; padding-inline: 40px; box-sizing: border-box; }
+.nt-mrow__item { aspect-ratio: 4 / 5; background: var(--nt-tile); overflow: hidden; }
+.nt-mrow__item img, .nt-mrow__item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+@media screen and (max-width: 749px) { .nt-mrow { gap: 8px; padding-inline: 16px; margin: 16px auto 48px; } }
+
+/* ---- Swatches (DS 2.0): 24px circle, line border, selected = ink ring with a 2px gap, no size change ---- */
+html:root:root body .product-card .variant-option--buttons:has(.swatch), html:root:root body .product-details .variant-option--buttons:has(.swatch) { display: flex !important; align-items: center; justify-content: center; gap: 10px !important; flex-wrap: wrap; padding: 4px 0 !important; margin: 0 !important; border: 0 !important; }
+html:root:root body .product-details .variant-option--buttons:has(.swatch) { justify-content: flex-start; }
+html:root:root body .variant-option__swatch, html:root:root body .variant-option__button-label--has-swatch {
+  width: 24px !important; height: 24px !important; min-width: 24px; padding: 0 !important; margin: 0 !important;
+  border: 0 !important; outline: 0 !important; background: transparent !important; border-radius: 50% !important; display: inline-flex; align-items: center; justify-content: center;
+}
+html:root:root body .variant-option__button-label--has-swatch .swatch {
+  width: 24px !important; height: 24px !important; border-radius: 50% !important; border: 1px solid var(--nt-line) !important; outline: 0 !important; box-shadow: none !important;
+  background-size: cover !important; background-position: center !important;
+}
+html:root:root body .variant-option__button-label--has-swatch:has(input:checked) .swatch { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--nt-ink) !important; }
+html:root:root body .variant-option__button-label--has-swatch input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; }
+html:root:root body .variant-option__button-label--has-swatch::before, html:root:root body .variant-option__button-label--has-swatch::after { display: none !important; }
+/* media row tiles are buttons that open the enlarged view */
+.nt-mrow__item { border: 0; padding: 0; margin: 0; cursor: zoom-in; display: block; width: 100%; }
+.nt-zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--nt-paper); }
+.nt-zoom::backdrop { background: rgb(20 20 20 / .6); }
+.nt-zoom__body { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 16px 16px; box-sizing: border-box; }
+.nt-zoom__body img, .nt-zoom__body video { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.nt-zoom__close { position: absolute; top: 8px; inset-inline-end: 8px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--nt-ink); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 1; }
+
+/* tertiary buttons are icon or text actions (cart remove, etc.), never filled pills */
+html:root:root body .button--tertiary:not(._), html:root:root body .button.button--tertiary {
+  background: transparent !important; color: var(--nt-ink) !important; border: 0 !important;
+  min-height: 44px !important; min-width: 44px; padding: 0 8px !important; box-shadow: none !important;
+}
+html:root:root body .button--tertiary svg { color: var(--nt-ink) !important; }
+/* Judge.me verified badge: palette pill (was turquoise) */
+html:root:root body .jm-verified-badge { background: var(--nt-tile) !important; color: var(--nt-ink) !important; border-radius: 999px !important; }
+html:root:root body .jm-verified-badge svg { color: var(--nt-gold) !important; fill: currentColor; }
+
+/* ---- search dialog: the close X is an icon button, and the field leaves room for it and for the reset ---- */
+html:root:root body .predictive-search__close-modal-button { background: transparent !important; color: var(--nt-ink) !important; border: 0 !important; padding: 0 !important; width: 44px !important; min-width: 44px !important; box-shadow: none !important; }
+html:root:root body .predictive-search__close-modal-button svg { color: var(--nt-ink) !important; }
+html:root:root body dialog input.search-input { padding-inline: 52px !important; }
+/* the magnifier is decorative: hidden once there is text, so it never sits under "clear" */
+html:root:root body dialog:has(input.search-input:not(:placeholder-shown)) .predictive-search__icon { display: none !important; }
+
+/* ---- variant dropdowns: room for Hebrew final letters that drop below the line (ך ן ף ץ) ---- */
+html:root:root body .variant-option__select-wrapper { overflow: visible !important; }
+html:root:root body .variant-option__select-wrapper select { line-height: 1.5 !important; padding-block: 0 !important; border-radius: 999px !important; }
+.nt-mrow__item--packshot { background: var(--nt-tile); }
+.nt-mrow__item--packshot img { object-fit: contain !important; mix-blend-mode: multiply; padding: 8%; box-sizing: border-box; }
+/* product cards: content starts at the top, so every image in a row starts at the same height
+   (cards stretch to the tallest card in the row; centred content pushed short-name cards down) */
+/* only the inner flex column: product-card itself is a grid, where justify/align-content would shrink the card */
+html:root:root body .product-card__content { justify-content: flex-start !important; }
+html:root:root body .predictive-search__close-modal-button svg, html:root:root body .predictive-search__close-modal-button .svg-wrapper { width: 20px !important; height: 20px !important; min-width: 20px; display: block; }
+html:root:root body .jdgm-tab--active, html:root:root body .jdgm-tab--active * { color: var(--nt-ink) !important; }
+/* last #f8f8f8 surfaces -> palette mist */
+html:root:root body .overlay--solid, html:root:root body .desk-url { background-color: var(--nt-tile) !important; }
+
+/* ---- audit 2026-10-28: control heights ---- */
+html:root:root body .add-to-cart-button, html:root:root body .button--primary.add-to-cart-button { min-height: var(--nt-ctl) !important; height: var(--nt-ctl) !important; }
+html:root:root body .cart-items__empty-button { min-height: var(--nt-ctl) !important; height: var(--nt-ctl) !important; display: inline-flex; align-items: center; }
+html:root:root body .jm-button { min-height: var(--nt-ctl) !important; padding-inline: 24px !important; font-size: var(--nt-size-ui) !important; display: inline-flex !important; align-items: center; justify-content: center; }
+html:root:root body .sticky-add-to-cart__button { height: var(--nt-ctl) !important; padding-block: 0 !important; }
+
+/* ---- home hero: desktop triptych of portrait videos, mobile one video (DS: no text or offers in video) ---- */
+html:root:root body .nt-hero__triptych { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+html:root:root body .nt-hero__triptych .nt-hero__panel { position: relative; overflow: hidden; height: 100%; }
+html:root:root body .nt-hero__triptych video, html:root:root body .nt-hero__triptych img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+@media screen and (max-width: 749px) { html:root:root body .nt-hero__triptych { display: none !important; } }
+
+/* ---- dropdowns: the open list matches the closed pill (Chromium 135+; other browsers keep the native list) ---- */
+@supports (appearance: base-select) {
+  html:root:root body select, html:root:root body select::picker(select) { appearance: base-select; }
+  /* base-select lays the field out as flex: centre the value vertically, as the native field did */
+  html:root:root body select { background: transparent; border-color: transparent; color: var(--nt-ink); font: inherit; font-size: var(--nt-size-ui); align-items: center; }
+  html:root:root body select::picker-icon { display: none; }
+  html:root:root body select::picker(select) {
+    border: 1px solid var(--nt-line); border-radius: 22px; background: #fff; padding: 6px; margin-block: 6px;
+    box-shadow: 0 8px 24px rgb(20 20 20 / .10); min-width: anchor-size(width);
+  }
+  html:root:root body select option { min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: var(--nt-size-ui); color: var(--nt-ink); display: flex; align-items: center; gap: 8px; }
+  html:root:root body select option::checkmark { display: none; }
+  html:root:root body select option:hover, html:root:root body select option:focus-visible { background: var(--nt-tile); outline: none; }
+  html:root:root body select option:checked { background: var(--nt-ink); color: #fff; }
+  html:root:root body select option:disabled { color: var(--nt-muted); }
+}
+
+/* chevrons drawn beside a select are decoration: the click must reach the select */
+html:root:root body :has(> select) > .svg-wrapper, html:root:root body :has(> select) > .icon-caret, :where(html):root:root :where(body) :has(> select) > svg:not(._):not(nt-_) { pointer-events: none; }
+/* language switch: the theme pins its chevron with a physical right, which in Hebrew lands outside the
+   select (the select keeps its icon room at the inline end, on the left). Pin it to the inline end instead. */
+html:root:root body .language-selector .svg-wrapper.icon-caret { right: auto; inset-inline-end: 12px; }
+html:root:root body .language-selector--collapse-space .svg-wrapper.icon-caret { inset-inline-end: var(--padding-2xs); }
+
+/* ---- Search dialog -------------------------------------------------------------------------------------
+   The field rule gives every input 20px inline padding at high specificity, so the query ran under the
+   magnifier: the search field keeps room for it at the start (same selector shape, so it outranks). The
+   close button carries .button and so got the ink fill with an ink icon: a black disc. It is an icon button. */
+:where(html):root:root :where(body) predictive-search-component input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input)[type=search]:not(nt-_):not(._):not(nt-_),
+:where(html):root:root :where(body) predictive-search-component input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input)[name=q]:not(nt-_):not(._):not(nt-_),
+:where(html):root:root :where(body) predictive-search-component select:is(input[type=search], input[name=q]):not(._):not(._):not(._):not(._):not(._):not(nt-_):not(._):not(nt-_),
+html:root:root body .predictive-search input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input)[type=search]:not(nt-_),
+html:root:root body .predictive-search input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input)[name=q]:not(nt-_),
+html:root:root body .predictive-search select:is(input[type=search], input[name=q]):not(._):not(._):not(._):not(._):not(._):not(nt-_),
+html:root:root body .search-modal input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input)[type=search]:not(nt-_),
+html:root:root body .search-modal input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input)[name=q]:not(nt-_),
+html:root:root body .search-modal select:is(input[type=search], input[name=q]):not(._):not(._):not(._):not(._):not(._):not(nt-_),
+:where(html):root:root :where(body) dialog input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input)[type=search]:not(nt-_):not(._):not(nt-_),
+:where(html):root:root :where(body) dialog input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=range]):not(:is(.quantity-selector, quantity-selector-component) input)[name=q]:not(nt-_):not(._):not(nt-_),
+:where(html):root:root :where(body) dialog select:is(input[type=search], input[name=q]):not(._):not(._):not(._):not(._):not(._):not(nt-_):not(._):not(nt-_) { padding-inline-start: 48px !important; }
+html:root:root:root:root:root body .predictive-search__close-modal-button.button { background: transparent !important; border-color: transparent !important; color: var(--nt-ink) !important; box-shadow: none !important; }
+:where(html):root:root:root:root:root :where(body) .predictive-search__close-modal-button.button svg:not(._):not(nt-_), html:root:root:root:root:root body .predictive-search__close-modal-button.button .svg-wrapper { color: var(--nt-ink) !important; }
+
+/* ---- Quick-add dialog close ---------------------------------------------------------------------------
+   Same story as the search close: it carries .button, so the pill rules gave it the ink fill and 24px inline
+   padding. Inside its 44px box that padding left the icon no width, so it showed as a black disc. It also sat
+   at a physical right, which in Hebrew is where the title starts; the header keeps its room at the inline
+   end, so pin the button there. */
+html:root:root:root:root:root body .quick-add-modal__close.button {
+  background: transparent !important; border-color: transparent !important; color: var(--nt-ink) !important;
+  box-shadow: none !important; padding: 0 !important; width: 44px !important; min-width: 44px !important;
+  height: 44px !important; min-height: 44px !important; inset-inline-start: auto; inset-inline-end: var(--margin-2xs);
+}
+html:root:root:root:root:root body .quick-add-modal__close.button svg { width: 14px !important; height: 14px !important; color: var(--nt-ink) !important; }
+@media screen and (max-width: 749px) {
+  html:root:root body .quick-add-modal__content .product-header { padding-inline-end: 56px !important; }
+}
+
+/* Drawer language switch is a link since 2026-11-02: centre its label in the 44px pill (an <a> is not a
+   flex box like the button was) and line it up with the menu items, not the drawer edge */
+html:root:root body .menu-drawer .nt-lang-toggle { padding-inline: 18px !important; box-sizing: border-box; }
+html:root:root body .menu-drawer .nt-lang-toggle__btn { display: inline-flex !important; align-items: center; justify-content: center; height: var(--nt-ctl); min-height: var(--nt-ctl); line-height: 1 !important; text-decoration: none !important; box-sizing: border-box; }
+
+/* Gallery counter: numbers read "1 / 61" on Hebrew pages too (an RTL page flipped it to "61 / 1"), on a pill
+   dark enough for white text over light packshots (40% black gave about 3:1) */
+html:root:root body .slideshow-controls__counter { direction: ltr; unicode-bidi: isolate; background-color: rgb(20 20 20 / .62) !important; }
+
+/* Drawer close: the 14px X sat on the drawer's edge (in Hebrew, the screen edge). Centre it in its 44px tap
+   area and put that area 3px in, so the X lines up with the menu items' 18px edge in both directions */
+html:root:root:root body .menu-drawer__close-button { display: inline-flex !important; align-items: center; justify-content: center; width: 44px !important; height: 44px !important; margin-inline-start: 3px !important; padding: 0 !important; }
+
+/* Category banner (2026-11-09). Own proportions, never cropped. Phone: edge to edge. Desktop: inside the page frame, capped so products stay close. */
+.nt-cbanner { display: block; }
+.nt-cbanner__media { display: block; width: 100%; height: auto; }
+.nt-cbanner__video--desktop { display: none; }
+@media screen and (min-width: 750px) {
+  .nt-cbanner__media { width: auto; max-width: min(1440px, 100% - 80px); max-height: min(60vh, 620px); margin-inline: auto; }
+  .nt-cbanner__video--desktop { display: block; }
+  .nt-cbanner__video--mobile { display: none; }
+}
+
+/* Product page content bands (2026-11-09), the Annoory image-and-text rhythm on our tokens */
+.nt-pstory { display: grid; gap: 4px; width: min(1440px, 100% - 80px); margin-inline: auto; padding-block-start: 56px; }
+.nt-pstory__block { display: grid; gap: 24px; }
+.nt-pstory__head { text-align: center; max-width: 640px; margin-inline: auto; }
+.nt-pstory__pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; align-items: start; }
+.nt-pstory__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+.nt-pstory__row--flip .nt-pstory__text { order: -1; }
+.nt-pstory__img { display: block; width: 100%; height: auto; }
+.nt-pstory__text { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 40px; background: var(--nt-tile); }
+.nt-pstory__row > .nt-pstory__text:only-child { grid-column: 1 / -1; text-align: center; }
+.nt-pstory__title { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 500; }
+.nt-pstory__body { margin: 0; font-size: 16px; line-height: 1.6; }
+.nt-pstory__head .nt-pstory__body { margin-block-start: 12px; }
+@media screen and (max-width: 749px) {
+  .nt-pstory { width: 100%; padding-block-start: 40px; }
+  .nt-pstory__pair, .nt-pstory__row { grid-template-columns: minmax(0, 1fr); }
+  .nt-pstory__row--flip .nt-pstory__text { order: 0; }
+  .nt-pstory__head { padding-inline: 16px; }
+  .nt-pstory__text { padding: 24px 16px; }
+  .nt-pstory__title { font-size: 20px; }
+}
+
+/* Product content bands: linked by default, no link styling until hover (2026-11-09) */
+a.nt-pstory__block, a.nt-pstory__row, .nt-pstory__title a { color: inherit; text-decoration: none; }
+.nt-pstory__media a { display: block; }
+@media (hover: hover) {
+  a.nt-pstory__block:hover .nt-pstory__title, a.nt-pstory__row:hover .nt-pstory__title, .nt-pstory__title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+/* Diamond / stone table (Ron's diamond-spec block), 2026-11-16: reads as one more row of the
+   product details list. Title = accordion summary (52px row, 14px/500, sentence case), labels muted at
+   the reading edge, values on the far edge so every value lines up with the accordion icons. */
+html:root:root body .product-details .diamond-spec { padding-block: 0; border-block-start: 1px solid var(--nt-line); }
+html:root:root body .product-details .diamond-spec__title { display: flex; align-items: center; min-height: 52px; margin: 0; font-size: var(--nt-size-ui) !important; font-weight: 500; line-height: 1.3; letter-spacing: normal; text-transform: none; color: var(--nt-ink); }
+html:root:root body .product-details .diamond-spec__table { font-size: var(--nt-size-ui); line-height: 1.45; }
+html:root:root body .product-details .diamond-spec__table th, html:root:root body .product-details .diamond-spec__table td { padding-block: 10px; font-size: var(--nt-size-ui) !important; line-height: 1.45; border-block-end: 1px solid var(--nt-line); }
+/* the next accordion row draws the closing line; a border here doubled it */
+html:root:root body .product-details .diamond-spec__table tbody tr:last-child th, html:root:root body .product-details .diamond-spec__table tbody tr:last-child td { border-block-end: 0; padding-block-end: 14px; }
+html:root:root body .product-details .diamond-spec__table tbody th { width: auto; white-space: nowrap; padding-inline-end: 24px; opacity: 1; color: var(--nt-muted); font-weight: 400; }
+html:root:root body .product-details .diamond-spec__table td { width: auto; padding-inline-end: 0; text-align: end; color: var(--nt-ink); text-wrap: pretty; }
+html:root:root body .product-details .diamond-spec__table--two td:not(nt-_), html:root:root body .product-details .diamond-spec__table--two thead th { width: 32%; text-align: end; padding-inline-start: 12px; }
+html:root:root body .product-details .diamond-spec__table thead th { padding-block-start: 0; font-weight: 500; color: var(--nt-ink); }
+html:root:root body .product-details .diamond-spec__row--muted td { font-size: 0.8125rem !important; opacity: 1; color: var(--nt-muted); }
+/* phones, Single + Pair: the label may wrap so the two value columns get the room */
+@media screen and (max-width: 749px) {
+  html:root:root body .product-details .diamond-spec__table--two tbody th { white-space: normal; width: 30%; padding-inline-end: 12px; }
+  html:root:root body .product-details .diamond-spec__table--two td:not(nt-_), html:root:root body .product-details .diamond-spec__table--two thead th { width: 35%; text-wrap: balance; }
+}
+
+/* Video pause / play (2026-11-17). Autoplaying videos have no native controls (nt-autoplay.js), so each one gets
+   this button: the gallery counter's dark pill, as a 32px circle in the bottom corner, 44px tap area. */
+html:root:root body .nt-vbox { position: relative; }
+html:root:root body .nt-vplay {
+  position: absolute; inset-block-end: 10px; inset-inline-end: 10px; z-index: 3;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; margin: 0;
+  border: 0; border-radius: 50%; background-color: rgb(20 20 20 / .62); color: #fff; fill: currentColor;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .2s;
+}
+html:root:root body .nt-vplay::before { content: ''; position: absolute; inset: -6px; }
+html:root:root body .nt-vplay svg { display: block; width: 12px; height: 12px; }
+html:root:root body .nt-vplay:hover { background-color: rgb(20 20 20 / .8); }
+html:root:root body .nt-vplay:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px var(--nt-ink); }
+
+/* Search fields (2026-11-18). The global input rule (padding-inline: 20px !important) also hit the two search
+   fields, so the text ran under their icons: on the search page the reset X sat on the first letters of the
+   query (RTL), and in the search dialog "Clear" sat outside the pill, glued to its border. The :not(#_) puts
+   these above the global rule. */
+/* search page: the theme's own padding back, room for the magnifier and the reset on both sides */
+html:root:root body search-page-input-component input.search-page-input:not(#_) {
+  padding-inline: calc(var(--icon-size-lg) + var(--margin-xl) * 1.5) !important;
+}
+@media screen and (max-width: 749px) {
+  html:root:root body search-page-input-component input.search-page-input:not(#_) {
+    padding-inline: calc(var(--margin-xs) + var(--icon-size-lg) + var(--padding-md)) !important;
+  }
+}
+/* search dialog: the pill is the input itself, so the reset becomes an X icon inside it, at the inline end */
+html:root:root body .predictive-search-form__header-inner:not(#_) { position: relative; }
+html:root:root body dialog input.search-input:not(#_) { padding-inline: 48px 52px !important; flex: 1 1 auto; min-width: 0; }
+html:root:root body .predictive-search-form__header-inner > .predictive-search__reset-button:not(#_) {
+  position: absolute !important; inset-inline-end: 4px; inset-block-start: 50%; transform: translateY(-50%);
+  display: flex !important; align-items: center; justify-content: center;
+  width: 44px !important; height: 44px !important; min-width: 44px !important; padding: 0 !important; margin: 0 !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--nt-ink) !important;
+}
+/* empty field: no reset (the component sets [hidden]; a theme rule showed it anyway) */
+html:root:root body .predictive-search-form__header-inner > .predictive-search__reset-button[hidden]:not(#_) { display: none !important; }
+html:root:root body .predictive-search-form__header-inner .predictive-search__reset-button-icon:not(#_) { display: flex !important; width: 20px; height: 20px; }
+html:root:root body .predictive-search-form__header-inner .predictive-search__reset-button-icon svg:not(#_) { width: 20px; height: 20px; }
+html:root:root body .predictive-search-form__header-inner .predictive-search__reset-button-text:not(#_) { display: none !important; }
+/* the theme's divider between "Clear" and the close X: the reset now lives inside the field */
+html:root:root body .dialog-modal .predictive-search-form__header:not(#_)::before { content: none !important; }
+
+/* ==== QA fixes 2026-12-08 (branch ben/qa-fixes-2026-12-08) ==== */
+/* Slideshow arrows in Hebrew: the theme flips "previous" for left-to-right pages only, so on RTL pages both arrows
+   pointed inward (ticker, product gallery). Previous sits on the right and points right, next on the left points left. */
+html[dir='rtl'] .slideshow-control--previous.flip-x { scale: none; }
+html[dir='rtl'] .slideshow-control--next { scale: -1 1; }
+/* Product gallery arrows (desktop, QA 15): the theme draws them with mix-blend-mode: difference, which turned the
+   dark arrow into light gray on the light gray photo background. Plain ink instead. */
+html:root:root body .product-information__media slideshow-arrows { mix-blend-mode: normal !important; }
+html:root:root:root body .product-information__media .slideshow-control { color: rgb(20 20 20 / .85) !important; }
+
+/* Media row zoom: a tile with a crop (metafield veridian.media_row_crops, snippets/nt-mrow-img.liquid) shows a 4:5 region framed on the
+   piece, so it fills the tile edge to edge: no inset, no letterbox. The packshot keeps multiply so its white turns tile gray. */
+html:root body .nt-mrow__item--packshot.is-cropped img { object-fit: cover !important; padding: 0 !important; }
+/* Phones: the row runs edge to edge (as on pelle-sg.co.il), tiles ~126px instead of 114px */
+@media screen and (max-width: 749px) {
+  html:root:root body .nt-mrow--block { width: 100vw !important; max-width: 100vw !important; margin-inline: calc(50% - 50vw) !important; gap: 6px !important; }
+}
+
+/* Product page accordions (QA 16): the circle border landed on both the plus wrapper and its svg, which drew two
+   squashed circles (read as an ellipse). One 24px circle on the wrapper, a plain 12px plus inside. */
+html:root:root body .product-details details > summary .icon-plus { border: 1px solid var(--nt-ink) !important; border-radius: 50% !important; padding: 0 !important; width: 24px !important; height: 24px !important; min-width: 24px; display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; }
+html:root:root body .product-details details > summary .icon-plus svg { border: 0 !important; border-radius: 0 !important; padding: 0 !important; width: 12px !important; height: 12px !important; }
+/* Search page heading (QA 13): starts at the reading start (right in Hebrew), it was pinned to the left */
+html:root:root body .search-page__header .text-block > * { text-align: start !important; }
+/* Contact form (QA 19): the phone field is LTR for the digits but its placeholder and text sat on the left */
+html[dir='rtl'] body form input[type='tel'] { text-align: right; }
+/* Home "14K" band, desktop (QA 14): names were cut to one line, and in Hebrew the ellipsis landed at the start of
+   the English name ("...Sacred Balance Diamond"). Two lines, and Latin names are laid out left to right, so any cut
+   happens at the end of the name; the line itself stays right-aligned like the price under it. */
+html:root:root:root:root body .nt-fband__name { -webkit-line-clamp: 2; line-clamp: 2; }
+html[dir='rtl'] body .nt-fband__name { unicode-bidi: plaintext; text-align: right; }
+/* Newsletter band (QA 3): the English privacy line is for the English site only; on Hebrew pages the Hebrew line
+   above it already says the same, so it showed twice, once in English. */
+html[lang='he'] body [class*='__text_nt_privacy'] { display: none !important; }
+
+/* ==== noritamy.com only =================================================================================
+   Country switch in the header: plain text like the language switch on noritamy.co.il, not a filled pill. */
+html:root:root:root body header .dropdown-localization__button.localization-selector { background: transparent !important; color: var(--nt-ink) !important; border: 0 !important; min-height: 44px !important; padding-inline: 8px !important; font-size: var(--nt-size-ui) !important; font-weight: 400 !important; box-shadow: none !important; }
+html:root:root:root body header .dropdown-localization__button.localization-selector :is(span, svg) { color: inherit !important; font-weight: 400 !important; }
+/* the bag sits on the same line as the account icon */
+html:root:root:root body .header__row--top .header-actions__cart-icon { display: flex !important; align-items: center; justify-content: center; }
+
+/* Buy box: blocks that are on the page but empty right now (no rating yet, an options app with nothing to show, the
+   size message before it is needed) each added one row gap, so the material select sat far from the buy button. */
+.jdgm-horizon-widget:has(.jdgm-preview-badge[style*="display: none"]),
+.shopify-app-block:has(> .gpo-product-variants:empty:only-child),
+.shopify-block:has(> .size-validation-error-label:only-child:not(.size-unselected-show)) { display: none; }
+
+/* Wide packshots on noritamy.com (the files on noritamy.co.il were re-cut to 4:5, here they are still 1:1 and 3:2):
+   the product gallery and the home tiles show them whole on the tile, so a third stud or a chain is never cut off. */
+html:root:root:root:root body media-gallery .nt-media--fit { background: var(--nt-tile); overflow: hidden; }
+html:root:root:root:root body media-gallery .nt-media--fit .product-media__image { object-fit: contain !important; transform: scale(var(--nt-zoom, 1)); mix-blend-mode: multiply; }
+html:root:root:root:root body .nt-pcard__media--fit img { object-fit: contain; transform: scale(var(--nt-zoom, 1)); }
+/* Join band: an English field. The arrow and the text were still on the Hebrew side, and the hint was white on white. */
+html:root:root:root:root body .shopify-section-group-footer-group .email-signup__input { text-align: left !important; padding-inline: 16px 48px !important; color: var(--nt-ink) !important; }
+html:root:root:root:root body .shopify-section-group-footer-group .email-signup__input::placeholder { color: rgb(20 20 20 / .6) !important; }
+html:root:root:root:root body .shopify-section-group-footer-group .email-signup__button--integrated { left: auto !important; right: 8px !important; }
+/* Accessibility button: on noritamy.co.il it sits on the left because WhatsApp is on the right. Here WhatsApp shows only
+   in the UK and never on product pages, where the left side is the price. So it goes right wherever WhatsApp is absent. */
+html:root body:not(:has(a.floating__btn)) #Sea-Accessibility__ButtonWidget, html:root body:has(.product-information) #Sea-Accessibility__ButtonWidget { left: auto !important; right: 16px !important; }
+html:root body:not(:has(a.floating__btn)) #Sea-Accessibility__LoaderButton, html:root body:has(.product-information) #Sea-Accessibility__LoaderButton { left: auto !important; right: 16px !important; }
+/* Country row in the phone menu: same case as the menu rows around it */
+html:root:root body .drawer-localization__button :is(.drawer-localization__button--label, .mobile-localization, .currency-code) { text-transform: none !important; letter-spacing: 0 !important; }

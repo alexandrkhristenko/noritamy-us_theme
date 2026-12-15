@@ -33,6 +33,50 @@
   </div>
 </cart-items-component>
 
+{%- comment -%}
+  Floating buttons (accessibility widget, WhatsApp) sat on top of "מעבר לתשלום" whenever the button reached the bottom
+  of a phone screen (QA 2026-12-08 #5). While they would overlap it, they are lifted to sit just above the button;
+  they are never hidden, the accessibility button stays reachable.
+{%- endcomment -%}
+<script>
+  (() => {
+    // the accessibility app shows a loader button first, then swaps it for its widget button
+    const FLOATS = '#Sea-Accessibility__LoaderButton, #Sea-Accessibility__ButtonWidget, .floating__btn';
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const btn = document.querySelector('.cart-page .cart__checkout-button, main .cart__checkout-button');
+      const floats = document.querySelectorAll(FLOATS);
+      if (!btn || !floats.length) return;
+      const r = btn.getBoundingClientRect();
+      floats.forEach((f) => {
+        // Where the widget sits without any transform. The theme animates its own transform (nt-draft-a.css:
+        // transition on transform, translateY(24px) while scrolling down), so the rect can be mid-animation:
+        // subtract the computed transform (its current animated value) and our own lift. The lift is applied with
+        // the separate `translate` property, which the theme neither animates nor overrides.
+        const cur = Number(f.dataset.ntLift || 0);
+        const q = f.getBoundingClientRect();
+        const t = getComputedStyle(f).transform;
+        const own = t && t !== 'none' ? new DOMMatrixReadOnly(t).m42 : 0;
+        const top = q.top - own - cur, bottom = q.bottom - own - cur;
+        const overlap = r.top < bottom && r.bottom > top && r.left < q.right && r.right > q.left;
+        const lift = overlap ? Math.round(r.top - bottom - 8) : 0;
+        if (lift === cur) return;
+        f.dataset.ntLift = String(lift);
+        f.style.translate = lift ? `0 ${lift}px` : '';
+      });
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', ask);
+    // the widgets are injected by apps after load, and reveal themselves later by class changes
+    new MutationObserver(ask).observe(document.body, { childList: true });
+    let n = 0;
+    const poll = setInterval(() => { ask(); if (++n >= 40) clearInterval(poll); }, 500);
+    ask();
+  })();
+</script>
+
 {% stylesheet %}
   .cart-page {
     --cart-font-size--2xs: var(--font-size--2xs);

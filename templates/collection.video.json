@@ -308,10 +308,36 @@
         "padding-block-start": 32,
         "padding-block-end": 32
       }
+    },
+    "nt_feature": {
+      "type": "nt-collection-feature",
+      "blocks": {
+        "annoory": {
+          "type": "feature",
+          "settings": {
+            "collection": "noritamy-x-annoory",
+            "image": "shopify://shop_images/Annory_9.7.255196_1.jpg",
+            "image_position": "object-position: 50% 35%",
+            "image_start": false,
+            "title_he": "",
+            "text_he": "",
+            "title_en": "The Universal Light Grid",
+            "text_en": "<p>At the heart of our visual identity lies a timeless structure: <strong>a geometric light grid</strong> that invisibly envelops the planet and connects us all.</p><p><strong>The Universal Light Grid</strong> is an energetic framework that reveals the flow of subtle forces moving in and around us. Rooted in the universal language of divine sacred geometry, it is composed of unseen lines of energy and power centers arranged in perfect geometric form.</p>",
+            "link": "shopify://pages/annoory",
+            "link_label_he": "",
+            "link_label_en": ""
+          }
+        }
+      },
+      "block_order": [
+        "annoory"
+      ],
+      "settings": {}
     }
   },
   "order": [
     "section",
-    "main"
+    "main",
+    "nt_feature"
   ]
 }

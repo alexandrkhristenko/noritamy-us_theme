@@ -1,0 +1,69 @@
+{%- doc -%}
+  Editorial tile in the collection grid (Pelle pattern), one product-sized cell: first on page 1, last on
+  later full pages. Only with no story card and no active filter. No copy of its own.
+
+  The tile is a tall slot, so the image must be a PORTRAIT photo in high resolution, otherwise it is
+  cropped into a strip (a landscape collection banner shows a shoulder and half a face). Order:
+    1. a hand-picked override for collections whose products cannot supply one (below)
+    2. the collection image, if it is portrait (height >= 1.2 x width) and at least 1200px wide
+    3. the first portrait photo (>= 1200px wide, 4:5 or taller) of the collection's products, in the
+       collection's own order, skipping each product's first image (the packshot)
+    4. nothing: no tile is better than a badly cropped one
+  The tile is one cell, so a collection that shows it pages by 35 (35 + 1 = 36 cells, full rows at 2, 3 and
+  4 columns; 36 while a filter hides it); main-collection asks this snippet first with check: true
+  (outputs 1 or nothing).
+  @param {collection} collection
+  @param {boolean} [check] - output 1 if a tile would render, and no markup
+  @param {boolean} [lazy] - load the image lazily (the tile sits at the end of the grid)
+{%- enddoc -%}
+{%- liquid
+  assign ed_loading = 'eager'
+  if lazy
+    assign ed_loading = 'lazy'
+  endif
+  assign ed_src = blank
+  assign ed_img = blank
+
+  if ed_src == blank and collection.image != blank
+    assign ratio = collection.image.aspect_ratio | times: 1.0
+    if ratio <= 0.84 and collection.image.width >= 1200
+      assign ed_img = collection.image
+    endif
+  endif
+
+  if ed_src == blank and ed_img == blank
+    for p in collection.products limit: 24
+      assign finish_ids = p.variants | map: 'featured_media' | map: 'id' | join: ','
+      assign finish_ids = ',' | append: finish_ids | append: ','
+      for m in p.media offset: 1
+        assign probe = ',' | append: m.id | append: ','
+        assign ed_src_name = m.preview_image.src | downcase
+        assign ed_skip = false
+        if finish_ids contains probe or ed_src_name contains 'packaging'
+          assign ed_skip = true
+        endif
+        if m.media_type == 'image' and ed_skip == false
+          assign r = m.preview_image.aspect_ratio | times: 1.0
+          if r <= 0.84 and m.preview_image.width >= 1200
+            assign ed_img = m.preview_image
+            break
+          endif
+        endif
+      endfor
+      if ed_img != blank
+        break
+      endif
+    endfor
+  endif
+-%}
+{%- if check -%}
+  {%- if ed_src != blank or ed_img != blank -%}1{%- endif -%}
+{%- elsif ed_src != blank -%}
+  <li class="nt-grid-editorial" aria-hidden="true">
+    <img src="{{ ed_src }}?width=900" srcset="{{ ed_src }}?width=600 600w, {{ ed_src }}?width=900 900w, {{ ed_src }}?width=1200 1200w, {{ ed_src }}?width=1600 1600w" sizes="(min-width: 990px) 34vw, 50vw" alt="" loading="{{ ed_loading }}" width="1638" height="2048">
+  </li>
+{%- elsif ed_img != blank -%}
+  <li class="nt-grid-editorial" aria-hidden="true">
+    {{ ed_img | image_url: width: 1200 | image_tag: loading: ed_loading, sizes: '(min-width: 990px) 34vw, 50vw', widths: '600, 900, 1200, 1600', alt: '' }}
+  </li>
+{%- endif -%}

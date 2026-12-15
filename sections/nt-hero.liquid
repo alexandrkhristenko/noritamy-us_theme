@@ -1,0 +1,70 @@
+{%- comment -%}
+  Makeover v3: full-bleed editorial hero. Video (separate mobile file) or image,
+  two actions labelled with collection titles (no hero copy of our own).
+{%- endcomment -%}
+{%- liquid
+  assign c1 = section.settings.collection_1
+  assign c2 = section.settings.collection_2
+-%}
+<section class="nt-hero" aria-label="{{ shop.name | escape }}">
+  <div class="nt-hero__media">
+    {%- comment -%} Liquid reads and/or right to left: video AND (video 2 OR middle photo) {%- endcomment -%}
+    {%- if section.settings.video != blank and section.settings.video_2 != blank or section.settings.image_2 != blank -%}
+      {%- comment -%} Desktop triptych: three portrait panels side by side (the brand's clean videos are portrait). The middle panel is a still photo when image_2 is set, otherwise video 2. {%- endcomment -%}
+      <div class="nt-hero__video nt-hero__video--desktop nt-hero__triptych">
+        {%- for v in (1..3) -%}
+          {%- if forloop.first -%}{%- assign vid = section.settings.video -%}{%- elsif forloop.index == 2 -%}{%- assign vid = section.settings.video_2 -%}{%- else -%}{%- assign vid = section.settings.video_3 -%}{%- endif -%}
+          {%- if forloop.index == 2 and section.settings.image_2 != blank -%}
+            <div class="nt-hero__panel">{{ section.settings.image_2 | image_url: width: 1200 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '33vw', widths: '600, 900, 1200', alt: '', style: section.settings.image_2_position }}</div>
+          {%- elsif vid != blank -%}<div class="nt-hero__panel">{{ vid | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: '900x' }}</div>{%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div class="nt-hero__video nt-hero__video--mobile">
+        {%- comment -%} preload none + nt-autoplay.js: only the videos actually on screen load, so a phone never downloads the desktop triptych {%- endcomment -%}
+        {{ section.settings.mobile_video | default: section.settings.video_2 | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: '900x' }}
+      </div>
+    {%- elsif section.settings.video != blank -%}
+      <div class="nt-hero__video nt-hero__video--desktop">
+        {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '1600x' }}
+      </div>
+      <div class="nt-hero__video nt-hero__video--mobile">
+        {%- if section.settings.mobile_video != blank -%}
+          {{ section.settings.mobile_video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '900x' }}
+        {%- else -%}
+          {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '900x' }}
+        {%- endif -%}
+      </div>
+    {%- elsif section.settings.image != blank -%}
+      {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '1100, 1600, 2400', class: 'nt-hero__img--desktop' }}
+      {{ section.settings.mobile_image | default: section.settings.image | image_url: width: 1400 | image_tag: loading: 'eager', sizes: '100vw', widths: '750, 1100, 1400', class: 'nt-hero__img--mobile', style: section.settings.mobile_position }}
+    {%- endif -%}
+  </div>
+  <div class="nt-hero__content">
+    <div class="nt-hero__actions">
+      {%- if c1 != blank -%}<a class="nt-btn nt-btn--light" href="{{ c1.url }}">{{ section.settings.label_1 | default: c1.title | remove: '✨' | strip }}</a>{%- endif -%}
+      {%- if c2 != blank -%}<a class="nt-btn nt-btn--ghost-light" href="{{ c2.url }}">{{ section.settings.label_2 | default: c2.title | remove: '✨' | strip }}</a>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "NT hero",
+  "settings": [
+    { "type": "video", "id": "video", "label": "Video (desktop)" },
+    { "type": "video", "id": "video_2", "label": "Video 2 (desktop, middle)" },
+    { "type": "image_picker", "id": "image_2", "label": "Middle photo (desktop, replaces video 2)" },
+    { "type": "text", "id": "image_2_position", "label": "Middle photo CSS (object-position)", "default": "object-position: 50% 30%" },
+    { "type": "video", "id": "video_3", "label": "Video 3 (desktop)" },
+    { "type": "video", "id": "mobile_video", "label": "Video (mobile)" },
+    { "type": "image_picker", "id": "image", "label": "Image (when no video)" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image" },
+    { "type": "text", "id": "mobile_position", "label": "Mobile image CSS (object-position)", "default": "object-position: 40% 50%" },
+    { "type": "collection", "id": "collection_1", "label": "Button 1 collection" },
+    { "type": "collection", "id": "collection_2", "label": "Button 2 collection" },
+    { "type": "text", "id": "label_1", "label": "Button 1 label (empty = collection title)" },
+    { "type": "text", "id": "label_2", "label": "Button 2 label (empty = collection title)" }
+  ],
+  "presets": [{ "name": "NT hero" }]
+}
+{% endschema %}

@@ -56,7 +56,7 @@
             {{ option_id_attribute }}
           >
             <legend>
-              {{ product_option.name | escape -}}
+              {%- if product_option.name == 'חומר התכשיט' -%}גימור{%- else -%}{{ product_option.name | escape }}{%- endif -%}
               {%- if variant_style == 'swatch' -%}
                 <span class="variant-option__swatch-value">{{ product_option.selected_value }}</span>
               {%- endif %}
@@ -131,7 +131,19 @@
           %}
 
           <div class="variant-option variant-option--dropdowns">
-            <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{{ product_option.name | escape }}</label>
+            {%- liquid
+              # size dropdowns open on "choose a size", never on a preselected value (2026-11-16)
+              assign nt_on = product_option.name | downcase
+              assign nt_is_size = false
+              if nt_on contains 'size' or nt_on contains 'מידה' or nt_on contains 'מידת' or nt_on contains 'גודל' or nt_on contains 'размер'
+                assign nt_is_size = true
+              endif
+              assign nt_pick = false
+              if nt_is_size and product_resource.selected_variant == blank
+                assign nt_pick = true
+              endif
+            -%}
+            <label for="Option-{{ block.id }}-{{ forloop.index0 }}">{%- if product_option.name == 'חומר התכשיט' -%}גימור{%- else -%}{{ product_option.name | escape }}{%- endif -%}</label>
             <div
               class="variant-option__select-wrapper"
               style="
@@ -143,10 +155,10 @@
               <select
                 id="Option-{{ block.id }}-{{ forloop.index0 }}"
                 name="options[{{ product_option.name | escape }}]"
-                class="variant-option__select{% if product_option.name == 'Size' or product_option.name == 'Ring size' or product_option.name == 'Ring Size' or product_option.name == 'Размер' or product_option.name == 'מידה' or product_option.name == 'גודל' %} js-size-select{% endif %}"
+                class="variant-option__select{% if nt_is_size %} js-size-select{% endif %}"
               >
-                {%- if product_option.name == 'Size' or product_option.name == 'Ring size' or product_option.name == 'Ring Size' or product_option.name == 'Размер' or product_option.name == 'מידה' or product_option.name == 'גודל' -%}
-                  <option value="" data-option-value-id="unselected" disabled hidden>Choose a size</option>
+                {%- if nt_is_size -%}
+                  <option value="" data-option-value-id="unselected" disabled hidden{% if nt_pick %} selected="selected"{% endif %}>{%- if request.locale.iso_code == 'he' -%}בחירת מידה{%- else -%}Choose a size{%- endif -%}</option>
                 {%- endif -%}
                 {%- for product_option_value in product_option.values -%}
                   <option
@@ -155,7 +167,8 @@
                     data-option-value-id="{{ product_option_value.id }}"
                     data-variant-id="{{ product_option_value.variant.id }}"
                     data-connected-product-url="{{ product_option_value.product_url }}"
-                    {% if product_option_value.selected %}
+                    data-option-available="{{ product_option_value.available }}"
+                    {% if product_option_value.selected and nt_pick == false %}
                       selected="selected"
                     {% endif %}
                   >
@@ -179,6 +192,8 @@
           </div>
         {%- endif -%}
       {%- endfor -%}
+
+      {% render 'single-earring-hint', product_resource: product_resource %}
 
       <script type="application/json">
         {{ product_resource.selected_or_first_available_variant | json }}

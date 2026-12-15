@@ -1,0 +1,36 @@
+{%- comment -%}
+  Every Judge.me review the shop metafields carry (all, product and shop lists, without duplicates), as
+  cards; product reviews open their product. Used by templates/page.reviews.json.
+{%- endcomment -%}
+{%- liquid
+  assign jm = shop.metafields.judgeme
+  assign grid = jm.reviews_grid.value
+  assign rating = jm.all_reviews_rating | default: jm.shop_reviews_rating
+  assign is_he = false
+  if request.locale.iso_code == 'he'
+    assign is_he = true
+  endif
+  assign seen = ','
+-%}
+<section class="nt-reviews nt-reviews--all">
+  <div class="page-width">
+    <header class="nt-reviews__head">
+      <h1 class="nt-reviews__title">{% if is_he %}ביקורות לקוחות{% else %}Customer Reviews{% endif %}</h1>
+      <p class="nt-reviews__summary"><span class="nt-stars" aria-hidden="true">★★★★★</span> <span class="num">{{ rating }}</span></p>
+    </header>
+    <div class="nt-rgrid nt-rgrid--all">
+      {%- for n in (1..3) -%}
+        {%- if n == 1 -%}{%- assign src = grid.all_reviews.reviews -%}{%- elsif n == 2 -%}{%- assign src = grid.product_reviews.reviews -%}{%- else -%}{%- assign src = grid.store_reviews.reviews -%}{%- endif -%}
+        {%- for review in src -%}
+          {%- assign key = ',' | append: review.uuid | append: ',' -%}
+          {%- if seen contains key or review.body == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign seen = seen | append: review.uuid | append: ',' -%}
+          {% render 'nt-review-card', review: review %}
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{% schema %}
+{ "name": "NT reviews (all)", "settings": [], "presets": [{ "name": "NT reviews (all)" }] }
+{% endschema %}
