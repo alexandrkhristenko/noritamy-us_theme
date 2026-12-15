@@ -6,6 +6,15 @@
   {{ block.shopify_attributes }}
 >
   {%- form 'customer', class: 'email-signup__form spacing-style' %}
+    {%- comment -%} Facebook/Instagram in-app browsers open an autofill sheet over the page when they find an email field on load. Add the field only when the visitor nears the footer (LIN-376). {%- endcomment -%}
+    {%- liquid
+      assign lazy_email = false
+      if form.errors == blank
+        unless form.posted_successfully?
+          assign lazy_email = true
+        endunless
+      endif
+    -%}
     <div
       class="email-signup__input-group {% if block.settings.inherit_color_scheme == false %}color-{{ block.settings.color_scheme }}{% endif %}"
       style="--border-width: {{ block.settings.border_width }}px; --border-radius: {{ block.settings.border_radius }}px;"
@@ -16,6 +25,7 @@
       >
         {{ 'blocks.email_signup.label' | t }}
       </label>
+      {%- if lazy_email -%}<template class="js-lazy-email-input email-signup__input email-signup__input--{{ block.settings.border_style }} {{ block.settings.input_type_preset }} {{ block.settings.border_variation }}" aria-hidden="true">{%- endif -%}
       <input
         id="EmailInput-{{ block.id }}"
         class="email-signup__input email-signup__input--{{ block.settings.border_style }} {{ block.settings.input_type_preset }} {{ block.settings.border_variation }}"
@@ -34,6 +44,7 @@
           aria-describedby="Email-signup__message-success-{{ block.id }}"
         {% endif %}
       >
+      {%- if lazy_email -%}</template>{%- endif -%}
       <button
         class="email-signup__button {% if block.settings.integrated_button or block.settings.border_style == 'underline' %}email-signup__button--integrated{% endif %} email-signup__button--{{ block.settings.display_type }} {{ block.settings.button_type_preset }} {{ block.settings.style_class }} {{ block.settings.style_class }}--{{ block.id }} {% if block.settings.inherit_color_scheme == false %}color-{{ block.settings.color_scheme }}{% endif %}"
         {% if block.settings.display_type != 'text' %}
@@ -89,6 +100,26 @@
       </div>
     {%- endif -%}
   {% endform %}
+  {%- if lazy_email -%}
+    <script>
+      (function () {
+        var ts = document.querySelectorAll('template.js-lazy-email-input');
+        Array.prototype.forEach.call(ts, function (t) {
+          if (t.getAttribute('data-lazy-bound')) return; t.setAttribute('data-lazy-bound', '1');
+          var host = t.parentNode;
+          function add() {
+            if (t.parentNode !== host) return;
+            if (t.content) host.insertBefore(t.content.cloneNode(true), t);
+            else while (t.firstChild) host.insertBefore(t.firstChild, t);
+            host.removeChild(t);
+          }
+          if (!t.content || !('IntersectionObserver' in window)) { add(); return; }
+          var io = new IntersectionObserver(function (es) { for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { io.disconnect(); add(); return; } }, { rootMargin: '1200px 0px 1200px 0px' });
+          io.observe(host);
+        });
+      })();
+    </script>
+  {%- endif -%}
 </div>
 
 {% stylesheet %}
@@ -108,6 +139,20 @@
     display: grid;
     grid-template-columns: 1fr auto;
     background-color: transparent;
+  }
+
+  /* LIN-376: until the email field is added, its template keeps the field's place and look, so the button does not move. */
+  .email-signup__input-group > template.js-lazy-email-input {
+    display: block;
+  }
+
+  .email-signup__input-group > template.js-lazy-email-input::before {
+    content: '\200b';
+  }
+
+  /* Same fill as a real input (base.css styles input elements only); the underline and none styles below still win. */
+  template.js-lazy-email-input {
+    background-color: var(--color-input-background);
   }
 
   .email-signup__input-group:not(:has(.email-signup__button--integrated)) {
