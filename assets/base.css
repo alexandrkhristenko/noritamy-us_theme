@@ -4647,9 +4647,6 @@ div>div.group-block-content.layout-panel-flex.layout-panel-flex--column>div:nth-
     .resource-list__carousel slideshow-arrows {
         display: none;
     }
-    html[dir=rtl] .section--full-width.section--full-width-margin>* {
-        padding-right: 0 !important;
-    }
     .header-logo__image-container img{
 width: 110px;
     }

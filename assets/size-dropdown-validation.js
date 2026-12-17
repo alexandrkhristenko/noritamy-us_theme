@@ -26,7 +26,8 @@ function initSizeValidation() {
       content: "${buttonText}" !important;
     }
     .size-unselected button[type="submit"],
-    .size-unselected .shopify-payment-button__button {
+    .size-unselected .shopify-payment-button__button,
+    .size-unselected .shopify-payment-button {
       opacity: 0.6 !important;
       pointer-events: none !important;
     }

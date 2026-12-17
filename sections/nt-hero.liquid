@@ -7,6 +7,8 @@
   assign c2 = section.settings.collection_2
 -%}
 <section class="nt-hero" aria-label="{{ shop.name | escape }}">
+  {%- comment -%} The home page's one main heading, for search engines and screen readers (the hero has no copy). {%- endcomment -%}
+  {%- if template.name == 'index' -%}<h1 class="visually-hidden">{{ shop.name | escape }}</h1>{%- endif -%}
   <div class="nt-hero__media">
     {%- comment -%} Liquid reads and/or right to left: video AND (video 2 OR middle photo) {%- endcomment -%}
     {%- if section.settings.video != blank and section.settings.video_2 != blank or section.settings.image_2 != blank -%}

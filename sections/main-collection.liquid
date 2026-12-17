@@ -44,6 +44,11 @@
   section-id="{{ section.id }}"
 >
   {% render 'skip-to-content-link', href: '#ResultsList', text: 'accessibility.skip_to_results_list' %}
+  {%- comment -%}
+    The default collection template gets its H1 from nt-collection-nav. The video template (collection.video, e.g.
+    Noritamy x Annoory) shows the title as plain text, so its page had no main heading.
+  {%- endcomment -%}
+  {%- if template.suffix == 'video' -%}<h1 class="visually-hidden">{{ collection.title | escape }}</h1>{%- endif -%}
 
   <div
     class="collection-wrapper grid gap-style"
