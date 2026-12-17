@@ -2408,3 +2408,6 @@ html:root body:not(:has(a.floating__btn)) #Sea-Accessibility__ButtonWidget, html
 html:root body:not(:has(a.floating__btn)) #Sea-Accessibility__LoaderButton, html:root body:has(.product-information) #Sea-Accessibility__LoaderButton { left: auto !important; right: 16px !important; }
 /* Country row in the phone menu: same case as the menu rows around it */
 html:root:root body .drawer-localization__button :is(.drawer-localization__button--label, .mobile-localization, .currency-code) { text-transform: none !important; letter-spacing: 0 !important; }
+/* Editorial split: the heading sits in a 15ch box at the start of a left-aligned text column. Centred inside that
+   box (section-title rule above) it read as indented against the text under it. */
+html:root:root body .nt-editorial__body .nt-display:not(nt-_) { text-align: start !important; }

@@ -32,8 +32,16 @@
     <div class="nt-feature__text">
       {%- if f_title != blank -%}<h2 class="nt-feature__title">{{ f_title }}</h2>{%- endif -%}
       <div class="nt-feature__body">{{ f_text }}</div>
-      {%- if feature.settings.link != blank -%}
-        <a class="nt-link" href="{{ feature.settings.link }}">{% if is_he %}{{ feature.settings.link_label_he }}{% else %}{{ feature.settings.link_label_en }}{% endif %}</a>
+      {%- liquid
+        if is_he
+          assign f_label = feature.settings.link_label_he
+        else
+          assign f_label = feature.settings.link_label_en
+        endif
+      -%}
+      {%- comment -%} A link needs both a target and a label: an empty label left an invisible, clickable link. {%- endcomment -%}
+      {%- if feature.settings.link != blank and f_label != blank -%}
+        <a class="nt-link" href="{{ feature.settings.link }}">{{ f_label }}</a>
       {%- endif -%}
     </div>
     <div class="nt-feature__media">

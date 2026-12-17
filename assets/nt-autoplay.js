@@ -80,9 +80,12 @@
     }
   }, { threshold: [0, 0.1, 0.5] });
 
+  // Only the theme's own media: redesign sections and the product gallery. Videos from apps (reviews, UGC) and
+  // the size guide video keep their own controls and behaviour.
+  const OWN = '.nt-hero, .nt-cbanner, .nt-reels, .nt-fband, .nt-mrow, .nt-pgrid, .product-media';
   const scan = (root) => {
     root.querySelectorAll('deferred-media, video').forEach((el) => {
-      if (el.dataset.ntAuto) return;
+      if (el.dataset.ntAuto || !el.closest(OWN)) return;
       if (el.tagName === 'VIDEO' && el.closest('deferred-media')) return; // handled by its DeferredMedia
       el.dataset.ntAuto = '1'; io.observe(el);
     });

@@ -223,7 +223,7 @@
               "type": "shipping-estimate",
               "name": "Shipping Estimate",
               "settings": {
-                "text_prefix": "Receive by",
+                "text_prefix": "Handmade to order, Receive by",
                 "min_days": 8,
                 "max_days": 24,
                 "min_days_uk": 7,

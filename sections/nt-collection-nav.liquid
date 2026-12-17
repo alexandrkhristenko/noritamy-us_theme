@@ -66,7 +66,8 @@
     {%- for band in nt_bands -%}
       {%- liquid
         assign nt_cents = band | times: 100
-        assign nt_money = nt_cents | money_without_trailing_zeros
+        # same format as the prices on the page (snippets/price.liquid): CA$ and A$ keep their code, $ and £ do not
+        assign nt_money = nt_cents | money_with_currency | replace: '.00', '' | replace: ' USD', '' | replace: ' GBP', ''
         assign active = false
         if nt_max == nt_cents and nt_min == 0
           assign active = true

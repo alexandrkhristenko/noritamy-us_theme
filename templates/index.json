@@ -71,7 +71,7 @@
       "settings": {
         "collection": "new-1",
         "lead_product": "",
-        "menu": "new-main-menu",
+        "menu": "nt-draft-menu",
         "show_chips": false,
         "show_lead": false,
         "limit": 4
