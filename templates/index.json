@@ -17,6 +17,9 @@
         "image_2_position": "object-position: 50% 85%",
         "video_3": "shopify://files/videos/banner-instories-720p_e30cfc4f-ef6c-481d-a72e-fe15c5c6e791.mp4",
         "mobile_video": "shopify://files/videos/banner-instories-720p_e30cfc4f-ef6c-481d-a72e-fe15c5c6e791.mp4",
+        "video_file_url": "https://cdn.shopify.com/videos/c/o/v/3e45283b029c43d38e733df5ac542965.mp4",
+        "video_3_file_url": "https://cdn.shopify.com/videos/c/o/v/fa260b82a6284a2f860a4a653db3dade.mp4",
+        "mobile_video_file_url": "https://cdn.shopify.com/videos/c/o/v/fa260b82a6284a2f860a4a653db3dade.mp4",
         "image": "shopify://shop_images/IMG_5811.jpg",
         "mobile_image": "shopify://shop_images/IMG_5712.jpg",
         "mobile_position": "object-position: 38% 50%",
@@ -59,7 +62,8 @@
     "nt_pvideo": {
       "type": "nt-product-video",
       "settings": {
-        "product": "initial-necklace-l-l"
+        "product": "initial-necklace-l-l",
+        "video_number": 2
       }
     },
     "nt_newin": {

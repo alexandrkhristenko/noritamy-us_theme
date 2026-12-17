@@ -137,6 +137,12 @@
 
     {%- comment -%} Cookie-banner accept-rate counts (LIN-325). Same file on every Noritamy theme; independent of consent, stores nothing on the device. {%- endcomment -%}
     <script src="{{ 'consent-measure.js' | asset_url }}" defer></script>
+    {%- comment -%} Section views and clicks, collection chips, grid view switch (same file as noritamy.co.il). Pushes to dataLayer only; GTM loads below, after consent where it is needed. {%- endcomment -%}
+    <script src="{{ 'section-tracking.js' | asset_url }}" data-page-type="{{ template.name }}" data-collection="{{ collection.handle }}" defer></script>
+    {%- comment -%} Product page interactions. Same file on every Noritamy theme. {%- endcomment -%}
+    {%- if template.name == 'product' -%}
+      <script src="{{ 'product-tracking.js' | asset_url }}" defer></script>
+    {%- endif -%}
 
     {%- comment -%}
       Consent gating for the UK, EEA and Switzerland (PECR + UK/EU GDPR). There, GTM, Contentsquare,

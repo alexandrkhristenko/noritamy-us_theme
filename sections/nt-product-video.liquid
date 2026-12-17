@@ -1,12 +1,16 @@
 {%- comment -%}
   Draft A: one product told by its own video, in the collection feature band layout (Design System):
-  the product's first video at 4:5 beside a mist panel with the product's title, the start of its
+  one of the product's videos at 4:5 beside a mist panel with the product's title, the start of its
   description and its price. The video and the title open the product.
   No copy of its own: everything is the product's.
 {%- endcomment -%}
 {%- assign pv = section.settings.product -%}
 {%- if pv != blank -%}
-{%- assign pv_video = pv.media | where: 'media_type', 'video' | first -%}
+{%- liquid
+  assign pv_videos = pv.media | where: 'media_type', 'video'
+  assign pv_i = section.settings.video_number | default: 1 | minus: 1
+  assign pv_video = pv_videos[pv_i] | default: pv_videos.first
+-%}
 {%- if pv_video != blank -%}
 <section class="nt-fband nt-fband--video page-width">
   <a class="nt-fband__photo" href="{{ pv.url }}" aria-label="{{ pv.title | escape }}">
@@ -22,6 +26,7 @@
 {%- endif -%}
 {% schema %}
 { "name": "NT product video", "settings": [
-  { "type": "product", "id": "product", "label": "Product (its first video is shown)" } ],
+  { "type": "product", "id": "product", "label": "Product (its video is shown)" },
+  { "type": "range", "id": "video_number", "label": "Which of its videos", "min": 1, "max": 5, "step": 1, "default": 1 } ],
   "presets": [{ "name": "NT product video" }] }
 {% endschema %}

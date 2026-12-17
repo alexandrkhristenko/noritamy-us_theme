@@ -13,25 +13,34 @@
       {%- comment -%} Desktop triptych: three portrait panels side by side (the brand's clean videos are portrait). The middle panel is a still photo when image_2 is set, otherwise video 2. {%- endcomment -%}
       <div class="nt-hero__video nt-hero__video--desktop nt-hero__triptych">
         {%- for v in (1..3) -%}
-          {%- if forloop.first -%}{%- assign vid = section.settings.video -%}{%- elsif forloop.index == 2 -%}{%- assign vid = section.settings.video_2 -%}{%- else -%}{%- assign vid = section.settings.video_3 -%}{%- endif -%}
+          {%- if forloop.first -%}{%- assign vid = section.settings.video -%}{%- assign vurl = section.settings.video_file_url -%}{%- elsif forloop.index == 2 -%}{%- assign vid = section.settings.video_2 -%}{%- assign vurl = section.settings.video_2_file_url -%}{%- else -%}{%- assign vid = section.settings.video_3 -%}{%- assign vurl = section.settings.video_3_file_url -%}{%- endif -%}
           {%- if forloop.index == 2 and section.settings.image_2 != blank -%}
             <div class="nt-hero__panel">{{ section.settings.image_2 | image_url: width: 1200 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '33vw', widths: '600, 900, 1200', alt: '', style: section.settings.image_2_position }}</div>
-          {%- elsif vid != blank -%}<div class="nt-hero__panel">{{ vid | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: '900x' }}</div>{%- endif -%}
+          {%- elsif vid != blank -%}<div class="nt-hero__panel">{% render 'nt-hero-video', video: vid, url: vurl, poster_width: 900 %}</div>{%- endif -%}
         {%- endfor -%}
       </div>
       <div class="nt-hero__video nt-hero__video--mobile">
         {%- comment -%} preload none + nt-autoplay.js: only the videos actually on screen load, so a phone never downloads the desktop triptych {%- endcomment -%}
-        {{ section.settings.mobile_video | default: section.settings.video_2 | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: '900x' }}
+        {%- liquid
+          if section.settings.mobile_video != blank
+            assign mvid = section.settings.mobile_video
+            assign murl = section.settings.mobile_video_file_url
+          else
+            assign mvid = section.settings.video_2
+            assign murl = section.settings.video_2_file_url
+          endif
+        -%}
+        {% render 'nt-hero-video', video: mvid, url: murl, poster_width: 900 %}
       </div>
     {%- elsif section.settings.video != blank -%}
       <div class="nt-hero__video nt-hero__video--desktop">
-        {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '1600x' }}
+        {% render 'nt-hero-video', video: section.settings.video, url: section.settings.video_file_url, autoplay: true, poster_width: 1600 %}
       </div>
       <div class="nt-hero__video nt-hero__video--mobile">
         {%- if section.settings.mobile_video != blank -%}
-          {{ section.settings.mobile_video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '900x' }}
+          {% render 'nt-hero-video', video: section.settings.mobile_video, url: section.settings.mobile_video_file_url, autoplay: true, poster_width: 900 %}
         {%- else -%}
-          {{ section.settings.video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: '900x' }}
+          {% render 'nt-hero-video', video: section.settings.video, url: section.settings.video_file_url, autoplay: true, poster_width: 900 %}
         {%- endif -%}
       </div>
     {%- elsif section.settings.image != blank -%}
@@ -57,6 +66,10 @@
     { "type": "text", "id": "image_2_position", "label": "Middle photo CSS (object-position)", "default": "object-position: 50% 30%" },
     { "type": "video", "id": "video_3", "label": "Video 3 (desktop)" },
     { "type": "video", "id": "mobile_video", "label": "Video (mobile)" },
+    { "type": "text", "id": "video_file_url", "label": "Video file URL (desktop)", "info": "Optional. The cdn.shopify.com/videos/c/o/v/ link of the same video from Content > Files: it plays as uploaded, sharper and about half the size of Shopify's own copy. Keep the video picker filled for the poster." },
+    { "type": "text", "id": "video_2_file_url", "label": "Video 2 file URL (desktop, middle)" },
+    { "type": "text", "id": "video_3_file_url", "label": "Video 3 file URL (desktop)" },
+    { "type": "text", "id": "mobile_video_file_url", "label": "Video file URL (mobile)" },
     { "type": "image_picker", "id": "image", "label": "Image (when no video)" },
     { "type": "image_picker", "id": "mobile_image", "label": "Mobile image" },
     { "type": "text", "id": "mobile_position", "label": "Mobile image CSS (object-position)", "default": "object-position: 40% 50%" },
