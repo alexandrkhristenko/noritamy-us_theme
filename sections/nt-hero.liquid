@@ -5,6 +5,11 @@
 {%- liquid
   assign c1 = section.settings.collection_1
   assign c2 = section.settings.collection_2
+  # Each button goes to its link when one is set, else to its collection. The label falls back to the collection title.
+  assign url_1 = section.settings.link_1 | default: c1.url
+  assign url_2 = section.settings.link_2 | default: c2.url
+  assign text_1 = section.settings.label_1 | default: c1.title | remove: '✨' | strip
+  assign text_2 = section.settings.label_2 | default: c2.title | remove: '✨' | strip
 -%}
 <section class="nt-hero" aria-label="{{ shop.name | escape }}">
   {%- comment -%} The home page's one main heading, for search engines and screen readers (the hero has no copy). {%- endcomment -%}
@@ -60,8 +65,8 @@
   </div>
   <div class="nt-hero__content">
     <div class="nt-hero__actions">
-      {%- if c1 != blank -%}<a class="nt-btn nt-btn--light" href="{{ c1.url }}">{{ section.settings.label_1 | default: c1.title | remove: '✨' | strip }}</a>{%- endif -%}
-      {%- if c2 != blank -%}<a class="nt-btn nt-btn--ghost-light" href="{{ c2.url }}">{{ section.settings.label_2 | default: c2.title | remove: '✨' | strip }}</a>{%- endif -%}
+      {%- if url_1 != blank and text_1 != blank -%}<a class="nt-btn nt-btn--light" href="{{ url_1 }}">{{ text_1 }}</a>{%- endif -%}
+      {%- if url_2 != blank and text_2 != blank -%}<a class="nt-btn nt-btn--ghost-light" href="{{ url_2 }}">{{ text_2 }}</a>{%- endif -%}
     </div>
   </div>
 </section>
@@ -83,9 +88,11 @@
     { "type": "image_picker", "id": "image", "label": "Image (when no video)" },
     { "type": "image_picker", "id": "mobile_image", "label": "Mobile image" },
     { "type": "text", "id": "mobile_position", "label": "Mobile image CSS (object-position)", "default": "object-position: 40% 50%" },
+    { "type": "url", "id": "link_1", "label": "Button 1 link", "info": "Any page, product or collection. Empty = Button 1 collection." },
     { "type": "collection", "id": "collection_1", "label": "Button 1 collection" },
-    { "type": "collection", "id": "collection_2", "label": "Button 2 collection" },
     { "type": "text", "id": "label_1", "label": "Button 1 label (empty = collection title)" },
+    { "type": "url", "id": "link_2", "label": "Button 2 link", "info": "Any page, product or collection. Empty = Button 2 collection." },
+    { "type": "collection", "id": "collection_2", "label": "Button 2 collection" },
     { "type": "text", "id": "label_2", "label": "Button 2 label (empty = collection title)" }
   ],
   "presets": [{ "name": "NT hero" }]

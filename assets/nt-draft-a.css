@@ -2170,6 +2170,14 @@ html:root:root body .nt-hero__triptych { display: grid !important; grid-template
 html:root:root body .nt-hero__triptych .nt-hero__panel { position: relative; overflow: hidden; height: 100%; }
 html:root:root body .nt-hero__triptych video, html:root:root body .nt-hero__triptych img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
 @media screen and (max-width: 749px) { html:root:root body .nt-hero__triptych { display: none !important; } }
+/* The triptych panels are a third of the width and the videos are 9:16, so a short hero crops most of each frame and
+   the crop at 30% cut the models' heads under the header on laptop screens. On desktop the hero grows with the width
+   (44vw) instead of the viewport height alone, never taller than the screen below the header so the strip stays in
+   view, and the frame is anchored near its top, where the faces are. */
+@media screen and (min-width: 750px) {
+  html:root:root body .nt-hero:has(.nt-hero__triptych) { height: clamp(420px, 44vw, calc(100svh - 150px)) !important; }
+  html:root:root body .nt-hero__triptych video, html:root:root body .nt-hero__triptych img { object-position: center 15%; }
+}
 
 /* ---- dropdowns: the open list matches the closed pill (Chromium 135+; other browsers keep the native list) ---- */
 @supports (appearance: base-select) {
