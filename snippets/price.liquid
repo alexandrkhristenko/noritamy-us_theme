@@ -28,16 +28,21 @@
     assign price = 1999
   endif
 
-  # Checks if product handle matches the closest product's handle (i.e. product page)
-  # and if the currency code is enabled for product pages
-  # Checks if product handle matches the closest product's handle (i.e. product page)
-  if product.handle == closest.product.handle
+  # Product page = this price belongs to the page's own product. The global product is nil off product pages
+  # and closest.product is nil in sections with no product context (home grids), so comparing those two
+  # alone read every home grid card as a product page (no "From", product-page currency format).
+  assign on_product_page = false
+  if product != blank and product_resource.handle == product.handle
+    assign on_product_page = true
+  endif
+
+  if on_product_page
     assign price = price | money_with_currency | replace: '.00', ''
     assign compare_at_price = compare_at_price | money_with_currency | replace: '.00', ''
 
     # Checks if product handle does not match the closest product's handle (i.e. product card)
     # and if the currency code is enabled for product cards
-  elsif product.handle != closest.product.handle and settings.currency_code_enabled_product_cards
+  elsif settings.currency_code_enabled_product_cards
     assign price = price | money_with_currency | replace: '.00', ''
     assign compare_at_price = compare_at_price | money_with_currency | replace: '.00', ''
 
@@ -53,7 +58,7 @@
   # compare-at price of that same cheapest variant is shown crossed out next to it
   # ("From $130" + "$160"); the SALE / Save % badge comes from product-card-badges.
   assign from_prefix = ''
-  if product.handle != closest.product.handle
+  unless on_product_page
     for v in product_resource.variants
       if v.metafields.veridian.unit_type.value == 'SINGLE'
         assign from_prefix = 'From '
@@ -80,7 +85,7 @@
         assign compare_at_price = from_variant.compare_at_price | money
       endif
     endif
-  endif
+  endunless
 
   # Whole-dollar prices read cleaner without the trailing .00
   assign price = price | replace: '.00', ''
@@ -121,9 +126,9 @@
 
   {%- if selected_variant.unit_price and show_unit_price %}
     {%- liquid
-      if product.handle == closest.product.handle and settings.currency_code_enabled_product_pages
+      if on_product_page and settings.currency_code_enabled_product_pages
         assign unit_price = selected_variant.unit_price | money_with_currency
-      elsif product.handle != closest.product.handle and settings.currency_code_enabled_product_cards
+      elsif on_product_page == false and settings.currency_code_enabled_product_cards
         assign unit_price = selected_variant.unit_price | money_with_currency
       else
         assign unit_price = selected_variant.unit_price | money

@@ -25,22 +25,30 @@
           if section.settings.mobile_video != blank
             assign mvid = section.settings.mobile_video
             assign murl = section.settings.mobile_video_file_url
-          else
+          elsif section.settings.video_2 != blank
             assign mvid = section.settings.video_2
             assign murl = section.settings.video_2_file_url
+          else
+            # Middle panel is a photo (image_2) and there is no video 2: phones get the first video, never an empty band
+            assign mvid = section.settings.video
+            assign murl = section.settings.video_file_url
           endif
         -%}
         {% render 'nt-hero-video', video: mvid, url: murl, poster_width: 900 %}
       </div>
     {%- elsif section.settings.video != blank -%}
+      {%- comment -%}
+        No autoplay attribute: nt-autoplay.js plays the visible one only (a phone never loads the desktop file),
+        adds the pause button, and leaves the poster for Save-Data and reduced-motion visitors.
+      {%- endcomment -%}
       <div class="nt-hero__video nt-hero__video--desktop">
-        {% render 'nt-hero-video', video: section.settings.video, url: section.settings.video_file_url, autoplay: true, poster_width: 1600 %}
+        {% render 'nt-hero-video', video: section.settings.video, url: section.settings.video_file_url, poster_width: 1600 %}
       </div>
       <div class="nt-hero__video nt-hero__video--mobile">
         {%- if section.settings.mobile_video != blank -%}
-          {% render 'nt-hero-video', video: section.settings.mobile_video, url: section.settings.mobile_video_file_url, autoplay: true, poster_width: 900 %}
+          {% render 'nt-hero-video', video: section.settings.mobile_video, url: section.settings.mobile_video_file_url, poster_width: 900 %}
         {%- else -%}
-          {% render 'nt-hero-video', video: section.settings.video, url: section.settings.video_file_url, autoplay: true, poster_width: 900 %}
+          {% render 'nt-hero-video', video: section.settings.video, url: section.settings.video_file_url, poster_width: 900 %}
         {%- endif -%}
       </div>
     {%- elsif section.settings.image != blank -%}

@@ -214,6 +214,8 @@ export class ProductCard extends Component {
 
         slide.hidden = slide.getAttribute('slide-id') !== selectedImageId;
       }
+      // the selection changed, so this is now the state a swatch preview returns to
+      this.#variantSlidesHidden = null;
       // the selected variant's image was hidden when the swatch moved to it: move to it now that it is shown
       slideshow.select({ id: selectedImageId }, undefined, { animate: false });
     }
@@ -265,6 +267,13 @@ export class ProductCard extends Component {
   }
 
   /**
+   * Hidden state of the variant-image slides before the first swatch preview, put back when the pointer
+   * leaves (a selected option without its own image would otherwise keep the previewed slide, and its dot).
+   * @type {Map<Element, boolean> | null}
+   */
+  #variantSlidesHidden = null;
+
+  /**
    * Shows the variant-image slide with this media id and hides the other variant-image slides.
    * @param {string} id - The media id of the slide to show.
    */
@@ -272,6 +281,11 @@ export class ProductCard extends Component {
     const slides = this.refs.slideshow?.refs.slides ?? [];
     const target = slides.find((slide) => slide.getAttribute('slide-id') === id);
     if (!target || target.getAttribute('variant-image') == null) return;
+    if (!this.#variantSlidesHidden) {
+      this.#variantSlidesHidden = new Map(
+        slides.filter((slide) => slide.getAttribute('variant-image') != null).map((slide) => [slide, slide.hidden])
+      );
+    }
     for (const slide of slides) {
       if (slide.getAttribute('variant-image') == null) continue;
       slide.hidden = slide !== target;
@@ -324,9 +338,12 @@ export class ProductCard extends Component {
 
     if (!slideshow) return;
 
-    // previewing another swatch hid the selected variant's image slide: show it again before moving back
-    const selectedMediaId = this.variantPicker?.selectedOption?.dataset.optionMediaId;
-    if (selectedMediaId) this.#showVariantSlide(selectedMediaId);
+    // a swatch preview changed which variant slides are shown: put back the state from before the preview
+    const saved = this.#variantSlidesHidden;
+    if (saved) {
+      for (const [slide, hidden] of saved) slide.hidden = hidden;
+      this.#variantSlidesHidden = null;
+    }
 
     const defaultSlide = slideshow.defaultSlide;
     const slideId = defaultSlide?.getAttribute('slide-id');

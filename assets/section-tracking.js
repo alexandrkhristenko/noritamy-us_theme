@@ -223,6 +223,10 @@
       return;
     }
 
+    // The pause / play button nt-autoplay.js puts on a video inside a link (reels, feature band) stops the
+    // link from opening, so a tap on it is not a click-through.
+    if (e.target.closest('.nt-vplay')) return;
+
     var link = e.target.closest('a[href]');
     if (!link) return;
     var section = sectionFor(link);

@@ -10,8 +10,8 @@
        collection's own order, skipping each product's first image (the packshot)
     4. nothing: no tile is better than a badly cropped one
   The tile is one cell, so a collection that shows it pages by 35 (35 + 1 = 36 cells, full rows at 2, 3 and
-  4 columns; 36 while a filter hides it); main-collection asks this snippet first with check: true
-  (outputs 1 or nothing).
+  4 columns; 36 while a filter hides it). main-collection renders the later-page tile once, before paginate,
+  and pages by 35 only when that produced a tile (inside paginate the products are only that page's).
   @param {collection} collection
   @param {boolean} [check] - output 1 if a tile would render, and no markup
   @param {boolean} [lazy] - load the image lazily (the tile sits at the end of the grid)

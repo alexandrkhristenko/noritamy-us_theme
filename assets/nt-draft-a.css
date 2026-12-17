@@ -2116,6 +2116,8 @@ html:root:root body .variant-option__button-label--has-swatch .swatch {
   background-size: cover !important; background-position: center !important;
 }
 html:root:root body .variant-option__button-label--has-swatch:has(input:checked) .swatch { box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--nt-ink) !important; }
+/* keyboard focus (the outlines above are off): a thicker ring, so focus shows on an unchecked swatch and on the checked one */
+html:root:root body .variant-option__button-label--has-swatch:has(input:focus-visible) .swatch { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--nt-ink) !important; }
 html:root:root body .variant-option__button-label--has-swatch input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; }
 html:root:root body .variant-option__button-label--has-swatch::before, html:root:root body .variant-option__button-label--has-swatch::after { display: none !important; }
 /* media row tiles are buttons that open the enlarged view */
