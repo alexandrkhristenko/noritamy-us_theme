@@ -329,7 +329,7 @@
     "nt_collection_nav": {
       "type": "nt-collection-nav",
       "settings": {
-        "menu": "new-main-menu",
+        "menu": "nt-draft-menu",
         "show_description": true
       }
     },

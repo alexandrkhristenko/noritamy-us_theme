@@ -38,7 +38,7 @@
       "settings": {
         "collection": "best-sellers",
         "lead_product": "",
-        "menu": "new-main-menu",
+        "menu": "nt-draft-menu",
         "show_chips": true,
         "show_lead": false,
         "limit": 8
