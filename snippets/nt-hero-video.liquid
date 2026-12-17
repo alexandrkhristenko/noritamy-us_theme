@@ -1,0 +1,24 @@
+{%- doc -%}
+  One hero video. With a file URL (cdn.shopify.com/videos/c/o/v/....mp4 from Content > Files) the file plays as
+  uploaded: Shopify's own "1080p" rendition of a 720x1280 upload is 606x1080 at about twice the bytes
+  (2026-12-17: 4.7 MB against 2.5 MB), so the original is both sharper and lighter. Same idea as the slim
+  video in sections/hero.liquid. Without a URL it falls back to video_tag. The video picker still supplies the poster.
+
+  @param {video} video - The video picked in the section (poster + fallback)
+  @param {string} [url] - Original file URL
+  @param {boolean} [autoplay] - Autoplay (otherwise preload none and assets/nt-autoplay.js plays it when on screen)
+  @param {number} [poster_width] - Poster width in px, default 900
+{%- enddoc -%}
+{%- liquid
+  assign pw = poster_width | default: 900
+  assign isz = pw | append: 'x'
+-%}
+{%- if url != blank -%}
+  <video playsinline="true" loop="loop" muted="muted"{% if autoplay %} autoplay="autoplay"{% else %} preload="none"{% endif %}{% if video != blank %} poster="{{ video.preview_image | image_url: width: pw }}"{% endif %}><source src="{{ url | escape }}" type="video/mp4"></video>
+{%- elsif video != blank -%}
+  {%- if autoplay -%}
+    {{ video | video_tag: autoplay: true, loop: true, muted: true, playsinline: true, controls: false, image_size: isz }}
+  {%- else -%}
+    {{ video | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: isz }}
+  {%- endif -%}
+{%- endif -%}

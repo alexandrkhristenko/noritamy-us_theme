@@ -200,7 +200,7 @@
           "static": true,
           "settings": {
             "hide_logo_on_home_page": false,
-            "custom_height": 30,
+            "custom_height": 33,
             "custom_height_mobile": 23,
             "padding-block-start": 8,
             "padding-block-end": 8,
@@ -213,7 +213,7 @@
           "type": "_header-menu",
           "static": true,
           "settings": {
-            "menu": "new-main-menu",
+            "menu": "nt-draft-menu",
             "target_index": 0,
             "highlight_color": "#7d5448",
             "highlight_bg_color": "rgba(0,0,0,0)",
@@ -235,7 +235,7 @@
             "type_case_tertiary_link": "none",
             "navigation_bar": false,
             "color_scheme_navigation_bar": "",
-            "drawer_accordion": false,
+            "drawer_accordion": true,
             "drawer_accordion_expand_first": false,
             "drawer_dividers": true
           },

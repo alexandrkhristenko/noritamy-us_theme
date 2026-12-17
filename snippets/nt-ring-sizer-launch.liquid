@@ -1,0 +1,49 @@
+{%- doc -%}
+  The phone ring sizer, launched from inside the size guide drawer, where the measuring video used
+  to be (2026-11-16). Same data and the same launcher contract as blocks/ring-sizer-modal.liquid:
+  a .rs-launch host carrying data-src / data-size-option / data-title, opened by that block's
+  delegated click listener and revealed by its handheld() check, so it shows on phones only.
+  Rings with a size option only, like the block. Opening it closes the drawer first, so after a
+  size is picked the shopper is back on the size dropdown, not behind the drawer.
+  It calls the drawer's close() directly: the drawer's X sits inside the product form and used to
+  be a submit button, so clicking it reloaded the whole product page.
+
+  @param {object} product
+{%- enddoc -%}
+{%- liquid
+  assign nt_is_ring = false
+  assign size_option = ''
+  for opt in product.options
+    assign lo = opt | downcase
+    if lo == 'size' or lo == 'ring size'
+      assign size_option = opt
+      assign lt = product.type | downcase
+      if lo == 'ring size' or lt == 'ring' or lt == 'rings'
+        assign nt_is_ring = true
+      endif
+    endif
+  endfor
+
+  assign rs_shop = routes.root_url | append: '/collections/rings' | replace: '//', '/'
+  assign rs_policy = shop.refund_policy.url | default: '/policies/refund-policy'
+  # same tool parameters as blocks/ring-sizer-modal.liquid on this store
+  assign rs_wa = '972544559091'
+  assign rs_cc = localization.country.iso_code
+-%}
+{%- if nt_is_ring and size_option != blank -%}
+  <div
+    class="rs-launch nt-rs-drawer"
+    data-size-option="{{ size_option | escape }}"
+    data-src="{{ 'ring-sizer-app.html' | asset_url }}&embedded=1&store=us&cc={{ rs_cc }}&nolang=1&wa={{ rs_wa }}&shop={{ rs_shop | url_encode }}&policy={{ rs_policy | url_encode }}"
+    data-title="Ring size"
+    hidden
+  >
+    <button
+      class="rs-launch__btn"
+      type="button"
+      onclick="var d=this.closest('size-guide-drawer');if(d&&d.close)d.close();"
+    >
+      Measure your ring size
+    </button>
+  </div>
+{%- endif -%}

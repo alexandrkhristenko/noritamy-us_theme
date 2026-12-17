@@ -1,0 +1,23 @@
+{%- doc -%}
+  CSS background for a metal finish, from the option value's name. The material options on this store are plain
+  text (not connected to Shopify's colour entries), so the card swatches draw gold and silver themselves,
+  with the same two metal pictures noritamy.co.il uses. Outputs nothing for a name it does not know.
+
+  @param {string} name - the option value, e.g. "24k Gold plated", "Silver Tone", "14k White Gold"
+{%- enddoc -%}
+{%- liquid
+  assign n = name | downcase
+  if n contains 'white gold'
+    echo 'rgb(222 220 214)'
+  elsif n contains 'rose gold'
+    echo 'rgb(214 162 140)'
+  elsif n contains '14k' and n contains 'gold'
+    echo 'rgb(197 162 80)'
+  elsif n contains 'gold'
+    assign u = 'nt-swatch-gold.jpg' | asset_url
+    echo 'url(' | append: u | append: ')'
+  elsif n contains 'silver'
+    assign u = 'nt-swatch-silver.jpg' | asset_url
+    echo 'url(' | append: u | append: ')'
+  endif
+-%}

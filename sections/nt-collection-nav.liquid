@@ -1,0 +1,95 @@
+{%- comment -%}
+  Collection header: title, short description, and chips that break the CURRENT collection down
+  (never jump sideways to other categories). Product types are not used:
+  the store's product_type data mixes languages and categories (2026-10-25 audit).
+  1. "View all" (clears filters)
+  2. sub-collections from the menu, when the collection has children there
+  3. price bands applied to this collection (in the market's currency)
+  All labels are existing data or translations.
+{%- endcomment -%}
+{%- liquid
+  assign menu = section.settings.menu
+  if menu == blank
+    assign menu = linklists['main-menu']
+  endif
+  assign children = blank
+  for link in menu.links
+    if link.url == collection.url and link.links.size > 0
+      assign children = link.links
+    endif
+  endfor
+  assign any_active = false
+  for f in collection.filters
+    if f.active_values.size > 0 or f.min_value.value != nil or f.max_value.value != nil
+      assign any_active = true
+    endif
+  endfor
+-%}
+<div class="nt-collection-nav page-width">
+  <h1 class="nt-collection-nav__title">{{ collection.title }}</h1>
+  {%- if collection.description != blank and section.settings.show_description -%}
+    <div class="nt-collection-nav__desc">{{ collection.description | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' ' | replace: '</p>', ' </p>' | strip_html | truncatewords: 32 }}</div>
+  {%- endif -%}
+  <nav class="nt-chips" aria-label="{{ collection.title | escape }}">
+    <a class="nt-chip{% unless any_active %} is-active{% endunless %}" href="{{ collection.url }}"{% unless any_active %} aria-current="page"{% endunless %}>{% render 'nt-all-label', title: collection.title %}</a>
+
+    {%- if children != blank -%}
+      {%- for child in children -%}
+        {%- unless child.url == collection.url -%}
+          <a class="nt-chip" href="{{ child.url }}">{{ child.title | remove: '✨' | strip }}</a>
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endif -%}
+
+    {%- liquid
+      # Price bands in the market's own currency: the price filter compares the presentment price.
+      # USD = the store's price collections (300 / 600 / 1,000), GBP = the UK copy of the same bands.
+      case cart.currency.iso_code
+        when 'GBP'
+          assign nt_bands = '230,460,760' | split: ','
+        when 'CAD'
+          assign nt_bands = '400,800,1400' | split: ','
+        when 'AUD'
+          assign nt_bands = '450,900,1500' | split: ','
+        else
+          assign nt_bands = '300,600,1000' | split: ','
+      endcase
+      assign nt_min = 0
+      assign nt_max = 0
+      for f in collection.filters
+        if f.type == 'price_range'
+          assign nt_min = f.min_value.value | default: 0
+          assign nt_max = f.max_value.value | default: 0
+        endif
+      endfor
+    -%}
+    {%- for band in nt_bands -%}
+      {%- liquid
+        assign nt_cents = band | times: 100
+        # same format as the prices on the page (snippets/price.liquid): CA$ and A$ keep their code, $ and £ do not
+        assign nt_money = nt_cents | money_with_currency | replace: '.00', '' | replace: ' USD', '' | replace: ' GBP', ''
+        assign active = false
+        if nt_max == nt_cents and nt_min == 0
+          assign active = true
+        endif
+      -%}
+      <a class="nt-chip{% if active %} is-active{% endif %}" href="{{ collection.url }}?filter.v.price.lte={{ band }}">Up to {{ nt_money }}</a>
+      {%- if forloop.last -%}
+        {%- assign active = false -%}
+        {%- if nt_min == nt_cents -%}{%- assign active = true -%}{%- endif -%}
+        <a class="nt-chip{% if active %} is-active{% endif %}" href="{{ collection.url }}?filter.v.price.gte={{ band }}">Over {{ nt_money }}</a>
+      {%- endif -%}
+    {%- endfor -%}
+  </nav>
+</div>
+
+{% schema %}
+{
+  "name": "NT collection header",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "Menu for chips", "default": "main-menu" },
+    { "type": "checkbox", "id": "show_description", "label": "Show description", "default": true }
+  ],
+  "presets": [{ "name": "NT collection header" }]
+}
+{% endschema %}

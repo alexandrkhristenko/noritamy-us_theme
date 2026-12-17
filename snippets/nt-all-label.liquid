@@ -1,0 +1,20 @@
+{%- doc -%}
+  Label for a link to a whole collection, instead of "View all": "לכל ה" + the collection's name in Hebrew,
+  "All " + the name in English. A name that is not Hebrew keeps its own direction after a maqaf
+  ("לכל ה-Best Sellers"); a Hebrew name that already starts with ה is not given a second one.
+  @param {string} title - the collection title (or any name, e.g. reviews)
+{%- enddoc -%}
+{%- liquid
+  assign nt_t = title | remove: '✨' | strip
+  assign nt_first = nt_t | slice: 0
+  assign nt_heb = 'אבגדהוזחטיכךלמםנןסעפףצץקרשת'
+-%}
+{%- if request.locale.iso_code == 'he' -%}
+  {%- if nt_heb contains nt_first -%}
+    {%- if nt_first == 'ה' -%}לכל {{ nt_t }}{%- else -%}לכל ה{{ nt_t }}{%- endif -%}
+  {%- else -%}
+    לכל ה-<bdi>{{ nt_t }}</bdi>
+  {%- endif -%}
+{%- else -%}
+  All {{ nt_t }}
+{%- endif -%}

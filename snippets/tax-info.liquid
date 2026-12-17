@@ -5,7 +5,11 @@
     has_discounts_enabled: {boolean} - whether discounts are enabled
 {%- endcomment -%}
 
-<small>
+{%- comment -%}
+  Installments are a US offer (Shop Pay). The other markets get the same line without them, like the black
+  strip on the home page and the row on the product page.
+{%- endcomment -%}
+{%- capture nt_tax_line -%}
   {%- if cart.duties_included and cart.taxes_included -%}
     {%- if shop.shipping_policy.body == blank -%}
       {%- if has_discounts_enabled -%}
@@ -81,4 +85,11 @@
       {%- endif -%}
     {%- endif -%}
   {%- endif -%}
-</small>
+{%- endcapture -%}
+{%- liquid
+  assign nt_country = localization.country.iso_code
+  unless nt_country == 'US' or nt_country == 'IL'
+    assign nt_tax_line = nt_tax_line | replace: ' Up to 12 Payments.', ''
+  endunless
+-%}
+<small>{{ nt_tax_line }}</small>

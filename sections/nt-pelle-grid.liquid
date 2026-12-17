@@ -1,0 +1,83 @@
+{%- comment -%}
+  Draft A (Pelle home grid): category chips, collection title, then a 4-column grid whose first
+  tile (2 x 2) is the lead: a product's own video that opens that product (lead product), else the lead
+  image, which opens the collection. Cards on grey tiles: photo, name and price, all opening the product
+  (no per-card button). One link under the grid to the whole collection.
+  NEW IN (2026-11-16) uses it without chips or lead: one full row of four, the same cards and edges as Best Sellers.
+{%- endcomment -%}
+{%- assign c = section.settings.collection -%}
+{%- assign menu = section.settings.menu | default: linklists['nt-draft-menu'] -%}
+{%- if c != blank -%}
+<section class="nt-pgrid page-width">
+  {%- if section.settings.show_chips -%}
+  <nav class="nt-chips nt-pgrid__chips" aria-label="{{ menu.title | escape }}">
+    {%- for link in menu.links -%}
+      {%- if link.url contains '/collections/' -%}<a class="nt-chip" href="{{ link.url }}">{{ link.title | remove: '✨' | strip }}</a>{%- endif -%}
+    {%- endfor -%}
+  </nav>
+  {%- endif -%}
+  <h2 class="nt-pgrid__title">{{ c.title }}</h2>
+  <ul class="nt-pgrid__grid" role="list">
+    {%- liquid
+      assign lp = section.settings.lead_product
+      assign lead_video = blank
+      if lp != blank
+        assign lead_video = lp.media | where: 'media_type', 'video' | first
+      endif
+      assign lead = section.settings.image | default: c.image
+      unless section.settings.show_lead
+        assign lead_video = blank
+        assign lead = blank
+      endunless
+    -%}
+    {%- if lead_video != blank -%}
+      <li class="nt-pgrid__lead">
+        <a class="nt-pgrid__lead-link" href="{{ lp.url }}" aria-label="{{ lp.title | escape }}">
+          {{ lead_video | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: '1200x' }}
+        </a>
+      </li>
+    {%- elsif lead != blank -%}
+      <li class="nt-pgrid__lead">
+        <a class="nt-pgrid__lead-link" href="{{ c.url }}" aria-label="{{ c.title | escape }}">
+          {{ lead | image_url: width: 1600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 50vw, 100vw', widths: '600, 900, 1200, 1600, 2000', alt: '' }}
+        </a>
+      </li>
+    {%- endif -%}
+    {%- capture zoom_map -%}{%- render 'nt-card-zoom-map' -%}{%- endcapture -%}
+    {%- for product in c.products limit: section.settings.limit -%}
+      {%- comment -%} The packshot: on noritamy.com some products open with a model photo, their variant image is the packshot. {%- endcomment -%}
+      {%- assign card_media = product.selected_or_first_available_variant.featured_media | default: product.featured_media -%}
+      {%- comment -%} A wide packshot is shown whole and enlarged as far as its jewellery allows (same map as the product cards,
+          less 12%: this tile is shorter than a card). Without it the sides were cut off. {%- endcomment -%}
+      {%- liquid
+        assign card_zoom = ''
+        if card_media.aspect_ratio > 0.92
+          assign zkey = ',' | append: card_media.id | append: ':'
+          if zoom_map contains zkey
+            assign card_zoom = zoom_map | split: zkey | last | split: ',' | first | times: 0.88 | at_least: 1
+          endif
+        endif
+      -%}
+      <li class="nt-pcard">
+        <a class="nt-pcard__media{% if card_zoom != '' %} nt-pcard__media--fit{% endif %}" href="{{ product.url }}"{% if card_zoom != '' %} style="--nt-zoom: {{ card_zoom }}"{% endif %}>
+          {{ card_media | image_url: width: 600 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 25vw, 50vw', alt: product.title }}
+        </a>
+        <a class="nt-pcard__name" href="{{ product.url }}">{{ product.title }}</a>
+        <span class="nt-pcard__price">{% render 'price', product_resource: product, show_unit_price: false %}</span>
+      </li>
+    {%- endfor -%}
+  </ul>
+  <div class="nt-pgrid__more"><a class="nt-pcard__btn nt-pcard__btn--wide" href="{{ c.url }}">{% render 'nt-all-label', title: c.title %}</a></div>
+</section>
+{%- endif -%}
+{% schema %}
+{ "name": "NT pelle grid", "settings": [
+  { "type": "collection", "id": "collection", "label": "Collection" },
+  { "type": "product", "id": "lead_product", "label": "Lead video: product (its first video, opens the product)" },
+  { "type": "image_picker", "id": "image", "label": "Lead image when there is no lead video (default: collection image)" },
+  { "type": "link_list", "id": "menu", "label": "Chips menu", "default": "main-menu" },
+  { "type": "checkbox", "id": "show_chips", "label": "Category chips above the title", "default": true },
+  { "type": "checkbox", "id": "show_lead", "label": "Lead tile (video or image)", "default": true },
+  { "type": "range", "id": "limit", "label": "Products", "min": 3, "max": 15, "step": 1, "default": 7 } ],
+  "presets": [{ "name": "NT pelle grid" }] }
+{% endschema %}

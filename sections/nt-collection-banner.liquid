@@ -1,0 +1,49 @@
+{%- comment -%}
+  Category banner, above the collection title (the Annoory order). Filled per collection in the admin,
+  in the collection's metafields:
+    custom.collection_image         photo
+    custom.collection_video         video (wins over the photo)
+    custom.collection_video_mobile  video for phones (optional)
+  A collection with none of them shows nothing. The media keeps its own proportions, it is never cropped.
+  The videos load nothing up front (preload none): assets/nt-autoplay.js plays the one on screen, so a phone
+  never downloads the desktop file, adds the pause button, and leaves the poster for Save-Data and
+  reduced-motion visitors.
+{%- endcomment -%}
+{%- liquid
+  assign nt_img = collection.metafields.custom.collection_image.value
+  assign nt_vid = collection.metafields.custom.collection_video.value
+  assign nt_vid_m = collection.metafields.custom.collection_video_mobile.value
+-%}
+{%- if nt_vid != blank or nt_vid_m != blank -%}
+  <div class="nt-cbanner">
+    {%- if nt_vid != blank -%}
+      <div class="nt-cbanner__video{% if nt_vid_m != blank %} nt-cbanner__video--desktop{% endif %}">
+        {{ nt_vid | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', class: 'nt-cbanner__media' }}
+      </div>
+    {%- endif -%}
+    {%- if nt_vid_m != blank -%}
+      <div class="nt-cbanner__video{% if nt_vid != blank %} nt-cbanner__video--mobile{% endif %}">
+        {{ nt_vid_m | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', class: 'nt-cbanner__media' }}
+      </div>
+    {%- endif -%}
+  </div>
+{%- elsif nt_img != blank -%}
+  <div class="nt-cbanner">
+    {{ nt_img | image_url: width: 2400 | image_tag:
+      widths: '750, 1100, 1500, 2048, 2400',
+      sizes: '(min-width: 750px) min(1440px, calc(100vw - 80px)), 100vw',
+      loading: 'eager',
+      fetchpriority: 'high',
+      alt: collection.title,
+      class: 'nt-cbanner__media'
+    }}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "NT collection banner",
+  "settings": [],
+  "presets": [{ "name": "NT collection banner" }]
+}
+{% endschema %}

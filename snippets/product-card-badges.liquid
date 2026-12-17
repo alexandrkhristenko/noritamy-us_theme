@@ -1,12 +1,12 @@
 {%- doc -%}
   Renders a single product badge — highest priority only.
   Precedence: SALE > NEW > BEST SELLER > custom label_ tag
-  SALE badge: shows inline savings % in the same row.
+  SALE badge: only the saving, "-15%" (SALE / מבצע when the featured variant has no saving).
   Visual: frosted glass (white, backdrop-filter), ink text, 0px radius.
 
   @param {object} product - The product object.
   @param {object} settings - The theme settings object.
-  @param {variant} [variant] - The variant the card features; when set, the savings % comes from it instead of the product's lowest price.
+  @param {variant} [variant] - The variant the card features; when set, the savings % comes from it instead of the variant the price shows.
 {%- enddoc -%}
 
 {%- liquid
@@ -16,12 +16,30 @@
 
   if product.compare_at_price_max > product.price
     assign badge = 'sale'
+    # The same variant price.liquid shows, so the badge always matches the visible price. Gold and silver
+    # can carry different savings.
     if variant != blank
-      if variant.compare_at_price > variant.price
-        assign saved_pct = variant.compare_at_price | minus: variant.price | times: 100.0 | divided_by: variant.compare_at_price | round
-      endif
+      assign shown_variant = variant
     else
-      assign saved_pct = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round
+      assign shown_variant = product.selected_or_first_available_variant
+    endif
+    # A listing that also sells a single earring shows "From <lowest price>" on cards: price.liquid picks the
+    # cheapest variant, preferring one at that price with a compare-at. Same pick here, so the % is that
+    # variant's own saving (product.price and product.compare_at_price can come from two different variants).
+    for v in product.variants
+      if v.metafields.veridian.unit_type.value == 'SINGLE'
+        assign shown_variant = product.variants | sort: 'price' | first
+        for w in product.variants
+          if w.price == shown_variant.price and w.compare_at_price > w.price
+            assign shown_variant = w
+            break
+          endif
+        endfor
+        break
+      endif
+    endfor
+    if shown_variant.compare_at_price > shown_variant.price
+      assign saved_pct = shown_variant.compare_at_price | minus: shown_variant.price | times: 100.0 | divided_by: shown_variant.compare_at_price | round
     endif
   else
     unless collection.handle == 'new' or collection.handle == 'new-1'
@@ -33,7 +51,8 @@
       endfor
     endunless
 
-    if badge == blank
+    # No best-seller badge on Hebrew pages (Ben, QA 2026-12-08)
+    if badge == blank and request.locale.iso_code != 'he'
       unless collection.handle contains 'best-seller' or collection.handle contains 'bestseller'
         for col in product.collections
           if col.handle contains 'best-seller' or col.handle contains 'bestseller'
@@ -61,17 +80,24 @@
     class="product-badges product-badges--{{ settings.badge_position }}"
     style="--badge-border-radius: 0px;"
   >
+    {%- comment -%}
+      One badge per product (QA 2026-12-08 #10): a sale shows only the saving, "-15%" (on Hebrew pages the bidi
+      algorithm draws it as "15%-"). Hebrew pages get Hebrew labels and no best-seller badge.
+    {%- endcomment -%}
+    {%- assign is_he = false -%}
+    {%- if request.locale.iso_code == 'he' -%}{%- assign is_he = true -%}{%- endif -%}
     {%- if badge == 'sale' -%}
       <div class="noritamy-badge-row">
-        <span class="noritamy-badge">SALE</span>
         {%- if saved_pct > 0 -%}
-          <span class="noritamy-badge noritamy-badge--savings">Save {{ saved_pct }}%</span>
+          <span class="noritamy-badge noritamy-badge--savings">-{{ saved_pct }}%</span>
+        {%- else -%}
+          <span class="noritamy-badge">{% if is_he %}מבצע{% else %}SALE{% endif %}</span>
         {%- endif -%}
       </div>
     {%- else -%}
       <span class="noritamy-badge">
         {%- case badge -%}
-          {%- when 'new' -%}NEW
+          {%- when 'new' -%}{% if is_he %}חדש{% else %}NEW{% endif %}
           {%- when 'best-seller' -%}BEST SELLER
           {%- when 'custom' -%}{{ badge_label }}
         {%- endcase -%}
@@ -127,7 +153,7 @@
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     color: #1e1f21 !important;
-    font-family: 'Rubik', sans-serif;
+    font-family: var(--font-body--family);
     font-size: 10px;
     font-weight: 600;
     letter-spacing: 1px;
@@ -154,7 +180,7 @@
     padding: 6px 10px;
     font-size: 10px;
     font-weight: 600;
-    font-family: 'Rubik', sans-serif;
+    font-family: var(--font-body--family);
     text-transform: uppercase;
     letter-spacing: 0.8px;
     z-index: var(--layer-flat);

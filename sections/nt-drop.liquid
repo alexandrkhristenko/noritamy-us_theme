@@ -1,0 +1,40 @@
+{%- comment -%}
+  Draft A, collection feature band (Design System: text panel beside one large photo, on mist, capped height).
+  One on-body photo at its own 4:5 (never cropped), and a panel with the collection title and description,
+  three of its products (photo, name, price) and one link to the whole collection. Phones: photo, then the
+  panel with the products as a sideways row. No copy of its own: title and description are the collection's.
+{%- endcomment -%}
+{%- assign c = section.settings.collection -%}
+{%- if c != blank -%}
+{%- assign photo = section.settings.image | default: c.image -%}
+<section class="nt-fband page-width">
+  {%- if photo != blank -%}
+    <a class="nt-fband__photo" href="{{ c.url }}" aria-label="{{ c.title | escape }}">
+      {{ photo | image_url: width: 1200 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 450px, 100vw', widths: '600, 900, 1200, 1600', alt: c.title }}
+    </a>
+  {%- endif -%}
+  <div class="nt-fband__panel">
+    <h2 class="nt-fband__title">{{ c.title }}</h2>
+    {%- if c.description != blank -%}<p class="nt-fband__desc">{% render 'nt-plain-excerpt', text: c.description, words: 30, whole_sentences: true %}</p>{%- endif -%}
+    <ul class="nt-fband__products" role="list">
+      {%- for product in c.products limit: section.settings.limit -%}
+        <li class="nt-fband__product">
+          <a class="nt-fband__media" href="{{ product.url }}">
+            {{ product.featured_media | image_url: width: 500 | image_tag: loading: 'lazy', sizes: '(min-width: 990px) 200px, 40vw', widths: '300, 400, 500', alt: product.title }}
+          </a>
+          <a class="nt-fband__name" href="{{ product.url }}">{{ product.title }}</a>
+          <span class="nt-fband__price">{% render 'price', product_resource: product, show_unit_price: false %}</span>
+        </li>
+      {%- endfor -%}
+    </ul>
+    <a class="nt-pcard__btn nt-fband__more" href="{{ c.url }}">{% render 'nt-all-label', title: c.title %}</a>
+  </div>
+</section>
+{%- endif -%}
+{% schema %}
+{ "name": "NT drop", "settings": [
+  { "type": "collection", "id": "collection", "label": "Collection" },
+  { "type": "image_picker", "id": "image", "label": "On-body photo, 4:5 (default: collection image)" },
+  { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 4, "step": 1, "default": 3 } ],
+  "presets": [{ "name": "NT drop" }] }
+{% endschema %}

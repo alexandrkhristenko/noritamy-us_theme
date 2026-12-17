@@ -1,0 +1,95 @@
+{%- comment -%}
+  Collection feature band (Annoory pattern): a text panel beside a large photo, under the product grid.
+  One block per collection, managed in the theme editor on the collection template:
+  pick the collection, an image, a heading and text (Hebrew and English). A collection without
+  a block shows nothing. Shown on page 1 only. At most one band per collection page.
+{%- endcomment -%}
+{%- liquid
+  assign feature = nil
+  for b in section.blocks
+    if b.settings.collection != blank and b.settings.collection.id == collection.id
+      assign feature = b
+      break
+    endif
+  endfor
+  assign is_he = false
+  if request.locale.iso_code == 'he'
+    assign is_he = true
+  endif
+  if feature
+    if is_he
+      assign f_title = feature.settings.title_he
+      assign f_text = feature.settings.text_he
+    else
+      assign f_title = feature.settings.title_en
+      assign f_text = feature.settings.text_en
+    endif
+  endif
+-%}
+{%- if feature and feature.settings.image != blank and f_text != blank -%}
+  {%- if current_page == 1 -%}
+  <section class="nt-feature{% if feature.settings.image_start %} nt-feature--image-start{% endif %}" {{ feature.shopify_attributes }}>
+    <div class="nt-feature__text">
+      {%- if f_title != blank -%}<h2 class="nt-feature__title">{{ f_title }}</h2>{%- endif -%}
+      <div class="nt-feature__body">{{ f_text }}</div>
+      {%- liquid
+        if is_he
+          assign f_label = feature.settings.link_label_he
+        else
+          assign f_label = feature.settings.link_label_en
+        endif
+      -%}
+      {%- comment -%} A link needs both a target and a label: an empty label left an invisible, clickable link. {%- endcomment -%}
+      {%- if feature.settings.link != blank and f_label != blank -%}
+        <a class="nt-link" href="{{ feature.settings.link }}">{{ f_label }}</a>
+      {%- endif -%}
+    </div>
+    <div class="nt-feature__media">
+      {{ feature.settings.image | image_url: width: 1800 | image_tag: loading: 'lazy', sizes: '(min-width: 750px) 50vw, 100vw', widths: '750, 1100, 1500, 1800', alt: f_title | default: collection.title, style: feature.settings.image_position }}
+    </div>
+  </section>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .nt-feature { display: grid; grid-template-columns: 1fr 1fr; min-height: 480px; max-height: 640px; margin-block: 32px 64px; background: var(--nt-tile, #f5f5f5); }
+  .nt-feature__text { display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 48px clamp(24px, 5vw, 72px); }
+  .nt-feature__title { margin: 0; }
+  .nt-feature__body { max-width: 56ch; }
+  .nt-feature__body p { margin: 0 0 12px; }
+  .nt-feature__media { position: relative; overflow: hidden; min-height: 100%; }
+  .nt-feature__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .nt-feature--image-start .nt-feature__media { order: -1; }
+  @media screen and (max-width: 749px) {
+    .nt-feature { grid-template-columns: 1fr; max-height: none; min-height: 0; margin-block: 16px 48px; }
+    .nt-feature__media { order: -1; aspect-ratio: 4 / 5; min-height: 0; }
+    .nt-feature__text { padding: 32px 16px; }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "NT collection feature",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "image_position", "label": "Image CSS (object-position)", "default": "object-position: 50% 30%" },
+        { "type": "checkbox", "id": "image_start", "label": "Image at the reading start", "default": false },
+        { "type": "text", "id": "title_he", "label": "Title (Hebrew)" },
+        { "type": "richtext", "id": "text_he", "label": "Text (Hebrew)" },
+        { "type": "text", "id": "title_en", "label": "Title (English)" },
+        { "type": "richtext", "id": "text_en", "label": "Text (English)" },
+        { "type": "url", "id": "link", "label": "Link (optional)" },
+        { "type": "text", "id": "link_label_he", "label": "Link label (Hebrew)" },
+        { "type": "text", "id": "link_label_en", "label": "Link label (English)" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "NT collection feature" }]
+}
+{% endschema %}

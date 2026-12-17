@@ -1,0 +1,188 @@
+{%- comment -%}
+  "Diamond details" spec table for Annoory-line pieces: lab-grown diamond count + total weight
+  (+ per-stone breakdown when mixed), or coloured-stone count + size.
+  Renders nothing for products without the variant metafields, so it is safe on every product template.
+  Earrings sold as Single / Pair get one column per unit.
+{%- endcomment -%}
+{%- liquid
+  assign product = closest.product
+  assign he = false
+  if request.locale.iso_code contains 'he'
+    assign he = true
+  endif
+  assign single_v = blank
+  assign pair_v = blank
+  assign any_v = blank
+  for v in product.variants
+    if v.metafields.custom.lab_diamond_count != blank or v.metafields.custom.gemstone_detail != blank
+      if any_v == blank
+        assign any_v = v
+      endif
+      for o in v.options
+        # option values come translated on the Hebrew storefront (Single = עגיל בודד, Pair = זוג)
+        assign ov = o | downcase | strip
+        if single_v == blank
+          if ov == 'single' or ov == 'עגיל בודד' or ov == 'בודד' or ov == 'יחיד'
+            assign single_v = v
+          endif
+        endif
+        if pair_v == blank
+          if ov == 'pair' or ov == 'זוג'
+            assign pair_v = v
+          endif
+        endif
+      endfor
+    endif
+  endfor
+  assign current = product.selected_or_first_available_variant
+  if current.metafields.custom.lab_diamond_count == blank and current.metafields.custom.gemstone_detail == blank
+    assign current = any_v
+  endif
+  assign two = false
+  if single_v != blank and pair_v != blank
+    assign two = true
+    assign ref = pair_v
+  else
+    assign ref = current
+  endif
+  assign is_gem = false
+  if ref.metafields.custom.gemstone_detail != blank
+    assign is_gem = true
+  endif
+
+  if he
+    if is_gem
+      assign t_title = 'פרטי האבנים'
+    else
+      assign t_title = 'פרטי היהלומים'
+    endif
+    assign t_count = 'יהלומי מעבדה'
+    assign t_weight = 'משקל יהלומים כולל'
+    assign t_breakdown = 'פירוט'
+    assign t_gem = 'אבנים'
+    assign t_single = 'עגיל בודד'
+    assign t_pair = 'זוג'
+  else
+    if is_gem
+      assign t_title = 'Stone details'
+    else
+      assign t_title = 'Diamond details'
+    endif
+    assign t_count = 'Lab-grown diamonds'
+    assign t_weight = 'Total diamond weight'
+    assign t_breakdown = 'Breakdown'
+    assign t_gem = 'Stones'
+    assign t_single = 'Single'
+    assign t_pair = 'Pair'
+  endif
+
+  if is_gem
+    assign fields = 'gem'
+  elsif ref.metafields.custom.diamond_breakdown != blank
+    assign fields = 'count,weight,breakdown'
+  else
+    assign fields = 'count,weight'
+  endif
+  assign fields = fields | split: ','
+-%}
+{%- if any_v != blank -%}
+  <div class="diamond-spec" {{ block.shopify_attributes }}>
+    <p class="diamond-spec__title">{{ t_title }}</p>
+    <table class="diamond-spec__table{% if two %} diamond-spec__table--two{% endif %}">
+      {%- if two -%}
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">{{ t_single }}</th>
+            <th scope="col">{{ t_pair }}</th>
+          </tr>
+        </thead>
+      {%- endif -%}
+      <tbody>
+        {%- for f in fields -%}
+          {%- case f -%}
+            {%- when 'count' -%}{%- assign label = t_count -%}
+            {%- when 'weight' -%}{%- assign label = t_weight -%}
+            {%- when 'breakdown' -%}{%- assign label = t_breakdown -%}
+            {%- when 'gem' -%}{%- assign label = t_gem -%}
+          {%- endcase -%}
+          <tr{% if f == 'breakdown' %} class="diamond-spec__row--muted"{% endif %}>
+            <th scope="row">{{ label }}</th>
+            {%- if two -%}
+              <td>{%- render 'diamond-spec-line', v: single_v, field: f, he: he -%}</td>
+              <td>{%- render 'diamond-spec-line', v: pair_v, field: f, he: he -%}</td>
+            {%- else -%}
+              <td>{%- render 'diamond-spec-line', v: ref, field: f, he: he -%}</td>
+            {%- endif -%}
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .diamond-spec {
+    width: 100%;
+    border-block-start: var(--style-border-width, 1px) solid var(--color-border);
+    padding-block-start: 16px;
+  }
+  .diamond-spec__title {
+    margin: 0 0 8px;
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .diamond-spec__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .diamond-spec__table th,
+  .diamond-spec__table td {
+    padding: 8px 0;
+    text-align: start;
+    vertical-align: top;
+    font-weight: 400;
+    border-block-end: var(--style-border-width, 1px) solid var(--color-border);
+  }
+  .diamond-spec__table tbody th {
+    width: 45%;
+    padding-inline-end: 12px;
+    opacity: 0.7;
+  }
+  .diamond-spec__table--two tbody th {
+    width: 34%;
+  }
+  .diamond-spec__table--two td {
+    width: 33%;
+    padding-inline-end: 12px;
+  }
+  .diamond-spec__table thead th {
+    font-weight: 600;
+    font-size: 0.8125rem;
+  }
+  .diamond-spec__row--muted td {
+    font-size: 0.8125rem;
+    opacity: 0.8;
+  }
+  .diamond-spec__table tbody tr:last-child th,
+  .diamond-spec__table tbody tr:last-child td {
+    border-block-end: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Diamond spec",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Lab-grown diamond count + total weight (or gemstone size) from variant metafields custom.lab_diamond_count, custom.total_diamond_weight_ct, custom.diamond_breakdown, custom.gemstone_detail. Hidden on products without them."
+    }
+  ],
+  "presets": [{ "name": "Diamond spec" }]
+}
+{% endschema %}

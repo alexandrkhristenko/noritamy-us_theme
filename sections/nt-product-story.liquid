@@ -1,0 +1,118 @@
+{%- comment -%}
+  Content area on the product page, the Annoory image-and-text bands. Two sources:
+  1. Per product: the metafield custom.product_section_data (title, copy, two images).
+  2. For every product: the "Content" blocks added to this section in the theme editor.
+  Per-product content links to its category by default (metaobject handle minus "-collection" = collection handle).
+  The section's link settings replace that default when filled in; "Content" blocks have their own optional link.
+  Shows nothing when both are empty. Images keep their own proportions; an image under 800px wide is
+  skipped because it would be blurry at this size.
+{%- endcomment -%}
+{%- liquid
+  assign d = product.metafields.custom.product_section_data.value
+  assign nt_a = blank
+  assign nt_b = blank
+  assign nt_title = ''
+  assign nt_copy = ''
+  if d != blank
+    assign nt_title = d.title.value
+    assign nt_copy = d.copy.value
+    assign f = d.first_image.value
+    assign s = d.second_image.value
+    if f != blank and f.width >= 800
+      assign nt_a = f
+    endif
+    if s != blank and s.width >= 800
+      if nt_a == blank
+        assign nt_a = s
+      else
+        assign nt_b = s
+      endif
+    endif
+  endif
+  assign has_meta = false
+  if nt_a != blank or nt_copy != blank
+    assign has_meta = true
+  endif
+  assign nt_link = ''
+  if has_meta
+    assign nt_collection = d.system.handle | remove: '-collection'
+    assign nt_link = collections[nt_collection].url
+    if nt_collection == 'rings' and section.settings.link_rings != blank
+      assign nt_link = section.settings.link_rings
+    endif
+    if nt_collection == 'linked-theory' and section.settings.link_linked_theory != blank
+      assign nt_link = section.settings.link_linked_theory
+    endif
+  endif
+-%}
+{%- if has_meta or section.blocks.size > 0 -%}
+  <div class="nt-pstory">
+    {%- if has_meta -%}
+      {%- if nt_b != blank -%}
+        {%- if nt_link != blank -%}<a class="nt-pstory__block" href="{{ nt_link }}">{%- else -%}<div class="nt-pstory__block">{%- endif -%}
+          {%- if nt_title != blank or nt_copy != blank -%}
+            <div class="nt-pstory__head">
+              {%- if nt_title != blank -%}<h2 class="nt-pstory__title" dir="auto">{{ nt_title }}</h2>{%- endif -%}
+              {%- if nt_copy != blank -%}<p class="nt-pstory__body" dir="auto">{{ nt_copy | newline_to_br }}</p>{%- endif -%}
+            </div>
+          {%- endif -%}
+          <div class="nt-pstory__pair">
+            {{ nt_a | image_url: width: 1500 | image_tag: widths: '480, 750, 1100, 1500', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: nt_title | default: product.title, class: 'nt-pstory__img' }}
+            {{ nt_b | image_url: width: 1500 | image_tag: widths: '480, 750, 1100, 1500', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: nt_title | default: product.title, class: 'nt-pstory__img' }}
+          </div>
+        {%- if nt_link != blank -%}</a>{%- else -%}</div>{%- endif -%}
+      {%- else -%}
+        {%- if nt_link != blank -%}<a class="nt-pstory__row" href="{{ nt_link }}">{%- else -%}<div class="nt-pstory__row">{%- endif -%}
+          {%- if nt_a != blank -%}
+            <div class="nt-pstory__media">
+              {{ nt_a | image_url: width: 1500 | image_tag: widths: '480, 750, 1100, 1500', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', alt: nt_title | default: product.title, class: 'nt-pstory__img' }}
+            </div>
+          {%- endif -%}
+          <div class="nt-pstory__text">
+            {%- if nt_title != blank -%}<h2 class="nt-pstory__title" dir="auto">{{ nt_title }}</h2>{%- endif -%}
+            {%- if nt_copy != blank -%}<p class="nt-pstory__body" dir="auto">{{ nt_copy | newline_to_br }}</p>{%- endif -%}
+          </div>
+        {%- if nt_link != blank -%}</a>{%- else -%}</div>{%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- for block in section.blocks -%}
+      <div class="nt-pstory__row{% cycle '', ' nt-pstory__row--flip' %}" {{ block.shopify_attributes }}>
+        {%- if block.settings.image != blank -%}
+          <div class="nt-pstory__media">
+            {%- if block.settings.link != blank -%}<a href="{{ block.settings.link }}">{%- endif -%}
+            {{ block.settings.image | image_url: width: 1500 | image_tag: widths: '480, 750, 1100, 1500', sizes: '(min-width: 750px) 50vw, 100vw', loading: 'lazy', class: 'nt-pstory__img' }}
+            {%- if block.settings.link != blank -%}</a>{%- endif -%}
+          </div>
+        {%- endif -%}
+        <div class="nt-pstory__text">
+          {%- if block.settings.title != blank -%}<h2 class="nt-pstory__title" dir="auto">{%- if block.settings.link != blank -%}<a href="{{ block.settings.link }}">{{ block.settings.title }}</a>{%- else -%}{{ block.settings.title }}{%- endif -%}</h2>{%- endif -%}
+          {%- if block.settings.text != blank -%}<div class="nt-pstory__body" dir="auto">{{ block.settings.text }}</div>{%- endif -%}
+        </div>
+      </div>
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "NT product content",
+  "settings": [
+    { "type": "url", "id": "link_rings", "label": "Rings content: link", "info": "Empty = the Rings category" },
+    { "type": "url", "id": "link_linked_theory", "label": "Linked Theory content: link", "info": "Empty = the Linked Theory category" }
+  ],
+  "blocks": [
+    {
+      "type": "content",
+      "name": "Content",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "richtext", "id": "text", "label": "Text" },
+        { "type": "url", "id": "link", "label": "Link", "info": "Optional" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "NT product content" }]
+}
+{% endschema %}

@@ -296,12 +296,38 @@
             "group_HXkQVK",
             "group_3R44iF"
           ]
+        },
+        "text_nt_privacy": {
+          "type": "text",
+          "settings": {
+            "text": "<p><em>For details on how we use personal information, see our <a href=\"/policies/privacy-policy\">Privacy Policy</a></em></p>",
+            "width": "100%",
+            "max_width": "none",
+            "alignment": "center",
+            "type_preset": "custom",
+            "font": "var(--font-body--family)",
+            "font_size": "1rem",
+            "line_height": "normal",
+            "letter_spacing": "normal",
+            "case": "none",
+            "wrap": "pretty",
+            "color": "var(--color-foreground)",
+            "background": false,
+            "background_color": "#00000026",
+            "corner_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
         }
       },
       "block_order": [
         "text_nd3HKE",
         "text_XNPRHy",
         "email_signup_UMn7Jd",
+        "text_nt_privacy",
         "group_jngyzQ"
       ],
       "custom_css": [
@@ -1138,7 +1164,7 @@
                           "type": "text",
                           "name": "t:names.heading",
                           "settings": {
-                            "text": "<p><a href=\"https://www.noritamy.com/pages/1?view=about\" title=\"https://www.noritamy.com/pages/1?view=about\">About us</a></p>",
+                            "text": "<p><a href=\"https://www.noritamy.com/pages/about-us?view=about\" title=\"https://www.noritamy.com/pages/about-us?view=about\">About us</a></p>",
                             "width": "fit-content",
                             "max_width": "normal",
                             "alignment": "left",
@@ -1292,7 +1318,8 @@
                     "padding-block-start": 0,
                     "padding-block-end": 0
                   },
-                  "blocks": {}
+                  "blocks": {},
+                  "disabled": true
                 },
                 "group_g9gdVb": {
                   "type": "group",
@@ -1571,7 +1598,8 @@
                   "block_order": [
                     "text_bWhwx9",
                     "group_FrUNKU"
-                  ]
+                  ],
+                  "disabled": true
                 }
               },
               "block_order": [
@@ -1799,7 +1827,8 @@
         "gradient_direction": "to top",
         "padding-block-start": 0,
         "padding-block-end": 0
-      }
+      },
+      "disabled": true
     }
   },
   "order": [

@@ -71,7 +71,7 @@ div:has(.compare-at-price) .price {
 .jdgm-prev-badge__text,
 .jdgm-rev__body,
 .jdgm-rev__author {
-  font-family: 'Rubik', sans-serif !important;
+  font-family: var(--font-body--family) !important;
 }
 
 .jdgm-write-rev-link {
@@ -90,7 +90,7 @@ div:has(.compare-at-price) .price {
   font-size: 12px;
   font-weight: 600;
   margin-inline-start: 6px;
-  font-family: 'Rubik', sans-serif;
+  font-family: var(--font-body--family);
   vertical-align: middle;
 }
 
@@ -218,7 +218,7 @@ html[dir="rtl"] .product-badges--bottom-left {
 
 .noritamy-quick-add-inline::before {
   content: "+";
-  font-family: 'Rubik', sans-serif;
+  font-family: var(--font-body--family);
   font-size: 22px;
   font-weight: 400;
   line-height: 1.2;
@@ -380,7 +380,7 @@ html[dir="rtl"] .product-badges--bottom-left {
     border: none;
     padding: 0;
     cursor: pointer;
-    font-family: 'Rubik', sans-serif;
+    font-family: var(--font-body--family);
     -webkit-tap-highlight-color: transparent;
     transition: color 0.15s ease;
   }
@@ -786,7 +786,7 @@ body {
 }
 
 .shopify-section-group-footer-group h3 {
-  font-family: "Rubik";
+  font-family: var(--font-body--family);
 }
 
 .email-signup__input--underline + .email-signup__button--integrated {
@@ -796,7 +796,7 @@ body {
 
 .shopify-section-group-footer-group h2 {
   font-size: 28px;
-  font-family: "Rubik";
+  font-family: var(--font-body--family);
 }
 
 .email-signup__button.button-unstyled {
@@ -815,7 +815,7 @@ body {
 
 .shopify-section.section-wrapper h2 {
   font-size: 28px;
-  font-family: "Rubik";
+  font-family: var(--font-body--family);
 }
 
 @media (max-width: 749px) {

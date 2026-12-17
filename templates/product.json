@@ -29,15 +29,15 @@
           "type": "_product-media-gallery",
           "static": true,
           "settings": {
-            "media_presentation": "grid",
-            "media_columns": "two",
+            "media_presentation": "carousel",
+            "media_columns": "one",
             "image_gap": 4,
             "large_first_image": false,
-            "icons_style": "arrow",
-            "slideshow_controls_style": "thumbnails",
-            "slideshow_mobile_controls_style": "dots",
+            "icons_style": "arrows_large",
+            "slideshow_controls_style": "counter",
+            "slideshow_mobile_controls_style": "counter",
             "thumbnail_position": "right",
-            "thumbnail_width": 44,
+            "thumbnail_width": 72,
             "aspect_ratio": "1/1.25",
             "media_radius": 0,
             "extend_media": false,
@@ -63,7 +63,7 @@
             "height": "fit",
             "details_position": "flex-start",
             "gap": 16,
-            "sticky_details_desktop": false,
+            "sticky_details_desktop": true,
             "inherit_color_scheme": true,
             "color_scheme": "",
             "background_media": "none",
@@ -155,7 +155,8 @@
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
               },
-              "blocks": {}
+              "blocks": {},
+              "disabled": true
             },
             "variant_picker_R3rGDr": {
               "type": "variant-picker",
@@ -520,7 +521,8 @@
                 "group_Hrq6NU",
                 "group_WbpVdV",
                 "group_djafy4"
-              ]
+              ],
+              "disabled": true
             },
             "product_description_Uxa63K": {
               "type": "product-description",
@@ -1139,21 +1141,27 @@
                 "group_pLfRUV"
               ]
             },
-            "share_buttons_jWxPWP": {
-              "type": "share-buttons",
-              "name": "Share buttons",
-              "settings": {
-                "padding-block-start": 16,
-                "padding-block-end": 16
-              },
-              "blocks": {}
-            },
             "ring_sizer_modal_com": {
               "type": "ring-sizer-modal",
               "name": "On-screen ring sizer",
               "settings": {
                 "button_text": "Measure your ring size"
               },
+              "blocks": {}
+            },
+            "nt_trust": {
+              "type": "custom-liquid",
+              "settings": {
+                "custom_liquid": "{% render 'nt-pdp-assurance', product: closest.product %}"
+              }
+            },
+            "nt_mrow_block": {
+              "type": "nt-media-row",
+              "settings": {}
+            },
+            "diamond_spec_ronr": {
+              "type": "diamond-spec",
+              "settings": {},
               "blocks": {}
             }
           },
@@ -1169,11 +1177,13 @@
             "ring_sizer_modal_com",
             "buy_buttons_eYQEYi",
             "shipping_estimate_gLd9mN",
+            "nt_trust",
+            "nt_mrow_block",
             "group_Q4eVWb",
             "product_description_Uxa63K",
+            "diamond_spec_ronr",
             "accordion_Yd4U4w",
-            "group_RF8QBV",
-            "share_buttons_jWxPWP"
+            "group_RF8QBV"
           ]
         }
       },
@@ -1201,14 +1211,14 @@
           "type": "text",
           "name": "t:names.header",
           "settings": {
-            "text": "<h5>Goes well with</h5>",
+            "text": "<h3>Goes well with</h3>",
             "text_uk": "",
             "width": "fit-content",
             "max_width": "normal",
             "alignment": "left",
-            "type_preset": "paragraph",
+            "type_preset": "rte",
             "font": "var(--font-body--family)",
-            "font_size": "1rem",
+            "font_size": "",
             "line_height": "normal",
             "letter_spacing": "normal",
             "case": "none",
@@ -1377,8 +1387,8 @@
       "settings": {
         "product": "{{ closest.product }}",
         "recommendation_type": "related",
-        "layout_type": "carousel",
-        "carousel_on_mobile": false,
+        "layout_type": "grid",
+        "carousel_on_mobile": true,
         "max_products": 4,
         "columns": 4,
         "mobile_columns": "2",
@@ -1389,8 +1399,8 @@
         "section_width": "page-width",
         "gap": 28,
         "color_scheme": "scheme-1",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "padding-block-start": 28,
+        "padding-block-end": 28
       }
     },
     "section_d6iHnW": {
@@ -1878,8 +1888,8 @@
         "overlay_color": "#00000026",
         "overlay_style": "solid",
         "gradient_direction": "to top",
-        "padding-block-start": 48,
-        "padding-block-end": 48
+        "padding-block-start": 28,
+        "padding-block-end": 28
       }
     },
     "17769505788b253289": {
@@ -1925,10 +1935,29 @@
         "padding-block-start": 0,
         "padding-block-end": 0
       }
+    },
+    "nt_reels": {
+      "type": "nt-video-reels",
+      "settings": {
+        "collection": "best-sellers",
+        "limit": 6,
+        "mix_stills": true
+      }
+    },
+    "nt_mrow": {
+      "type": "nt-media-row",
+      "settings": {}
+    },
+    "nt_pstory": {
+      "type": "nt-product-story",
+      "settings": {}
     }
   },
   "order": [
     "main",
+    "nt_mrow",
+    "nt_reels",
+    "nt_pstory",
     "product_recommendations_zNKTGk",
     "section_d6iHnW",
     "section_YNndPV",

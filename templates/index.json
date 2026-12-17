@@ -9,6 +9,106 @@
  */
 {
   "sections": {
+    "nt_hero": {
+      "type": "nt-hero",
+      "settings": {
+        "video": "shopify://files/videos/banner-glasses-necklace-720p.mp4",
+        "image_2": "shopify://shop_images/noritamy-hero-red-visor.jpg",
+        "image_2_position": "object-position: 50% 85%",
+        "video_3": "shopify://files/videos/banner-instories-720p_e30cfc4f-ef6c-481d-a72e-fe15c5c6e791.mp4",
+        "mobile_video": "shopify://files/videos/banner-instories-720p_e30cfc4f-ef6c-481d-a72e-fe15c5c6e791.mp4",
+        "video_file_url": "https://cdn.shopify.com/videos/c/o/v/3e45283b029c43d38e733df5ac542965.mp4",
+        "video_3_file_url": "https://cdn.shopify.com/videos/c/o/v/fa260b82a6284a2f860a4a653db3dade.mp4",
+        "mobile_video_file_url": "https://cdn.shopify.com/videos/c/o/v/fa260b82a6284a2f860a4a653db3dade.mp4",
+        "image": "shopify://shop_images/IMG_5811.jpg",
+        "mobile_image": "shopify://shop_images/IMG_5712.jpg",
+        "mobile_position": "object-position: 38% 50%",
+        "collection_1": "new-1",
+        "collection_2": "shop-all",
+        "label_1": "NEW IN",
+        "label_2": "ALL JEWELRY"
+      }
+    },
+    "nt_strip": {
+      "type": "nt-strip",
+      "settings": {}
+    },
+    "nt_pgrid": {
+      "type": "nt-pelle-grid",
+      "settings": {
+        "collection": "best-sellers",
+        "lead_product": "",
+        "menu": "nt-draft-menu",
+        "show_chips": true,
+        "show_lead": false,
+        "limit": 8
+      }
+    },
+    "nt_reviews": {
+      "type": "nt-reviews",
+      "settings": {
+        "limit": 6
+      },
+      "disabled": true
+    },
+    "nt_drop": {
+      "type": "nt-drop",
+      "settings": {
+        "collection": "14k",
+        "image": "shopify://shop_images/Annory_9.7.254630__2-2048.jpg",
+        "limit": 3
+      }
+    },
+    "nt_pvideo": {
+      "type": "nt-product-video",
+      "settings": {
+        "product": "initial-necklace-l-l",
+        "video_number": 2
+      }
+    },
+    "nt_newin": {
+      "type": "nt-pelle-grid",
+      "settings": {
+        "collection": "new-1",
+        "lead_product": "",
+        "menu": "nt-draft-menu",
+        "show_chips": false,
+        "show_lead": false,
+        "limit": 4
+      }
+    },
+    "nt_story": {
+      "type": "nt-editorial",
+      "settings": {
+        "image": "shopify://shop_images/n-story-01-by-natasha-zeriker8.1-scaled-1_f2ed228e-6e5f-45f5-a83e-f6768627154c.jpg",
+        "collection": "",
+        "tone": "tile",
+        "flip": false,
+        "heading_he": "",
+        "text_he": "",
+        "heading_en": "An award-winning dialogue",
+        "text_en": "<p>Noritamy is an award-winning brand that creates handcrafted jewelry and accessories, drawing inspiration from the realms of art, architecture, and sculpture.</p><p>This unique blend brings a modern twist to classic design - collections that embody the eternal debate between these two trades, resulting in dramatic and refined pieces.</p>",
+        "cta_he": "",
+        "cta_en": "",
+        "link": "/pages/about-us?view=about"
+      }
+    },
+    "nt_studio": {
+      "type": "nt-editorial",
+      "settings": {
+        "image": "shopify://shop_images/noritamy-studio-herzl20.jpg",
+        "collection": "",
+        "tone": "tile",
+        "flip": true,
+        "heading_he": "",
+        "text_he": "",
+        "heading_en": "Handmade in our studio",
+        "text_en": "<p>Each Noritamy piece is handmade in our studio - dipped in a heavy layer of 24k gold or silver tone, always nickel free, no two pieces ever exactly alike.</p>",
+        "cta_he": "",
+        "cta_en": "About our materials and gold plating",
+        "link": "/pages/about-our-materials-and-gold-plating"
+      }
+    },
     "hero_BqcMGp": {
       "type": "hero",
       "blocks": {
@@ -130,7 +230,8 @@
         "tum_text_color": "#000000",
         "tum_bg_color": "rgba(0,0,0,0)",
         "tum_text_align": "center"
-      }
+      },
+      "disabled": true
     },
     "marquee_tawN9i": {
       "type": "marquee",
@@ -197,7 +298,8 @@
         "padding-block-start": 24,
         "padding-block-end": 24,
         "gap_between_elements": 100
-      }
+      },
+      "disabled": true
     },
     "collection_list_3ejxRy": {
       "type": "collection-list",
@@ -394,7 +496,8 @@
         "color_scheme": "",
         "padding-block-start": 48,
         "padding-block-end": 48
-      }
+      },
+      "disabled": true
     },
     "product_list_YidTcf": {
       "type": "product-list",
@@ -689,7 +792,8 @@
         "color_scheme": "scheme-1",
         "padding-block-start": 80,
         "padding-block-end": 80
-      }
+      },
+      "disabled": true
     },
     "section_QLE77C": {
       "type": "section",
@@ -772,7 +876,8 @@
         "gradient_direction": "to top",
         "padding-block-start": 48,
         "padding-block-end": 48
-      }
+      },
+      "disabled": true
     },
     "collection_list_XaY9C3": {
       "type": "collection-list",
@@ -1017,10 +1122,20 @@
         "gradient_direction": "to top",
         "padding-block-start": 0,
         "padding-block-end": 0
-      }
+      },
+      "disabled": true
     }
   },
   "order": [
+    "nt_hero",
+    "nt_strip",
+    "nt_pgrid",
+    "nt_reviews",
+    "nt_drop",
+    "nt_pvideo",
+    "nt_newin",
+    "nt_story",
+    "nt_studio",
     "hero_BqcMGp",
     "marquee_tawN9i",
     "collection_list_3ejxRy",

@@ -1,0 +1,86 @@
+{%- comment -%}
+  Video row (Pelle "MY SKIN ROUTINE" pattern): the first video of each product in a collection,
+  9:16, muted and looping, with the product name and price. Heading = the collection title.
+  Products without a video are skipped. No copy of its own.
+{%- endcomment -%}
+{%- assign c = section.settings.collection -%}
+{%- if c != blank -%}
+<section class="nt-reels">
+  <div class="page-width">
+    <header class="nt-reels__head">
+      <h2 class="nt-reels__title">{{ c.title }}</h2>
+      <a class="nt-link" href="{{ c.url }}">{% render 'nt-all-label', title: c.title %}</a>
+    </header>
+  </div>
+  <div class="nt-reels__track" role="list">
+    {%- liquid
+      # 2026-11-16: with "mix_stills" on, videos and photos alternate (video, photo, video, ...). A photo slot
+      # takes a product's first portrait photo after its packshot; a product that fits neither slot is skipped.
+      assign shown = 0
+      assign want = 'video'
+    -%}
+    {%- for product in c.products limit: 40 -%}
+      {%- if shown >= section.settings.limit -%}{%- break -%}{%- endif -%}
+      {%- liquid
+        assign video = product.media | where: 'media_type', 'video' | first
+        assign still = blank
+        if section.settings.mix_stills
+          # model photos only: never the main image, a finish packshot (a variant's own image) or packaging
+          assign finish_ids = product.variants | map: 'featured_media' | map: 'id' | join: ','
+          assign finish_ids = ',' | append: finish_ids | append: ','
+          for m in product.media offset: 1
+            assign probe = ',' | append: m.id | append: ','
+            assign src = m.preview_image.src | downcase
+            assign skip = false
+            if m.media_type != 'image' or finish_ids contains probe or src contains 'packaging'
+              assign skip = true
+            endif
+            if skip == false and m.preview_image.aspect_ratio <= 0.85 and m.preview_image.width >= 600
+              assign still = m.preview_image
+              break
+            endif
+          endfor
+        endif
+        assign slot = blank
+        if section.settings.mix_stills == false
+          if video
+            assign slot = 'video'
+          endif
+        elsif want == 'video' and video
+          assign slot = 'video'
+          assign want = 'still'
+        elsif want == 'still' and still != blank
+          assign slot = 'still'
+          assign want = 'video'
+        endif
+      -%}
+      {%- if slot != blank -%}
+        {%- assign shown = shown | plus: 1 -%}
+        <a class="nt-reel{% if slot == 'still' %} nt-reel--still{% endif %}" href="{{ product.url }}" role="listitem">
+          <span class="nt-reel__media">
+            {%- if slot == 'video' -%}
+              {{ video | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: '480x' }}
+            {%- else -%}
+              {{ still | image_url: width: 720 | image_tag: loading: 'lazy', widths: '360, 540, 720', sizes: '(min-width: 750px) 16vw, 45vw', alt: product.title }}
+            {%- endif -%}
+          </span>
+          <span class="nt-reel__name">{{ product.title }}</span>
+          <span class="nt-reel__price">{{ product.price | money_without_trailing_zeros | replace: 'ILS ', '₪' | replace: 'ILS', '₪' }}</span>
+        </a>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "NT video reels",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "limit", "label": "Items", "min": 3, "max": 12, "step": 1, "default": 8 },
+    { "type": "checkbox", "id": "mix_stills", "label": "Alternate videos and photos", "default": false }
+  ],
+  "presets": [{ "name": "NT video reels" }]
+}
+{% endschema %}

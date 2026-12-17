@@ -133,9 +133,10 @@
         "overlay_color": "#00000026",
         "overlay_style": "solid",
         "gradient_direction": "to top",
-        "padding-block-start": 16,
+        "padding-block-start": 4,
         "padding-block-end": 0
-      }
+      },
+      "disabled": true
     },
     "main": {
       "type": "main-collection",
@@ -176,7 +177,7 @@
             "border_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
-            "padding-inline-start": 11,
+            "padding-inline-start": 0,
             "padding-inline-end": 0
           },
           "blocks": {
@@ -313,21 +314,60 @@
       "settings": {
         "layout_type": "grid",
         "product_card_size": "large",
-        "mobile_product_card_size": "large",
+        "mobile_product_card_size": "small",
         "product_grid_width": "centered",
         "full_width_on_mobile": true,
-        "columns_gap_horizontal": 16,
-        "columns_gap_vertical": 16,
+        "columns_gap_horizontal": 12,
+        "columns_gap_vertical": 28,
         "padding-inline-start": 0,
         "padding-inline-end": 0,
         "color_scheme": "scheme-1",
-        "padding-block-start": 16,
+        "padding-block-start": 0,
         "padding-block-end": 32
       }
+    },
+    "nt_collection_nav": {
+      "type": "nt-collection-nav",
+      "settings": {
+        "menu": "nt-draft-menu",
+        "show_description": true
+      }
+    },
+    "nt_feature": {
+      "type": "nt-collection-feature",
+      "blocks": {
+        "annoory": {
+          "type": "feature",
+          "settings": {
+            "collection": "noritamy-x-annoory",
+            "image": "shopify://shop_images/Annory_9.7.255196_1.jpg",
+            "image_position": "object-position: 50% 35%",
+            "image_start": false,
+            "title_he": "",
+            "text_he": "",
+            "title_en": "The Universal Light Grid",
+            "text_en": "<p>At the heart of our visual identity lies a timeless structure: <strong>a geometric light grid</strong> that invisibly envelops the planet and connects us all.</p><p><strong>The Universal Light Grid</strong> is an energetic framework that reveals the flow of subtle forces moving in and around us. Rooted in the universal language of divine sacred geometry, it is composed of unseen lines of energy and power centers arranged in perfect geometric form.</p>",
+            "link": "",
+            "link_label_he": "",
+            "link_label_en": ""
+          }
+        }
+      },
+      "block_order": [
+        "annoory"
+      ],
+      "settings": {}
+    },
+    "nt_banner": {
+      "type": "nt-collection-banner",
+      "settings": {}
     }
   },
   "order": [
     "section",
-    "main"
+    "nt_banner",
+    "nt_collection_nav",
+    "main",
+    "nt_feature"
   ]
 }

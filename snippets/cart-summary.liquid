@@ -129,9 +129,33 @@
       {{ content_for_additional_checkout_buttons }}
     </div>
   {% endif %}
+  {% render 'nt-cart-assurance' %}
 </div>
 
 {% stylesheet %}
+  /* The summary scrolls when its content is taller than the space it gets,
+     and the checkout button stays pinned to its bottom, so the button is
+     always on screen (discount rows, open note/coupon panels, loyalty lines). */
+  .cart-drawer__content .cart-drawer__summary {
+    max-height: 70%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-shrink: 0;
+  }
+  /* Only the checkout button is pinned. This store also shows Shop Pay, PayPal and Google Pay under it; pinning the
+     whole group (as on noritamy.co.il, which has none) covered the total on a phone. */
+  .cart-drawer__summary .cart__ctas { display: contents; }
+  .cart-drawer__summary .cart__ctas > * { width: 100%; }
+  .cart-drawer__summary .cart__ctas .cart__checkout-button {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  @media (max-width: 749px) {
+    .cart-drawer__content .cart-drawer__summary { max-height: 54vh; }
+  }
+
   .cart-actions {
     display: flex;
     flex-direction: column;

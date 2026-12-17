@@ -21,7 +21,7 @@
     <button class="link link--text underlined-link js-open-size-guide" type="button">
       {{ btn_text }}
     </button>
-    {% render 'size-guide-drawer', video: block.settings.video %}
+    {% render 'size-guide-drawer', video: block.settings.video, product: closest.product %}
   </div>
 {% endif %}
 

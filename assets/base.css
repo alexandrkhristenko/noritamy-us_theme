@@ -3909,7 +3909,7 @@ slideshow-arrows .slideshow-control.slideshow-control--style-none {
     }
 
     .group-block-content .price {
-        font-family: Montserrat, sans-serif;
+        font-family: var(--font-body--family);
         font-weight: 600;
         font-size: 16px;
         line-height: 22px;
@@ -3919,7 +3919,7 @@ slideshow-arrows .slideshow-control.slideshow-control--style-none {
 
     .se-option-name {
         font-size: 12px;
-        font-family: Montserrat, sans-serif;
+        font-family: var(--font-body--family);
         font-weight: 500;
         font-size: 12px;
         line-height: 13px;
@@ -3949,7 +3949,7 @@ slideshow-arrows .slideshow-control.slideshow-control--style-none {
 }
 
 .add-to-cart-text {
-    font-family: Montserrat;
+    font-family: var(--font-body--family);
     font-weight: 500;
     font-size: 18px;
     line-height: 20px;
@@ -4424,7 +4424,7 @@ text-component {
 }
 
 .se-option-name {
-    font-family: Montserrat;
+    font-family: var(--font-body--family);
     font-weight: 500;
     font-size: 12px;
     line-height: 13.3px;
@@ -4433,7 +4433,7 @@ text-component {
 }
 
 .se-selected-value {
-    font-family: Montserrat;
+    font-family: var(--font-body--family);
     font-weight: 400;
     font-size: 12px;
     line-height: 13.3px;
@@ -4483,7 +4483,7 @@ text-component {
 .prod-rec h5 {
     font-weight: 500;
     text-transform: uppercase;
-    font-family: Montserrat;
+    font-family: var(--font-body--family);
     font-size: 14px;
     leading-trim: NONE;
     line-height: 16.75px;
@@ -4642,6 +4642,30 @@ div>div.group-block-content.layout-panel-flex.layout-panel-flex--column>div:nth-
 .product-grid__item .product-badges::before {
     display: none !important ;
 }
+
+@media (max-width: 576px) {
+    .resource-list__carousel slideshow-arrows {
+        display: none;
+    }
+    .header-logo__image-container img{
+width: 110px;
+    }
+}
+.rivo-account-block {
+    width: 100% !important;
+}
+.content-for-layout[data-template="page.rivo-loyalty-landing-page"] .section-content-wrapper
+{
+    align-items: center;
+}
+
+
+
+.rivo-modal-cta .rivo-modal-button.rivo-success-button {
+    color: #fff !important;
+}
+
+
 i.icon-swym-wishlist {
     font-family: "swym-font";
     font-style: normal;

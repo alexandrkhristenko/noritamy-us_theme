@@ -34,7 +34,30 @@
       endunless
     %}
     {%- if settings.font_size != blank -%}
-      --font-size: {{ settings.font_size }};
+      {%- liquid
+        comment
+          Snap free-form sizes to the Noritamy scale (snippets/noritamy-type-tokens.liquid)
+        endcomment
+        assign nt_rem = settings.font_size | split: 'rem' | first | times: 1.0
+        if settings.font_size contains 'var('
+          assign nt_size = settings.font_size
+        elsif nt_rem >= 1.9
+          assign nt_size = 'var(--nt-size-display)'
+        elsif nt_rem >= 1.4
+          assign nt_size = 'var(--nt-size-title)'
+        elsif nt_rem >= 1.15
+          assign nt_size = 'var(--nt-size-sub)'
+        elsif nt_rem >= 0.97
+          assign nt_size = 'var(--nt-size-body)'
+        elsif nt_rem >= 0.85
+          assign nt_size = 'var(--nt-size-ui)'
+        elsif nt_rem >= 0.78
+          assign nt_size = 'var(--nt-size-small)'
+        else
+          assign nt_size = 'var(--nt-size-label)'
+        endif
+      -%}
+      --font-size: {{ nt_size }};
     {%- endif -%}
     {%- if settings.weight != blank -%}
       --font-weight: {{ settings.weight }};

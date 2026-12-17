@@ -431,6 +431,13 @@
     z-index: var(--layer-sticky);
   }
 
+  /* The sticky announcement bar sits one layer above the sticky header (header-announcements.liquid).
+     While a drawer or dialog that lives inside the header is open, the header must come forward,
+     otherwise the bar covers the drawer's top edge and its close button. */
+  .header-section:has(> #header-component):has(details[open].menu-drawer-container, .menu-drawer-container[open], dialog[open]) {
+    z-index: calc(var(--layer-sticky) + 2);
+  }
+
   .header[data-sticky-state] {
     transition: opacity var(--animation-speed) var(--animation-easing);
     opacity: 1;

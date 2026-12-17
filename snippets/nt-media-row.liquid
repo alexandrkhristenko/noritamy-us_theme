@@ -1,0 +1,137 @@
+{%- doc -%}
+  Row of three equal 4:5 tiles for a product (Pelle pattern): the first video, packshot, on-body photo.
+  Without a video: three images. Videos are muted, loop and play only while on screen (assets/nt-autoplay.js).
+  Each tile opens an enlarged view (native <dialog>, closes on X, Esc or a tap on the backdrop).
+  Image tiles are zoomed on the piece when the product has crops in the metafield veridian.media_row_crops (snippets/nt-mrow-img.liquid);
+  the enlarged view always shows the whole image.
+  Rendered by the NT media row section (full width under the product, desktop) and by the NT media row
+  theme block (inside the product details, right after the purchase area, phones).
+
+  @param {product} product - The product
+  @param {string} context - 'section' or 'block'
+{%- enddoc -%}
+{%- liquid
+  assign imgs = product.media | where: 'media_type', 'image'
+  assign vid = product.media | where: 'media_type', 'video' | first
+  # Zoom per tile (2026-12-08): crop regions keyed by media id, see snippets/nt-mrow-img.liquid
+  assign crops = product.metafields.veridian.media_row_crops.value
+  if request.locale.iso_code == 'he'
+    assign l_open = 'הגדלת תמונה'
+    assign l_close = 'סגירה'
+  else
+    assign l_open = 'Enlarge image'
+    assign l_close = 'Close'
+  endif
+-%}
+{%- capture video_tile -%}
+  <button type="button" class="nt-mrow__item nt-mrow__item--video" data-zoom-video aria-label="{{ l_open }}">
+    {{ vid | video_tag: autoplay: false, loop: true, muted: true, playsinline: true, controls: false, preload: 'none', image_size: '900x' }}
+  </button>
+{%- endcapture -%}
+{%- if imgs.size > 1 -%}
+  {%- comment -%}
+    Order, reading start to end (2026-11-16, user): video, packshot, on-body photo, so in Hebrew the video is
+    on the right, the packshot in the middle and the model on the left, on every product whatever its media
+    order. Packshot = the main image, on-body = the first image that is not a finish packshot or packaging.
+    Without a video the first tile is the next unused image. One packshot only, so two finishes never sit
+    side by side at different scales.
+  {%- endcomment -%}
+  {%- liquid
+    # Packshot = the product's main image (media 1, what the cards show). On-body = the first other image that
+    # is neither a finish packshot (a variant's own image) nor the packaging shot.
+    assign packshot = product.featured_media
+    if packshot.media_type != 'image'
+      assign packshot = imgs[0]
+    endif
+    assign finish_ids = product.variants | map: 'featured_media' | map: 'id' | join: ','
+    assign finish_ids = ',' | append: finish_ids | append: ','
+    assign model = blank
+    for m in imgs
+      assign probe = ',' | append: m.id | append: ','
+      assign src = m.preview_image.src | downcase
+      assign skip = false
+      if m.id == packshot.id or finish_ids contains probe or src contains 'packaging'
+        assign skip = true
+      endif
+      if model == blank and skip == false
+        assign model = m
+      endif
+    endfor
+    if model == blank
+      for m in imgs
+        assign src = m.preview_image.src | downcase
+        assign skip = false
+        if m.id == packshot.id or src contains 'packaging'
+          assign skip = true
+        endif
+        if model == blank and skip == false
+          assign model = m
+        endif
+      endfor
+    endif
+    assign extra = blank
+    unless vid
+      for m in imgs
+        assign src = m.preview_image.src | downcase
+        assign skip = false
+        if m.id == packshot.id or m.id == model.id or src contains 'packaging'
+          assign skip = true
+        endif
+        if extra == blank and skip == false
+          assign extra = m
+        endif
+      endfor
+    endunless
+  -%}
+  {%- comment -%} No on-body photo (only the packshot and packaging shots): no row at all {%- endcomment -%}
+  {%- if model != blank -%}
+<section class="nt-mrow nt-mrow--{{ context }}" data-nt-mrow>
+  {%- if vid -%}
+    {{ video_tile }}
+  {%- elsif extra != blank -%}
+    {%- assign k = extra.id | append: '' -%}
+    <button type="button" class="nt-mrow__item{% if crops[k] %} is-cropped{% endif %}" data-zoom-src="{{ extra | image_url: width: 2000 }}" aria-label="{{ l_open }}">
+      {%- render 'nt-mrow-img', media: extra, crop: crops[k], alt: product.title -%}
+    </button>
+  {%- endif -%}
+  {%- assign k = packshot.id | append: '' -%}
+  <button type="button" class="nt-mrow__item nt-mrow__item--packshot{% if crops[k] %} is-cropped{% endif %}" data-zoom-src="{{ packshot | image_url: width: 2000 }}" aria-label="{{ l_open }}">
+    {%- render 'nt-mrow-img', media: packshot, crop: crops[k], alt: product.title -%}
+  </button>
+  {%- assign k = model.id | append: '' -%}
+  <button type="button" class="nt-mrow__item{% if crops[k] %} is-cropped{% endif %}" data-zoom-src="{{ model | image_url: width: 2000 }}" aria-label="{{ l_open }}">
+    {%- render 'nt-mrow-img', media: model, crop: crops[k], alt: product.title -%}
+  </button>
+
+  <dialog class="nt-zoom" aria-label="{{ product.title | escape }}">
+    <button type="button" class="nt-zoom__close" aria-label="{{ l_close }}">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+    </button>
+    <div class="nt-zoom__body"></div>
+  </dialog>
+</section>
+<script>
+  (() => {
+    const row = document.currentScript.previousElementSibling;
+    if (!row || row.dataset.ready) return; row.dataset.ready = '1';
+    const dlg = row.querySelector('.nt-zoom'), body = dlg.querySelector('.nt-zoom__body');
+    const close = () => { dlg.close(); body.textContent = ''; };
+    row.addEventListener('click', (e) => {
+      const tile = e.target.closest('.nt-mrow__item'); if (!tile) return;
+      body.textContent = '';
+      if (tile.hasAttribute('data-zoom-video')) {
+        const v = tile.querySelector('video').cloneNode(true);
+        v.muted = true; v.loop = true; v.playsInline = true; v.controls = true; v.preload = 'auto';
+        body.appendChild(v); dlg.showModal(); v.play().catch(() => {});
+      } else {
+        const img = new Image(); img.src = tile.dataset.zoomSrc; img.alt = tile.querySelector('img')?.alt || '';
+        body.appendChild(img); dlg.showModal();
+      }
+    });
+    dlg.querySelector('.nt-zoom__close').addEventListener('click', close);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target === body) close(); });
+    dlg.addEventListener('close', () => { body.textContent = ''; });
+  })();
+</script>
+  {%- endif -%}
+{%- endif -%}

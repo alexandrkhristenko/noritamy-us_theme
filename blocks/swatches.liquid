@@ -6,6 +6,24 @@
 
     if swatch_count > 0
       assign product_has_swatches = true
+    elsif product_option.values.size > 1
+      # Same rule as variant-swatches: a plain-text finish option counts when every value is a metal we can draw
+      assign nt_on = product_option.name | downcase
+      if nt_on == 'finish' or nt_on == 'material' or nt_on == 'jewelry material'
+        assign nt_known = true
+        for v in product_option.values
+          capture nt_bg
+            render 'nt-finish-swatch', name: v.name
+          endcapture
+          if nt_bg == blank
+            assign nt_known = false
+            break
+          endif
+        endfor
+        if nt_known
+          assign product_has_swatches = true
+        endif
+      endif
     endif
   endfor
 -%}

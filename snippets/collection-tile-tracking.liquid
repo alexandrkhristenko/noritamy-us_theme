@@ -30,6 +30,10 @@
   var LIST_ID   = {{ collection.handle | default: '' | json }};
   var CURRENCY  = {{ cart.currency.iso_code | json }};
   // v2 (2026-09-14): adds the event-level tile_* product fields. Rows before v2 do not have them.
+  // 2026-12-08 (LIN-360): grid_view and device added WITHOUT a version bump. The internal-manager sync
+  // and reports filter on 'v2_tile_tracking'; a new value would silently drop every tile event. Events
+  // from before this change report grid_view as "(not set)". The new theme (2026-12-07) shows 2 tiles
+  // per row on mobile, and shoppers can switch, so CTR is only comparable within one grid view.
   var VERSION   = 'v2_tile_tracking';
 
   var dl = function (payload) {
@@ -41,11 +45,24 @@
    * GA4 ecommerce envelope. `items` must live under `ecommerce` or GTM's built-in mapping finds
    * nothing; the null reset stops item data bleeding from the previous push.
    */
+  // The grid's current view: mobile 'default' (2 per row) / 'mobile-single' (1 per row),
+  // desktop 'default' / 'zoom-out'. Read at event time, because the shopper can switch.
+  function gridView() {
+    var g = grid();
+    return g ? g.getAttribute('product-grid-view') || 'default' : null;
+  }
+
+  function device() {
+    return window.matchMedia && window.matchMedia('(min-width: 750px)').matches ? 'desktop' : 'mobile';
+  }
+
   function push(eventName, item) {
     dl({ ecommerce: null });
     dl({
       event: eventName,
       feature_version: VERSION,
+      grid_view: gridView(),
+      device: device(),
       position_served: item.position_served,
       position_shown: item.position_shown,
       personalized: item.personalized,
@@ -208,6 +225,7 @@
         if (interactive && interactive !== cardLink) return; // quick-add, swatch, slideshow arrow
 
         var id = tile.getAttribute('data-product-id');
+        if (!id) return;
         var now = new Date().getTime();
         if (lastClick.id === id && now - lastClick.at < 1000) return; // click + keydown double-fire
         lastClick = { id: id, at: now };

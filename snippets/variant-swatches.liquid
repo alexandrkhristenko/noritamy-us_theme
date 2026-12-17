@@ -33,9 +33,27 @@
     {%- for product_option in product_resource.options_with_values -%}
       {%- liquid
         assign swatch_count = product_option.values | map: 'swatch' | compact | size
+
+        # Finishes named in plain text (24k Gold plated / Silver Tone): drawn by nt-finish-swatch, only when every
+        # value of a two-or-more option is a metal it knows.
+        assign nt_by_name = false
+        assign nt_on = product_option.name | downcase
+        if swatch_count == 0 and product_option.values.size > 1
+          if nt_on == 'finish' or nt_on == 'material' or nt_on == 'jewelry material'
+            assign nt_by_name = true
+            for v in product_option.values
+              capture nt_bg
+                render 'nt-finish-swatch', name: v.name
+              endcapture
+              if nt_bg == blank
+                assign nt_by_name = false
+              endif
+            endfor
+          endif
+        endif
       -%}
 
-      {% if swatch_count == 0 %}
+      {% if swatch_count == 0 and nt_by_name == false %}
         {% continue %}
       {% endif %}
 
@@ -87,10 +105,14 @@
                   checked
                 {% endif %}
               >
-              {% render 'swatch',
-                swatch: product_option_value.swatch,
-                variant_image: featured_media,
-              %}
+              {%- if nt_by_name -%}
+                <span class="swatch" style="--swatch-background: {% render 'nt-finish-swatch', name: product_option_value.name %};"></span>
+              {%- else -%}
+                {% render 'swatch',
+                  swatch: product_option_value.swatch,
+                  variant_image: featured_media,
+                %}
+              {%- endif -%}
               {% render 'strikethrough-variant', product_option: product_option_value %}
             </label>
           </li>

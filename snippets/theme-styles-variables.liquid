@@ -70,27 +70,15 @@
 
     /* Font families */
     --font-body--family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
-    {% if request.locale.iso_code == 'he' %}
-    --font-body--family: 'Rubik', sans-serif;
-    {% endif %}
     --font-body--style: {{ settings.type_body_font.style }};
     --font-body--weight: {{ settings.type_body_font.weight }};
     --font-subheading--family: {{ settings.type_subheading_font.family }}, {{ settings.type_subheading_font.fallback_families }};
-    {% if request.locale.iso_code == 'he' %}
-    --font-subheading--family: 'Noto Sans Hebrew', sans-serif;
-    {% endif %}
     --font-subheading--style: {{ settings.type_subheading_font.style }};
     --font-subheading--weight: {{ settings.type_subheading_font.weight }};
     --font-heading--family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
-    {% if request.locale.iso_code == 'he' %}
-    --font-heading--family: 'Noto Sans Hebrew', sans-serif;
-    {% endif %}
     --font-heading--style: {{ settings.type_heading_font.style }};
     --font-heading--weight: {{ settings.type_heading_font.weight }};
     --font-accent--family: {{ settings.type_accent_font.family }}, {{ settings.type_accent_font.fallback_families }};
-    {% if request.locale.iso_code == 'he' %}
-    --font-accent--family: 'Rubik', sans-serif;
-    {% endif %}
     --font-accent--style: {{ settings.type_accent_font.style }};
     --font-accent--weight: {{ settings.type_accent_font.weight }};
 

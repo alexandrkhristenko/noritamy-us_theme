@@ -1,0 +1,93 @@
+{%- comment -%}
+  Makeover v3: full-bleed editorial hero. Video (separate mobile file) or image,
+  two actions labelled with collection titles (no hero copy of our own).
+{%- endcomment -%}
+{%- liquid
+  assign c1 = section.settings.collection_1
+  assign c2 = section.settings.collection_2
+-%}
+<section class="nt-hero" aria-label="{{ shop.name | escape }}">
+  {%- comment -%} The home page's one main heading, for search engines and screen readers (the hero has no copy). {%- endcomment -%}
+  {%- if template.name == 'index' -%}<h1 class="visually-hidden">{{ shop.name | escape }}</h1>{%- endif -%}
+  <div class="nt-hero__media">
+    {%- comment -%} Liquid reads and/or right to left: video AND (video 2 OR middle photo) {%- endcomment -%}
+    {%- if section.settings.video != blank and section.settings.video_2 != blank or section.settings.image_2 != blank -%}
+      {%- comment -%} Desktop triptych: three portrait panels side by side (the brand's clean videos are portrait). The middle panel is a still photo when image_2 is set, otherwise video 2. {%- endcomment -%}
+      <div class="nt-hero__video nt-hero__video--desktop nt-hero__triptych">
+        {%- for v in (1..3) -%}
+          {%- if forloop.first -%}{%- assign vid = section.settings.video -%}{%- assign vurl = section.settings.video_file_url -%}{%- elsif forloop.index == 2 -%}{%- assign vid = section.settings.video_2 -%}{%- assign vurl = section.settings.video_2_file_url -%}{%- else -%}{%- assign vid = section.settings.video_3 -%}{%- assign vurl = section.settings.video_3_file_url -%}{%- endif -%}
+          {%- if forloop.index == 2 and section.settings.image_2 != blank -%}
+            <div class="nt-hero__panel">{{ section.settings.image_2 | image_url: width: 1200 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '33vw', widths: '600, 900, 1200', alt: '', style: section.settings.image_2_position }}</div>
+          {%- elsif vid != blank -%}<div class="nt-hero__panel">{% render 'nt-hero-video', video: vid, url: vurl, poster_width: 900 %}</div>{%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div class="nt-hero__video nt-hero__video--mobile">
+        {%- comment -%} preload none + nt-autoplay.js: only the videos actually on screen load, so a phone never downloads the desktop triptych {%- endcomment -%}
+        {%- liquid
+          if section.settings.mobile_video != blank
+            assign mvid = section.settings.mobile_video
+            assign murl = section.settings.mobile_video_file_url
+          elsif section.settings.video_2 != blank
+            assign mvid = section.settings.video_2
+            assign murl = section.settings.video_2_file_url
+          else
+            # Middle panel is a photo (image_2) and there is no video 2: phones get the first video, never an empty band
+            assign mvid = section.settings.video
+            assign murl = section.settings.video_file_url
+          endif
+        -%}
+        {% render 'nt-hero-video', video: mvid, url: murl, poster_width: 900 %}
+      </div>
+    {%- elsif section.settings.video != blank -%}
+      {%- comment -%}
+        No autoplay attribute: nt-autoplay.js plays the visible one only (a phone never loads the desktop file),
+        adds the pause button, and leaves the poster for Save-Data and reduced-motion visitors.
+      {%- endcomment -%}
+      <div class="nt-hero__video nt-hero__video--desktop">
+        {% render 'nt-hero-video', video: section.settings.video, url: section.settings.video_file_url, poster_width: 1600 %}
+      </div>
+      <div class="nt-hero__video nt-hero__video--mobile">
+        {%- if section.settings.mobile_video != blank -%}
+          {% render 'nt-hero-video', video: section.settings.mobile_video, url: section.settings.mobile_video_file_url, poster_width: 900 %}
+        {%- else -%}
+          {% render 'nt-hero-video', video: section.settings.video, url: section.settings.video_file_url, poster_width: 900 %}
+        {%- endif -%}
+      </div>
+    {%- elsif section.settings.image != blank -%}
+      {{ section.settings.image | image_url: width: 2400 | image_tag: loading: 'eager', fetchpriority: 'high', sizes: '100vw', widths: '1100, 1600, 2400', class: 'nt-hero__img--desktop' }}
+      {{ section.settings.mobile_image | default: section.settings.image | image_url: width: 1400 | image_tag: loading: 'eager', sizes: '100vw', widths: '750, 1100, 1400', class: 'nt-hero__img--mobile', style: section.settings.mobile_position }}
+    {%- endif -%}
+  </div>
+  <div class="nt-hero__content">
+    <div class="nt-hero__actions">
+      {%- if c1 != blank -%}<a class="nt-btn nt-btn--light" href="{{ c1.url }}">{{ section.settings.label_1 | default: c1.title | remove: '✨' | strip }}</a>{%- endif -%}
+      {%- if c2 != blank -%}<a class="nt-btn nt-btn--ghost-light" href="{{ c2.url }}">{{ section.settings.label_2 | default: c2.title | remove: '✨' | strip }}</a>{%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "NT hero",
+  "settings": [
+    { "type": "video", "id": "video", "label": "Video (desktop)" },
+    { "type": "video", "id": "video_2", "label": "Video 2 (desktop, middle)" },
+    { "type": "image_picker", "id": "image_2", "label": "Middle photo (desktop, replaces video 2)" },
+    { "type": "text", "id": "image_2_position", "label": "Middle photo CSS (object-position)", "default": "object-position: 50% 30%" },
+    { "type": "video", "id": "video_3", "label": "Video 3 (desktop)" },
+    { "type": "video", "id": "mobile_video", "label": "Video (mobile)" },
+    { "type": "text", "id": "video_file_url", "label": "Video file URL (desktop)", "info": "Optional. The cdn.shopify.com/videos/c/o/v/ link of the same video from Content > Files: it plays as uploaded, sharper and about half the size of Shopify's own copy. Keep the video picker filled for the poster." },
+    { "type": "text", "id": "video_2_file_url", "label": "Video 2 file URL (desktop, middle)" },
+    { "type": "text", "id": "video_3_file_url", "label": "Video 3 file URL (desktop)" },
+    { "type": "text", "id": "mobile_video_file_url", "label": "Video file URL (mobile)" },
+    { "type": "image_picker", "id": "image", "label": "Image (when no video)" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Mobile image" },
+    { "type": "text", "id": "mobile_position", "label": "Mobile image CSS (object-position)", "default": "object-position: 40% 50%" },
+    { "type": "collection", "id": "collection_1", "label": "Button 1 collection" },
+    { "type": "collection", "id": "collection_2", "label": "Button 2 collection" },
+    { "type": "text", "id": "label_1", "label": "Button 1 label (empty = collection title)" },
+    { "type": "text", "id": "label_2", "label": "Button 2 label (empty = collection title)" }
+  ],
+  "presets": [{ "name": "NT hero" }]
+}
+{% endschema %}

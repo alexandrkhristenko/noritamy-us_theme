@@ -1,0 +1,6 @@
+{
+  "sections": {
+    "main": { "type": "nt-reviews-all", "settings": {} }
+  },
+  "order": ["main"]
+}

@@ -1,0 +1,27 @@
+{%- doc -%}
+  One Judge.me review as a card (data from shop.metafields.judgeme.reviews_grid). The whole card opens the
+  reviewed product when the review is about a product; shop reviews are plain cards.
+  @param {object} review - a review object from reviews_grid
+  Review text comes from customers (Judge.me), so every field is escaped; escape_once keeps entities Judge.me already encoded.
+{%- enddoc -%}
+{%- liquid
+  assign r_url = blank
+  if review.product_url contains '/products/'
+    assign r_url = routes.root_url | append: review.product_url | replace: '//', '/'
+  endif
+  assign r_stars = ''
+  for i in (1..5)
+    if i <= review.rating
+      assign r_stars = r_stars | append: '★'
+    else
+      assign r_stars = r_stars | append: '☆'
+    endif
+  endfor
+-%}
+{%- if r_url != blank -%}<a class="nt-rcard" href="{{ r_url | escape }}">{%- else -%}<div class="nt-rcard">{%- endif -%}
+  <span class="nt-rcard__stars" aria-label="{{ review.rating | escape }} / 5">{{ r_stars }}</span>
+  {%- if review.title != blank -%}<span class="nt-rcard__title">{{ review.title | escape_once }}</span>{%- endif -%}
+  <span class="nt-rcard__body">{{ review.body | strip_html | truncate: 220 | escape_once }}</span>
+  <span class="nt-rcard__by">{{ review.reviewer_name | escape_once }} · {{ review.created_at | date: '%d/%m/%Y' }}</span>
+  {%- if r_url != blank -%}<span class="nt-rcard__product">{{ review.product_title_localized | default: review.product_title | escape_once }}</span>{%- endif -%}
+{%- if r_url != blank -%}</a>{%- else -%}</div>{%- endif -%}

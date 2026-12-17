@@ -1,0 +1,92 @@
+{%- doc -%}
+  Noritamy type system: one font stack and one size scale for both locales.
+  Rendered after theme-styles-variables so these tokens win over the
+  per-setting values. Component rules live in assets/nt-draft-a.css.
+
+  Fonts (self-hosted, OFL):
+    • Inter Tight : Latin (neo-grotesk, Neue Haas / Helvetica family feel)
+    • Heebo       : Hebrew (limited by unicode-range, so Latin always uses Inter Tight)
+{%- enddoc -%}
+
+{{ 'nt-intertight-latin-var.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{%- if request.locale.iso_code == 'he' -%}
+  {{ 'nt-heebo-hebrew-var.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{%- endif -%}
+
+<style>
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 300 600;
+    font-display: swap;
+    src: url('{{ "nt-intertight-latin-var.woff2" | asset_url }}') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: 'Heebo';
+    font-style: normal;
+    font-weight: 300 600;
+    font-display: swap;
+    src: url('{{ "nt-heebo-hebrew-var.woff2" | asset_url }}') format('woff2');
+    unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+  }
+
+  :root:root {
+    --nt-serif: var(--nt-font);  /* no serif: contemporary grotesk throughout, like the category leaders */
+    --nt-font: 'Inter Tight', 'Heebo', 'Segoe UI', Arial, sans-serif;
+
+    /* Size scale: Noritamy Design System 1.1, section 5. Mobile values, desktop below. */
+    --nt-size-display: 1.375rem; /* 22 : page title, product name */
+    --nt-size-title: 1.25rem;    /* 20 : section title */
+    --nt-size-sub: 1.0625rem;    /* 17 : sub-heading, product page price */
+    --nt-size-body: 1rem;        /* 16 : running text and every form field */
+    --nt-size-ui: 0.875rem;      /* 14 : product name and price on cards, chips */
+    --nt-size-small: 0.8125rem;  /* 13 : secondary info, breadcrumbs, footer links */
+    --nt-size-label: 0.75rem;    /* 12 : labels, buttons, badges, menu (desktop) */
+    --nt-size-micro: var(--nt-size-label); /* retired: nothing below 12px */
+
+    --nt-weight-regular: 400;
+    --nt-weight-medium: 500;
+
+    --nt-track-label: 0.12em;    /* uppercase labels only */
+    --nt-track-title: 0.01em;
+
+    --nt-lh-title: 1.2;
+    --nt-lh-body: 1.6;
+
+    /* Feed the theme's own variables so every preset resolves to the scale */
+    --font-body--family: var(--nt-font);
+    --font-subheading--family: var(--nt-font);
+    --font-heading--family: var(--nt-font);
+    --font-accent--family: var(--nt-font);
+    --font-paragraph--family: var(--nt-font);
+    --font-h1--family: var(--nt-font);
+    --font-h2--family: var(--nt-font);
+    --font-h3--family: var(--nt-font);
+    --font-h4--family: var(--nt-font);
+    --font-h5--family: var(--nt-font);
+    --font-h6--family: var(--nt-font);
+    --button-font-family-primary: var(--nt-font);
+    --button-font-family-secondary: var(--nt-font);
+    --menu-top-level-font-family: var(--nt-font);
+    --menu-parent-font-family: var(--nt-font);
+    --menu-child-font-family: var(--nt-font);
+    --menu-localization-font: var(--nt-font);
+
+    --font-size--paragraph: var(--nt-size-body);
+    --font-size--h1: var(--nt-size-display);
+    --font-size--h2: var(--nt-size-title);
+    --font-size--h3: var(--nt-size-sub);
+    --font-size--h4: var(--nt-size-label);
+    --font-size--h5: var(--nt-size-label);
+    --font-size--h6: var(--nt-size-label);
+  }
+
+  @media screen and (min-width: 750px) {
+    :root:root {
+      --nt-size-display: 1.75rem; /* 28 */
+      --nt-size-title: 1.375rem;  /* 22 */
+      --nt-size-sub: 1.125rem;    /* 18 */
+    }
+  }
+</style>

@@ -214,6 +214,10 @@ export class ProductCard extends Component {
 
         slide.hidden = slide.getAttribute('slide-id') !== selectedImageId;
       }
+      // the selection changed, so this is now the state a swatch preview returns to
+      this.#variantSlidesHidden = null;
+      // the selected variant's image was hidden when the swatch moved to it: move to it now that it is shown
+      slideshow.select({ id: selectedImageId }, undefined, { animate: false });
     }
   }
 
@@ -255,7 +259,37 @@ export class ProductCard extends Component {
     if (!slideshow) return;
 
     this.resetVariant.cancel();
+    // A variant's image slide stays hidden until its variant is selected, and the variant update that
+    // reveals it only arrives after a fetch. Selecting a hidden slide showed an empty (zero-height) slide or
+    // a neighbour, so reveal the target variant slide (and hide the other variant slides) first.
+    this.#showVariantSlide(String(id));
     slideshow.select({ id }, undefined, { animate: false });
+  }
+
+  /**
+   * Hidden state of the variant-image slides before the first swatch preview, put back when the pointer
+   * leaves (a selected option without its own image would otherwise keep the previewed slide, and its dot).
+   * @type {Map<Element, boolean> | null}
+   */
+  #variantSlidesHidden = null;
+
+  /**
+   * Shows the variant-image slide with this media id and hides the other variant-image slides.
+   * @param {string} id - The media id of the slide to show.
+   */
+  #showVariantSlide(id) {
+    const slides = this.refs.slideshow?.refs.slides ?? [];
+    const target = slides.find((slide) => slide.getAttribute('slide-id') === id);
+    if (!target || target.getAttribute('variant-image') == null) return;
+    if (!this.#variantSlidesHidden) {
+      this.#variantSlidesHidden = new Map(
+        slides.filter((slide) => slide.getAttribute('variant-image') != null).map((slide) => [slide, slide.hidden])
+      );
+    }
+    for (const slide of slides) {
+      if (slide.getAttribute('variant-image') == null) continue;
+      slide.hidden = slide !== target;
+    }
   }
 
   /**
@@ -303,6 +337,13 @@ export class ProductCard extends Component {
     const { slideshow } = this.refs;
 
     if (!slideshow) return;
+
+    // a swatch preview changed which variant slides are shown: put back the state from before the preview
+    const saved = this.#variantSlidesHidden;
+    if (saved) {
+      for (const [slide, hidden] of saved) slide.hidden = hidden;
+      this.#variantSlidesHidden = null;
+    }
 
     const defaultSlide = slideshow.defaultSlide;
     const slideId = defaultSlide?.getAttribute('slide-id');

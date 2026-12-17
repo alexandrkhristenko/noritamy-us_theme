@@ -27,9 +27,23 @@
   endif
 %}
 
+{%- comment -%} nt-media--wide: wider than 4:5 (packshots, 1:1 and 3:2). Product cards show those whole and fill the
+  card with portrait photos (Draft A, 2026-11-16). {%- endcomment -%}
+{%- liquid
+  assign nt_zoom = ''
+  if media.aspect_ratio > 0.85
+    capture nt_zmap
+      render 'nt-card-zoom-map'
+    endcapture
+    assign nt_zkey = ',' | append: media.id | append: ':'
+    if nt_zmap contains nt_zkey
+      assign nt_zoom = nt_zmap | split: nt_zkey | last | split: ',' | first
+    endif
+  endif
+-%}
 <div
-  class="product-media"
-  style="--ratio: {{ media.aspect_ratio }};"
+  class="product-media{% if media.aspect_ratio > 0.85 %} nt-media--wide{% endif %}{% if nt_zoom != '' %} nt-media--fit{% endif %}"
+  style="--ratio: {{ media.aspect_ratio }};{% if nt_zoom != '' %} --nt-zoom: {{ nt_zoom }};{% endif %}"
   data-media-id="{{ media.id }}"
 >
   {% comment %}
