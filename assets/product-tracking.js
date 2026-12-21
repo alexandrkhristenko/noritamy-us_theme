@@ -22,6 +22,8 @@
  *   size_missing_error      add to cart is tapped with no size picked (the theme blocks it)
  *   pdp_add_to_cart_click   add to cart is tapped with everything picked; atc_source = main | sticky.
  *                           Shopify's own add_to_cart stays the revenue event; this one only splits it.
+ *   pdp_buy_now_click       Buy now (dynamic checkout) is tapped with everything picked; atc_source = buy_now
+ *                           (LIN-389). A missing size sends size_missing_error with atc_source = buy_now.
  *   faq_open                a question is opened in the FAQ below the buy box
  *
  * `product_deep_view` is the campaign optimization event (Meta: DeepProductView14K), for products
@@ -338,6 +340,15 @@
     if (!e.isTrusted || !(e.target instanceof Element)) return;
     // The sticky bar's controls also hold its variant dropdown: a tap there is not an add.
     if (e.target.closest('select, option, .sticky-add-to-cart__variants, .variant-option__select-wrapper')) return;
+    // Buy now skips the cart, so Shopify sends begin_checkout with no add_to_cart before it.
+    var buyNow = e.target.closest('.accelerated-checkout-block');
+    if (buyNow) {
+      if (!root.contains(buyNow)) return;
+      var buyForm = buyNow.closest('product-form-component');
+      if (buyForm && buyForm.classList.contains('size-unselected')) push('size_missing_error', { atc_source: 'buy_now' });
+      else push('pdp_buy_now_click', { atc_source: 'buy_now', pair_hint_seen: hintSeen });
+      return;
+    }
     var wrapper = e.target.closest('add-to-cart-component, .sticky-add-to-cart__controls');
     if (!wrapper) return;
     var sticky = wrapper.closest('sticky-add-to-cart');
