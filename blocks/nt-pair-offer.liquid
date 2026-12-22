@@ -21,6 +21,11 @@
     render 'nt-pair-config', key: 'style'
   endcapture
   assign style = style | strip
+  capture cheaper_only
+    render 'nt-pair-config', key: 'cheaper_only'
+  endcapture
+  assign cheaper_only = cheaper_only | strip
+  assign ref_price = product.price_min
 
   assign handles = ''
   assign mf = product.metafields.veridian.pair_with.value
@@ -44,6 +49,7 @@
     {%- if h == blank -%}{%- continue -%}{%- endif -%}
     {%- assign p = all_products[h] -%}
     {%- if p == blank or p.available == false or p.id == product.id -%}{%- continue -%}{%- endif -%}
+    {%- if cheaper_only == 'yes' and p.price_max > ref_price -%}{%- continue -%}{%- endif -%}
     {%- assign shown = shown | plus: 1 -%}
     {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style -%}
   {%- endfor -%}

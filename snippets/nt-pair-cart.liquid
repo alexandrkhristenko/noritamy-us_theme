@@ -23,6 +23,10 @@
       render 'nt-pair-config', key: 'style'
     endcapture
     assign nt_style = nt_style | strip
+    capture nt_cheaper
+      render 'nt-pair-config', key: 'cheaper_only'
+    endcapture
+    assign nt_cheaper = nt_cheaper | strip
     assign nt_in_cart = cart.items | map: 'product_id' | join: ','
     assign nt_in_cart = ',' | append: nt_in_cart | append: ','
     assign nt_handles = ''
@@ -56,6 +60,17 @@
       endfor
       if nt_used
         continue
+      endif
+      if nt_cheaper == 'yes'
+        assign nt_keep = ''
+        for h in nt_list
+          assign hp = all_products[h]
+          if hp == blank or hp.price_max > item.variant.price
+            continue
+          endif
+          assign nt_keep = nt_keep | append: h | append: ','
+        endfor
+        assign nt_csv = nt_keep
       endif
       assign nt_handles = nt_handles | append: nt_csv | append: ','
       if nt_match == blank

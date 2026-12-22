@@ -724,3 +724,14 @@ if (!window.ntPairSubmitGuard) {
     ntAddPicked(pending);
   });
 }
+
+// The cart summary's top fade (Horizon mask-image) only while it is scrolled, so the panel heading is never faded at rest.
+if (!window.ntSumScroll) {
+  window.ntSumScroll = true;
+  const sumSync = (s) => document.documentElement.classList.toggle('nt-sum-scrolled', !!s && s.scrollTop > 1);
+  document.addEventListener('scroll', (e) => {
+    const t = e.target;
+    if (t instanceof Element && t.classList.contains('cart-drawer__summary')) sumSync(t);
+  }, { capture: true, passive: true });
+  window.addEventListener('cart:update', () => setTimeout(() => sumSync(document.querySelector('.cart-drawer__summary')), 400));
+}

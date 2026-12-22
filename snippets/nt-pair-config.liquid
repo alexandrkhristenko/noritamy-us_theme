@@ -27,6 +27,12 @@
     # tick boxes with a total and one add button). Kept only as an option.
     when 'style'
       echo 'button'
+    # Show a match only when it cannot cost more than the main product (Ben 2026-12-22). Shopify's BXGY takes the 20%
+    # off the CHEAPER of the two items, so a pricier match would show a pair price the checkout does not give.
+    # PDP: the match's dearest variant <= the main product's cheapest variant. Cart: <= the main line's price.
+    # 'no' = every match Elinor picked (rollback).
+    when 'cheaper_only'
+      echo 'yes'
     when 'heading'
       if nt_he
         echo 'בחרנו בשבילך'

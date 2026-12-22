@@ -674,6 +674,14 @@ html:root:root body .nt-pair-item input.nt-pair-item__check:focus-visible {
 .nt-cdp .nt-cdp-body {
   padding-top: 12px;
 }
+/* Horizon fades the top 16px (desktop 24px) of the cart summary (mask-image, snippets/header-actions.liquid) so content
+   scrolled under its top edge fades out. With the summary's top padding at 2px that strip held our heading
+   (Ben 2026-12-22: "עדיין דהוי למעלה"). No fade while the summary is at its top; it returns once it scrolls
+   (html.nt-sum-scrolled, set in nt-pair-offer.js). */
+html:not(.nt-sum-scrolled) .cart-drawer__summary:has(.nt-cdp-head) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 .nt-cdp-toggle:focus-visible {
   outline: 2px solid #141414;
   outline-offset: 2px;
