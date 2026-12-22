@@ -199,7 +199,7 @@ html:root:root body .nt-pair-item select.nt-pair-item__select.is-missing {
 
 /* Cart drawer: one match, tighter, above the theme's own upsell list */
 .nt-pair--cart {
-  margin-block: 0 12px;
+  margin-block: 0 8px;
   gap: 8px;
 }
 
@@ -602,11 +602,13 @@ html:root:root body .nt-pair-item input.nt-pair-item__check:focus-visible {
   display: none;
 }
 
-/* Cart drawer suggestion panel: the title row opens / closes it (nt-panel-toggle in nt-pair-offer.js). */
+/* Cart drawer suggestion panel: the title row opens / closes it (nt-panel-toggle in nt-pair-offer.js).
+   Heading, then the offer on its own line under it, like the PDP block (Ben 2026-12-22: the 12px title and the
+   13px offer at the far end of the row were the smallest text in the drawer, "לא רואים את הכותרות"). */
 .nt-cdp-toggle {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -618,27 +620,44 @@ html:root:root body .nt-pair-item input.nt-pair-item__check:focus-visible {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.nt-cdp-toggle .cart-drawer-products__title {
-  flex: none;
+.nt-cdp-text {
+  display: grid;
+  gap: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.nt-cdp-toggle .cart-drawer-products__title,
+.nt-cdp-toggle .nt-cdp-title {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #141414;
 }
 .nt-cdp-toggle .nt-cdp-offer {
-  margin-inline-start: auto;
-  font-size: 13px;
+  margin: 0;
+  font-size: 14px;
   line-height: 1.3;
   color: #141414;
-  white-space: nowrap;
 }
 .nt-cdp-chev {
   flex: none;
   display: inline-flex;
-  align-self: center;
   padding: 4px;
   margin-inline-end: -4px;
   transition: transform 0.2s ease;
 }
-/* IL: under Alex's title (padding-bottom 8px, underline). */
-.cart-drawer-products__header .nt-cdp-chev {
-  margin-bottom: 8px;
+/* IL: no tab underline and no line under the heading (the card has its own border), so the open panel
+   stays about as tall as before and the order total keeps its place above the checkout button. */
+.cart-drawer-products__header.nt-cdp-head {
+  padding-bottom: 8px;
+  margin-bottom: 0;
+  border-bottom: 0;
 }
 /* noritamy.com: own panel in place of the cart slider (snippets/nt-pair-cart.liquid), same spacing as that slider. */
 .nt-cdp {
@@ -652,18 +671,8 @@ html:root:root body .nt-pair-item input.nt-pair-item__check:focus-visible {
     padding-right: var(--cart-drawer-padding-desktop, 30px);
   }
 }
-.nt-cdp .nt-cdp-toggle {
-  align-items: center;
-}
-.nt-cdp-title {
-  font-size: 16px;
-  font-weight: 400;
-}
 .nt-cdp .nt-cdp-body {
   padding-top: 12px;
-}
-.nt-cdp-toggle:not(:has(.nt-cdp-offer)) .nt-cdp-chev {
-  margin-inline-start: auto;
 }
 .nt-cdp-toggle:focus-visible {
   outline: 2px solid #141414;

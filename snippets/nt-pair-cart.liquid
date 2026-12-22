@@ -84,8 +84,10 @@
   <div class="nt-cdp">
     <nt-panel-toggle class="nt-cdp-head">
       <button type="button" class="nt-cdp-toggle" aria-expanded="true" aria-controls="nt-cdp-body">
-        {%- if title != blank -%}<span class="nt-cdp-title">{{ title }}</span>{%- endif -%}
-        {%- if nt_offer != blank and nt_pct > 0 -%}<span class="nt-pair__offer nt-cdp-offer">{{ nt_offer }}</span>{%- endif -%}
+        <span class="nt-cdp-text">
+          {%- if title != blank -%}<span class="nt-cdp-title">{{ title }}</span>{%- endif -%}
+          {%- if nt_offer != blank and nt_pct > 0 -%}<span class="nt-pair__offer nt-cdp-offer">{{ nt_offer }}</span>{%- endif -%}
+        </span>
         <span class="nt-cdp-chev" aria-hidden="true"><svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 6.5L6 1.5l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </button>
     </nt-panel-toggle>
