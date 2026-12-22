@@ -1,0 +1,98 @@
+{%- doc -%}
+  Pair offer in the cart drawer (noritamy.com): the first match of a product in the cart, at the pair price, in a
+  panel whose title row closes it to one row and opens it again (nt-panel-toggle in nt-pair-offer.js). Rendered by
+  snippets/cart-drawer.liquid in place of the cart slider when there is a match. Prints nothing otherwise.
+  Matches: product metafield veridian.pair_with, else snippets/nt-pair-map.liquid. Texts: snippets/nt-pair-config.liquid.
+  An anchor whose match is already in the cart offers nothing more (the pair discount is already used).
+
+  @param {string} [title] - Panel title: the cart slider's own title setting
+{%- enddoc -%}
+{%- assign nt_pair_html = '' -%}
+{%- assign nt_pair_ids = ',' -%}
+{%- unless cart.empty? -%}
+  {%- liquid
+    capture nt_pct
+      render 'nt-pair-config', key: 'pct'
+    endcapture
+    assign nt_pct = nt_pct | strip | plus: 0
+    capture nt_offer
+      render 'nt-pair-config', key: 'offer'
+    endcapture
+    assign nt_offer = nt_offer | strip
+    capture nt_style
+      render 'nt-pair-config', key: 'style'
+    endcapture
+    assign nt_style = nt_style | strip
+    assign nt_in_cart = cart.items | map: 'product_id' | join: ','
+    assign nt_in_cart = ',' | append: nt_in_cart | append: ','
+    assign nt_handles = ''
+    assign nt_match = ''
+    for item in cart.items
+      assign nt_csv = ''
+      assign nt_mf = item.product.metafields.veridian.pair_with.value
+      if nt_mf != blank
+        for mp in nt_mf
+          assign nt_csv = nt_csv | append: mp.handle | append: ','
+        endfor
+      else
+        capture nt_csv
+          render 'nt-pair-map', id: item.product_id
+        endcapture
+      endif
+      assign nt_csv = nt_csv | strip
+      if nt_csv == blank
+        continue
+      endif
+      assign nt_used = false
+      assign nt_list = nt_csv | split: ','
+      for h in nt_list
+        assign hp = all_products[h]
+        if hp != blank
+          assign hp_id = ',' | append: hp.id | append: ','
+          if nt_in_cart contains hp_id
+            assign nt_used = true
+          endif
+        endif
+      endfor
+      if nt_used
+        continue
+      endif
+      assign nt_handles = nt_handles | append: nt_csv | append: ','
+      if nt_match == blank
+        assign nt_match = item.variant.options | join: '|'
+      endif
+    endfor
+    assign nt_handle_list = nt_handles | split: ',' | uniq
+  -%}
+  {%- capture nt_pair_html -%}
+    {%- assign nt_shown = 0 -%}
+    {%- for h in nt_handle_list -%}
+      {%- if nt_shown >= 1 -%}{%- break -%}{%- endif -%}
+      {%- assign h = h | strip -%}
+      {%- if h == blank -%}{%- continue -%}{%- endif -%}
+      {%- assign p = all_products[h] -%}
+      {%- if p == blank or p.available == false -%}{%- continue -%}{%- endif -%}
+      {%- assign pid = ',' | append: p.id | append: ',' -%}
+      {%- if nt_in_cart contains pid -%}{%- continue -%}{%- endif -%}
+      {%- assign nt_shown = nt_shown | plus: 1 -%}
+      {%- assign nt_pair_ids = nt_pair_ids | append: p.id | append: ',' -%}
+      {%- render 'nt-pair-item', p: p, pct: nt_pct, match: nt_match, section_id: section.id, context: 'cart', mode: nt_style -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+{%- endunless -%}
+{%- if nt_pair_html != blank -%}
+  <div class="nt-cdp">
+    <nt-panel-toggle class="nt-cdp-head">
+      <button type="button" class="nt-cdp-toggle" aria-expanded="true" aria-controls="nt-cdp-body">
+        {%- if title != blank -%}<span class="nt-cdp-title">{{ title }}</span>{%- endif -%}
+        {%- if nt_offer != blank and nt_pct > 0 -%}<span class="nt-pair__offer nt-cdp-offer">{{ nt_offer }}</span>{%- endif -%}
+        <span class="nt-cdp-chev" aria-hidden="true"><svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 6.5L6 1.5l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </button>
+    </nt-panel-toggle>
+    <div class="nt-cdp-body" id="nt-cdp-body">
+      <div class="nt-pair nt-pair--cart" data-mode="{{ nt_style }}">
+        <div class="nt-pair__list">{{ nt_pair_html }}</div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}

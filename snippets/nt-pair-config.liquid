@@ -1,0 +1,56 @@
+{%- comment -%}
+  Pair offer ("second item at X%") settings, shared by blocks/nt-pair-offer.liquid and the cart drawer.
+  Prints one value. Usage:
+    {%- capture nt_pct -%}{%- render 'nt-pair-config', key: 'pct' -%}{%- endcapture -%}
+  Texts are existing site copy: heading = published IL email line, offer = the Initials BXGY title (Oct 2026),
+  English heading = the PDP recommendations heading. Change them here only, after Elinor approves.
+  The percent must equal the automatic BXGY discount; this file does not create any discount.
+{%- endcomment -%}
+{%- liquid
+  assign nt_he = false
+  if request.locale.iso_code == 'he'
+    assign nt_he = true
+  endif
+  case key
+    when 'pct'
+      echo '20'
+    # Pair price display. 'unit' = up to a whole shekel (the IL site shows no agorot); 'cent' = exact, as Shopify
+    # computes the discount (price - round(price x pct)), for $, £ and the other currencies.
+    when 'round'
+      if cart.currency.iso_code == 'ILS'
+        echo 'unit'
+      else
+        echo 'cent'
+      endif
+    # Look of the offer. 'button' (live choice, 2026-12-22): an add button per item (outline), offer as plain text.
+    # 'checkbox' (tried 2026-12-22, dropped: a tick box with no button reads as "nothing happens"; FBT apps always pair
+    # tick boxes with a total and one add button). Kept only as an option.
+    when 'style'
+      echo 'button'
+    when 'heading'
+      if nt_he
+        echo 'בחרנו בשבילך'
+      else
+        echo 'Goes well with'
+      endif
+    when 'offer'
+      if nt_he
+        echo 'פריט שני ב-20% הנחה'
+      else
+        echo 'Second item 20% off'
+      endif
+    # Same texts as the PDP size dropdown (variant-main-picker.liquid, size-dropdown-validation.js).
+    when 'size_placeholder'
+      if nt_he
+        echo 'בחירת מידה'
+      else
+        echo 'Choose a size'
+      endif
+    when 'choose_size'
+      if nt_he
+        echo 'בחרי מידה'
+      else
+        echo 'Choose Size'
+      endif
+  endcase
+-%}

@@ -1,0 +1,80 @@
+{%- comment -%}
+  Pair offer on the PDP: the products Elinor matched to this one, with the pair price.
+  Source: product metafield veridian.pair_with (list of products) if set, else snippets/nt-pair-map.liquid.
+  Texts + percent: snippets/nt-pair-config.liquid. Renders nothing when there is no available match.
+{%- endcomment -%}
+{%- liquid
+  assign product = closest.product
+  assign max = block.settings.max_items | default: 2
+
+  capture pct
+    render 'nt-pair-config', key: 'pct'
+  endcapture
+  assign pct = pct | strip | plus: 0
+  capture heading
+    render 'nt-pair-config', key: 'heading'
+  endcapture
+  capture offer
+    render 'nt-pair-config', key: 'offer'
+  endcapture
+  capture style
+    render 'nt-pair-config', key: 'style'
+  endcapture
+  assign style = style | strip
+
+  assign handles = ''
+  assign mf = product.metafields.veridian.pair_with.value
+  if mf != blank
+    for mp in mf
+      assign handles = handles | append: mp.handle | append: ','
+    endfor
+  elsif product != blank
+    capture handles
+      render 'nt-pair-map', id: product.id
+    endcapture
+  endif
+  assign handle_list = handles | strip | split: ',' | uniq
+  assign match = product.selected_or_first_available_variant.options | join: '|'
+-%}
+{%- capture items -%}
+  {%- assign shown = 0 -%}
+  {%- for h in handle_list -%}
+    {%- if shown >= max -%}{%- break -%}{%- endif -%}
+    {%- assign h = h | strip -%}
+    {%- if h == blank -%}{%- continue -%}{%- endif -%}
+    {%- assign p = all_products[h] -%}
+    {%- if p == blank or p.available == false or p.id == product.id -%}{%- continue -%}{%- endif -%}
+    {%- assign shown = shown | plus: 1 -%}
+    {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if items != blank -%}
+  {{ 'nt-pair-offer.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'nt-pair-offer.js' | asset_url }}" type="module"></script>
+  <div class="nt-pair nt-pair--pdp" data-mode="{{ style }}" data-anchor-id="{{ product.id }}" {{ block.shopify_attributes }}>
+    <div class="nt-pair__head">
+      <h3 class="nt-pair__title">{{ heading | strip }}</h3>
+      {%- assign offer = offer | strip -%}
+      {%- if offer != blank and pct > 0 -%}<span class="nt-pair__offer">{{ offer }}</span>{%- endif -%}
+    </div>
+    <div class="nt-pair__list">{{ items }}</div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "NT pair offer",
+  "settings": [
+    {
+      "type": "range",
+      "id": "max_items",
+      "label": "Matches to show",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    }
+  ],
+  "presets": [{ "name": "NT pair offer" }]
+}
+{% endschema %}
