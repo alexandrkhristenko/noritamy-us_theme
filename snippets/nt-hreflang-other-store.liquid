@@ -1,0 +1,36 @@
+{%- comment -%}
+  Points Google to the same page on noritamy.co.il (LIN-419).
+
+  Shopify adds the tags for the languages and countries of THIS store by itself, so only the
+  other store is declared here. The other store has the matching snippet: Google uses these tags
+  only when both sides point to each other, so change the two together.
+
+  Lists checked against both live sitemaps on 2026-12-23.
+  - Products: same handle on both stores, except the ones listed in nt_only_here.
+  - Collections: only the ones listed in nt_paired_collections.
+{%- endcomment -%}
+{%- liquid
+  assign nt_only_here = 'annoory-align-your-flow-small-diamond-earring-in-yellow-gold-single,annoory-cosmic-transformer-diamond-pinky-ring,annoory-evil-eye-evolves-diamond-bracelet,bismuth-earrings,hoop-earring-prc-e-104-1,initial-necklace-l-l,initials-necklace-sterling-silver-lr-n-200,leather-crossbody-bag,long-snake-earrings-s-e-2,oak-leaf-pendant-necklace,oval-links-initial-necklace,s-circle-earrings-sc-e-1,screw-plate-bracelet,signet-octagon-initial-ring-14k-copy,sterling-silver-crystal-tassel-earring-single,tangled-earrings-h-e-100,unisex-coin-pendant-necklace,wind-bold-curb-bracelet' | split: ','
+  assign nt_paired_collections = '14k,accessories,bags-purses,belts,best-sellers,bismuth,body-chains,bracelets,chokers,cuffs,disco-glam,drop-earrings,drops-of-wax,ear-chains,ear-cuffs,earrings,exclude-linked-theory,geometry,hand-chains,lines,linked-theory,melting-objects,necklaces,new-1,noritamy-home,noritamy-x-annoory,object-necklaces,one-of-a-kind,paper-clips,pine,rings,sale,scripted,shop-all,snake,special-offer-5,stone,studs,wall-art' | split: ','
+  assign nt_paired = false
+  assign nt_pair_path = ''
+
+  case request.page_type
+    when 'index'
+      assign nt_paired = true
+    when 'product'
+      unless nt_only_here contains product.handle
+        assign nt_paired = true
+        assign nt_pair_path = '/products/' | append: product.handle
+      endunless
+    when 'collection'
+      if nt_paired_collections contains collection.handle and current_page == 1 and current_tags == blank
+        assign nt_paired = true
+        assign nt_pair_path = '/collections/' | append: collection.handle
+      endif
+  endcase
+-%}
+{%- if nt_paired -%}
+  <link rel="alternate" hreflang="he-IL" href="https://www.noritamy.co.il/he-il{{ nt_pair_path }}">
+  <link rel="alternate" hreflang="en-IL" href="https://www.noritamy.co.il/en-il{{ nt_pair_path }}">
+{%- endif -%}
