@@ -186,6 +186,8 @@ class NtPairItem extends HTMLElement {
   /** Variant for the current selects, or null while an option is still empty. */
   current() {
     const values = this.selects.map((s) => s.value);
+    // Nothing to choose (one default variant): a re-render that swaps the product in must still get its id.
+    if (!values.length) return this.variants.find((v) => v.a) || this.variants[0] || null;
     if (values.some((v) => !v)) return null;
     return this.variants.find((v) => v.o.every((o, i) => o === values[i])) || null;
   }
@@ -353,12 +355,15 @@ class NtPairViewer {
           </div>
           <div class="nt-pair-item nt-pv__item"><div class="nt-pair-item__form" data-form></div></div>
         </div>
+        <div class="nt-pv__desc" data-desc hidden></div>
       </div>`;
     document.body.appendChild(d);
     this.dialog = d;
     this.track = d.querySelector('[data-track]');
     this.dots = d.querySelector('[data-dots]');
     this.count = d.querySelector('[data-count]');
+    this.desc = d.querySelector('[data-desc]');
+    this.box = d.querySelector('.nt-pv__box');
     this.prevBtn = d.querySelector('[data-prev]');
     this.nextBtn = d.querySelector('[data-next]');
     this.slides = [];
@@ -401,6 +406,8 @@ class NtPairViewer {
     link.textContent = name ? name.textContent.trim() : '';
     link.href = item.dataset.url || '#';
     this.buildForm();
+    this.setDescription('');
+    this.box.scrollTop = 0;
 
     // The item's current photo shows at once; the full media list replaces it when it arrives.
     const img = item.querySelector('[data-img]');
@@ -413,10 +420,25 @@ class NtPairViewer {
     ntLoadProduct(item.dataset.url)
       .then((product) => {
         if (token !== this.token || !d.open) return;
+        this.setDescription(product.description);
         const media = (product.media || []).filter((m) => m.media_type === 'image' || m.media_type === 'video' || m.preview_image);
         if (media.length) this.setSlides(media, this.itemImage());
       })
       .catch(() => {});
+  }
+
+  /** The product's own description from the store, under the add button: text only, no media or scripts. */
+  setDescription(html) {
+    const doc = new DOMParser().parseFromString(html || '', 'text/html');
+    doc.querySelectorAll('script, style, iframe, img, video, svg, form, button, input, link, meta').forEach((n) => n.remove());
+    doc.body.querySelectorAll('*').forEach((n) => {
+      Array.from(n.attributes).forEach((a) => {
+        if (!(n.matches('a') && a.name === 'href' && /^(https?:|\/)/.test(a.value)) && a.name !== 'dir') n.removeAttribute(a.name);
+      });
+    });
+    const has = Boolean(doc.body.textContent.trim());
+    this.desc.replaceChildren(...(has ? Array.from(doc.body.childNodes) : []));
+    this.desc.hidden = !has;
   }
 
   itemImage() {

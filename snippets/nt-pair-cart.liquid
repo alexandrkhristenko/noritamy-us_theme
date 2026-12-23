@@ -3,7 +3,7 @@
   panel whose title row closes it to one row and opens it again (nt-panel-toggle in nt-pair-offer.js). Rendered by
   snippets/cart-drawer.liquid in place of the cart slider when there is a match. Prints nothing otherwise.
   Matches: product metafield veridian.pair_with, else snippets/nt-pair-map.liquid. Texts: snippets/nt-pair-config.liquid.
-  An anchor whose match is already in the cart offers nothing more (the pair discount is already used).
+  Stops once the main product and max_matches matches are in the cart (nt-pair-config).
 
   @param {string} [title] - Panel title: the cart slider's own title setting
 {%- enddoc -%}
@@ -29,9 +29,28 @@
     assign nt_cheaper = nt_cheaper | strip
     assign nt_in_cart = cart.items | map: 'product_id' | join: ','
     assign nt_in_cart = ',' | append: nt_in_cart | append: ','
+    # Offer products already in the cart (main products and matches), by quantity. The discount goes to the cheapest
+    # ones, up to max_matches, so past main + max_matches one more match would not get the price shown.
+    capture nt_max
+      render 'nt-pair-config', key: 'max_matches'
+    endcapture
+    assign nt_max = nt_max | strip | plus: 0
+    capture nt_all
+      render 'nt-pair-map', id: 'all'
+    endcapture
+    assign nt_units = 0
+    for item in cart.items
+      assign nt_iid = ',' | append: item.product_id | append: ','
+      if nt_all contains nt_iid
+        assign nt_units = nt_units | plus: item.quantity
+      endif
+    endfor
     assign nt_handles = ''
     assign nt_match = ''
     for item in cart.items
+      if nt_units > nt_max
+        break
+      endif
       assign nt_csv = ''
       assign nt_mf = item.product.metafields.veridian.pair_with.value
       if nt_mf != blank
@@ -47,20 +66,7 @@
       if nt_csv == blank
         continue
       endif
-      assign nt_used = false
       assign nt_list = nt_csv | split: ','
-      for h in nt_list
-        assign hp = all_products[h]
-        if hp != blank
-          assign hp_id = ',' | append: hp.id | append: ','
-          if nt_in_cart contains hp_id
-            assign nt_used = true
-          endif
-        endif
-      endfor
-      if nt_used
-        continue
-      endif
       if nt_cheaper == 'yes'
         assign nt_keep = ''
         for h in nt_list

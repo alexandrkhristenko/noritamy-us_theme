@@ -264,11 +264,26 @@ dialog.nt-pv::backdrop {
   background: rgb(20 20 20 / 0.5);
 }
 
+/* The box scrolls (description under the add button); the close button is placed on the dialog, so it stays. */
 .nt-pv__box {
-  position: relative;
   display: flex;
   flex-direction: column;
   max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nt-pv__desc {
+  padding: 0 16px 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #141414;
+  overflow-wrap: anywhere;
+}
+
+.nt-pv__desc > * {
+  margin: 0 0 8px;
+  font-size: inherit;
 }
 
 .nt-pv__close {
@@ -290,8 +305,7 @@ dialog.nt-pv::backdrop {
 
 .nt-pv__stage {
   position: relative;
-  flex: 0 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
   background: #f5f5f5;
 }
 
@@ -312,7 +326,7 @@ dialog.nt-pv::backdrop {
 .nt-pv__slide {
   flex: 0 0 100%;
   aspect-ratio: 4 / 5;
-  max-height: calc(100dvh - 210px);
+  max-height: calc(100dvh - 290px);
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: grid;
@@ -446,12 +460,12 @@ dialog.nt-pv::backdrop {
   }
 
   .nt-pv__stage {
-    display: flex;
-    flex: 1 1 auto;
+    height: calc(100dvh - 300px);
+    min-height: 240px;
   }
 
   .nt-pv__track {
-    flex: 1 1 auto;
+    height: 100%;
   }
 
   .nt-pv__slide {

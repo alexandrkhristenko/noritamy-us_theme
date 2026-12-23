@@ -28,6 +28,10 @@
     render 'nt-pair-config', key: 'choose_size'
   endcapture
   assign choose_size = choose_size | strip
+  capture sold_out
+    render 'nt-pair-config', key: 'sold_out'
+  endcapture
+  assign sold_out = sold_out | strip
   capture round
     render 'nt-pair-config', key: 'round'
   endcapture
@@ -114,7 +118,7 @@
   data-pct="{{ pct }}"
   data-round="{{ round }}"
   data-money="{{ 123456 | money_without_trailing_zeros | escape }}"
-  data-sold-out="{{ 'blocks.sold_out' | t | escape }}"
+  data-sold-out="{{ sold_out | escape }}"
   data-choose-size="{{ choose_size | escape }}"
   data-add-label="{{ 'actions.add_to_cart' | t | escape }}"
   data-url="{{ p.url }}"
@@ -190,11 +194,29 @@
               assign is_size = true
             endif
           -%}
+          {%- liquid
+            # Two options that share a value (string color / stone color, both "Black"): the option's own name goes
+            # before the value, so the two selects can be told apart.
+            assign name_prefix = false
+            for other in p.options_with_values
+              if other.name != option.name and is_size == false
+                for val in option.values
+                  assign vn = val | append: ''
+                  for ov in other.values
+                    assign ovn = ov | append: ''
+                    if ovn == vn
+                      assign name_prefix = true
+                    endif
+                  endfor
+                endfor
+              endif
+            endfor
+          -%}
           <select class="nt-pair-item__select" data-opt aria-label="{{ option.name | escape }}"{% if is_size %} data-size{% endif %}>
             {%- if is_size -%}<option value="">{{ size_placeholder }}</option>{%- elsif option.values.size > 3 -%}<option value="">{{ option.name }}</option>{%- endif -%}
             {%- for val in option.values -%}
               {%- assign vn = val | append: '' -%}
-              <option value="{{ vn | escape }}"{% if vn == c %} selected{% endif %}>{{ vn }}</option>
+              <option value="{{ vn | escape }}"{% if vn == c %} selected{% endif %}>{% if name_prefix %}{{ option.name }}: {% endif %}{{ vn }}</option>
             {%- endfor -%}
           </select>
           <svg class="nt-pair-item__chev" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
