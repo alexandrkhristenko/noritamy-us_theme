@@ -56,7 +56,7 @@ font-family: var(--font-body--family);
     <nav class="breadcrumbs section-content-wrapper section-content-wrapper" role="navigation" aria-label="breadcrumbs">
         <ol class="breadcrumbs__list">
             <li class="breadcrumbs__item">
-                <a class="breadcrumbs__link" href="/">Home</a>
+                <a class="breadcrumbs__link" href="{{ routes.root_url }}">Home</a>
             </li>
             {%- case t -%}
                 {%- when 'page' -%}
@@ -82,6 +82,24 @@ font-family: var(--font-body--family);
                       assign crumb_subcategory = blank
                       if collection.handle != blank and collection.handle != crumb_category.handle
                         assign crumb_subcategory = collection
+                      endif
+
+                      # No collection in the URL (the usual case): show the product's own collection, so each
+                      # Hand Chains or Bismuth product links back to that page. First match in this order wins.
+                      # Only collections named here are used: price, sale and app collections never show.
+                      if crumb_subcategory.url == blank
+                        assign nt_crumb_handles = 'hand-chains,bismuth,scripted,linked-theory,paper-clips,pine,lines,geometry,body-chains,ear-cuffs,ear-chains,studs,chokers,cuffs' | split: ','
+                        for h in nt_crumb_handles
+                          for c in product.collections
+                            if c.handle == h
+                              assign crumb_subcategory = c
+                              break
+                            endif
+                          endfor
+                          if crumb_subcategory.url != blank
+                            break
+                          endif
+                        endfor
                       endif
                     -%}
 
