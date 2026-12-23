@@ -1,4 +1,15 @@
 {%- if request.page_type == 'product' -%}
+  {%- liquid
+    # Judge.me prints its own rating data, but only when it has stored review_widget_json_ld for the product.
+    # Products whose last review is old do not have it, so the rating is printed here for them. Never both:
+    # two ratings for one product is an error in Google.
+    assign nt_rating_count = product.metafields.reviews.rating_count.value | default: 0
+    assign nt_rating = product.metafields.reviews.rating.value
+    assign nt_print_rating = false
+    if nt_rating_count > 0 and nt_rating != blank and product.metafields.judgeme.review_widget_json_ld == blank
+      assign nt_print_rating = true
+    endif
+  -%}
   <script type="application/ld+json">
     {
       "@context": "http://schema.org/",
@@ -18,6 +29,15 @@
         },
       {% endif %}
       "sku": {{ product.selected_or_first_available_variant.sku | json }},
+      {% if nt_print_rating %}
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": {{ nt_rating.rating | json }},
+          "reviewCount": {{ nt_rating_count | json }},
+          "bestRating": {{ nt_rating.scale_max | json }},
+          "worstRating": {{ nt_rating.scale_min | json }}
+        },
+      {% endif %}
       "offers": [
         {%- for variant in product.variants -%}
           {
