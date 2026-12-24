@@ -758,6 +758,11 @@ async function ntReadCart(block) {
   const cart = await response.json();
   const inCart = cart.items.some((i) => String(i.product_id) === block.dataset.anchorId);
   ntSetMainInCart(block, inCart);
+  // Past the discount's limit the match could cost more than the price shown, so the offer is hidden (as in the cart
+  // drawer; same rule as blocks/nt-pair-offer.liquid). It comes back when items leave the cart.
+  const ids = block.dataset.offerIds || '';
+  const units = cart.items.reduce((sum, i) => sum + (ids.includes(`,${i.product_id},`) ? i.quantity : 0), 0);
+  block.hidden = units > Number(block.dataset.maxMatches) - (inCart ? 0 : 1);
   return inCart;
 }
 
@@ -785,6 +790,10 @@ async function ntAddBoth(item, block) {
   try {
     // Asked again at the tap: the cart may have changed in another tab.
     const inCart = await ntReadCart(block).catch(() => false);
+    if (block.hidden) {
+      done();
+      return;
+    }
     if (inCart) {
       done();
       item.fromViewer = Boolean(item.adding && item.adding.viewer);
@@ -836,6 +845,7 @@ async function ntAddBoth(item, block) {
     );
   } catch (error) {
     console.error('nt-pair: both items not added', error);
+    item.showError(item.dataset.errorLabel);
     done();
   }
 }

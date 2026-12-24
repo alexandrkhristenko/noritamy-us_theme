@@ -36,6 +36,33 @@
     endif
   endfor
 
+  # Same limit as the cart drawer: the discount takes up to max_matches items per order, off the cheapest ones.
+  # Hidden when this add would leave more than main + max_matches offer products in the cart, because the match could
+  # then cost more than the price shown. While the main product is not in the cart, one tap adds two products.
+  capture max_matches
+    render 'nt-pair-config', key: 'max_matches'
+  endcapture
+  assign max_matches = max_matches | strip | plus: 0
+  capture offer_ids
+    render 'nt-pair-map', id: 'all'
+  endcapture
+  assign offer_ids = offer_ids | strip
+  assign offer_units = 0
+  for ci in cart.items
+    assign ci_id = ',' | append: ci.product_id | append: ','
+    if offer_ids contains ci_id
+      assign offer_units = offer_units | plus: ci.quantity
+    endif
+  endfor
+  assign units_limit = max_matches
+  unless main_in_cart
+    assign units_limit = max_matches | minus: 1
+  endunless
+  assign over_limit = false
+  if offer_units > units_limit
+    assign over_limit = true
+  endif
+
   assign handles = ''
   assign mf = product.metafields.veridian.pair_with.value
   if mf != blank
@@ -66,7 +93,7 @@
 {%- if items != blank and product.available -%}
   {{ 'nt-pair-offer.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'nt-pair-offer.js' | asset_url }}" type="module"></script>
-  <div class="nt-pair nt-pair--pdp" data-mode="{{ style }}" data-anchor-id="{{ product.id }}" data-main-in-cart="{{ main_in_cart }}" {{ block.shopify_attributes }}>
+  <div class="nt-pair nt-pair--pdp" data-mode="{{ style }}" data-anchor-id="{{ product.id }}" data-main-in-cart="{{ main_in_cart }}" data-max-matches="{{ max_matches }}" data-offer-ids="{{ offer_ids }}"{% if over_limit %} hidden{% endif %} {{ block.shopify_attributes }}>
     <div class="nt-pair__head">
       <h3 class="nt-pair__title">{{ heading | strip }}</h3>
       {%- assign offer = offer | strip -%}

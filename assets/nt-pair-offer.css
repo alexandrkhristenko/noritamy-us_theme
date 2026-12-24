@@ -8,6 +8,11 @@
   color: #141414;
 }
 
+/* Past the discount's limit the PDP block is hidden (nt-pair-offer.liquid, nt-pair-offer.js). */
+.nt-pair[hidden] {
+  display: none;
+}
+
 /* Heading, then the offer as a line of text under it (Ben 2026-12-22: the pill looked like a button). */
 .nt-pair__head {
   display: grid;
@@ -330,6 +335,8 @@ dialog.nt-pv::backdrop {
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: grid;
+  /* One cell of the slide's own size: without it a tall photo or video grows past the slide and is cut off. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
 }
 
