@@ -1,0 +1,122 @@
+{%- comment -%}
+  Pair offer on the PDP: the products Elinor matched to this one, with the pair price.
+  Source: product metafield veridian.pair_with (list of products) if set, else snippets/nt-pair-map.liquid.
+  Texts + percent: snippets/nt-pair-config.liquid. Renders nothing when there is no available match.
+{%- endcomment -%}
+{%- liquid
+  assign product = closest.product
+  assign max = block.settings.max_items | default: 2
+
+  capture pct
+    render 'nt-pair-config', key: 'pct'
+  endcapture
+  assign pct = pct | strip | plus: 0
+  capture heading
+    render 'nt-pair-config', key: 'heading'
+  endcapture
+  capture offer
+    render 'nt-pair-config', key: 'offer'
+  endcapture
+  capture style
+    render 'nt-pair-config', key: 'style'
+  endcapture
+  assign style = style | strip
+  capture cheaper_only
+    render 'nt-pair-config', key: 'cheaper_only'
+  endcapture
+  assign cheaper_only = cheaper_only | strip
+  assign ref_price = product.price_min
+
+  # The discount needs the main product in the cart as well; until it is there, the button adds both.
+  assign main_in_cart = false
+  for ci in cart.items
+    if ci.product_id == product.id
+      assign main_in_cart = true
+      break
+    endif
+  endfor
+
+  # Same limit as the cart drawer: the discount takes up to max_matches items per order, off the cheapest ones.
+  # Hidden when this add would leave more than main + max_matches offer products in the cart, because the match could
+  # then cost more than the price shown. While the main product is not in the cart, one tap adds two products.
+  capture max_matches
+    render 'nt-pair-config', key: 'max_matches'
+  endcapture
+  assign max_matches = max_matches | strip | plus: 0
+  capture offer_ids
+    render 'nt-pair-map', id: 'all'
+  endcapture
+  assign offer_ids = offer_ids | strip
+  assign offer_units = 0
+  for ci in cart.items
+    assign ci_id = ',' | append: ci.product_id | append: ','
+    if offer_ids contains ci_id
+      assign offer_units = offer_units | plus: ci.quantity
+    endif
+  endfor
+  assign units_limit = max_matches
+  unless main_in_cart
+    assign units_limit = max_matches | minus: 1
+  endunless
+  assign over_limit = false
+  if offer_units > units_limit
+    assign over_limit = true
+  endif
+
+  assign handles = ''
+  assign mf = product.metafields.veridian.pair_with.value
+  if mf != blank
+    for mp in mf
+      assign handles = handles | append: mp.handle | append: ','
+    endfor
+  elsif product != blank
+    capture handles
+      render 'nt-pair-map', id: product.id
+    endcapture
+  endif
+  assign handle_list = handles | strip | split: ',' | uniq
+  assign match = product.selected_or_first_available_variant.options | join: '|'
+-%}
+{%- capture items -%}
+  {%- assign shown = 0 -%}
+  {%- for h in handle_list -%}
+    {%- if shown >= max -%}{%- break -%}{%- endif -%}
+    {%- assign h = h | strip -%}
+    {%- if h == blank -%}{%- continue -%}{%- endif -%}
+    {%- assign p = all_products[h] -%}
+    {%- if p == blank or p.available == false or p.id == product.id -%}{%- continue -%}{%- endif -%}
+    {%- if cheaper_only == 'yes' and p.price_max > ref_price -%}{%- continue -%}{%- endif -%}
+    {%- assign shown = shown | plus: 1 -%}
+    {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style, main_in_cart: main_in_cart, main_handle: product.handle -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if items != blank and product.available -%}
+  {{ 'nt-pair-offer.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'nt-pair-offer.js' | asset_url }}" type="module"></script>
+  <div class="nt-pair nt-pair--pdp" data-mode="{{ style }}" data-anchor-id="{{ product.id }}" data-main-in-cart="{{ main_in_cart }}" data-max-matches="{{ max_matches }}" data-offer-ids="{{ offer_ids }}"{% if over_limit %} hidden{% endif %} {{ block.shopify_attributes }}>
+    <div class="nt-pair__head">
+      <h3 class="nt-pair__title">{{ heading | strip }}</h3>
+      {%- assign offer = offer | strip -%}
+      {%- if offer != blank and pct > 0 -%}<span class="nt-pair__offer">{{ offer }}</span>{%- endif -%}
+    </div>
+    <div class="nt-pair__list">{{ items }}</div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "NT pair offer",
+  "settings": [
+    {
+      "type": "range",
+      "id": "max_items",
+      "label": "Matches to show",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    }
+  ],
+  "presets": [{ "name": "NT pair offer" }]
+}
+{% endschema %}
