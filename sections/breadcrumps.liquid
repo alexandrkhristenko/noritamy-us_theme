@@ -18,6 +18,12 @@
         display: inline-block;
     }
 
+    /* Only the last step may wrap, so each slash stays next to its own step on a phone. */
+    .breadcrumbs__item:has(~ .breadcrumbs__item) {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
     .breadcrumbs__item:has(~ .breadcrumbs__item):after {
         content: '/';
         display: inline-block;
