@@ -37,11 +37,6 @@
     render 'nt-pair-config', key: 'version'
   endcapture
   assign version = version | strip
-  # PDP: the button adds the main product too while it is not in the cart (nt-pair-offer.js).
-  capture add_both
-    render 'nt-pair-config', key: 'add_both'
-  endcapture
-  assign add_both = add_both | strip
   capture round
     render 'nt-pair-config', key: 'round'
   endcapture
@@ -144,7 +139,6 @@
   data-choose-size="{{ choose_size | escape }}"
   data-add-label="{{ 'actions.add_to_cart' | t | escape }}"
   data-error-label="{{ 'products.product.add_to_cart_error' | t | escape }}"
-  {% if context == 'pdp' %}data-both-label="{{ add_both | escape }}"{% endif %}
   data-url="{{ p.url }}"
   data-l-close="{{ 'accessibility.close_dialog' | t | escape }}"
   data-l-prev="{{ 'accessibility.slideshow_previous' | t | escape }}"
@@ -251,7 +245,7 @@
         {%- endfor -%}
       {%- endunless -%}
       {%- if mode != 'checkbox' -%}
-        <button type="submit" name="add" class="nt-pair-item__add" data-add>{% if context == 'pdp' and main_in_cart != true %}{{ add_both }}{% else %}{{ 'actions.add_to_cart' | t }}{% endif %}</button>
+        <button type="submit" name="add" class="nt-pair-item__add" data-add>{{ 'actions.add_to_cart' | t }}</button>
       {%- endif -%}
     {%- endform -%}
   </product-form-component>

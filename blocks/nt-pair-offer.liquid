@@ -27,7 +27,7 @@
   assign cheaper_only = cheaper_only | strip
   assign ref_price = product.price_min
 
-  # The discount needs the main product in the cart as well; until it is there, the button adds both.
+  # The button adds the match only. The discount applies once the main product is in the cart too.
   assign main_in_cart = false
   for ci in cart.items
     if ci.product_id == product.id
@@ -38,7 +38,7 @@
 
   # Same limit as the cart drawer: the discount takes up to max_matches items per order, off the cheapest ones.
   # Hidden when this add would leave more than main + max_matches offer products in the cart, because the match could
-  # then cost more than the price shown. While the main product is not in the cart, one tap adds two products.
+  # then cost more than the price shown. While the main product is not in the cart, room is kept for it.
   capture max_matches
     render 'nt-pair-config', key: 'max_matches'
   endcapture
@@ -87,7 +87,7 @@
     {%- if p == blank or p.available == false or p.id == product.id -%}{%- continue -%}{%- endif -%}
     {%- if cheaper_only == 'yes' and p.price_max > ref_price -%}{%- continue -%}{%- endif -%}
     {%- assign shown = shown | plus: 1 -%}
-    {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style, main_in_cart: main_in_cart, main_handle: product.handle -%}
+    {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style, main_handle: product.handle -%}
   {%- endfor -%}
 {%- endcapture -%}
 {%- if items != blank and product.available -%}

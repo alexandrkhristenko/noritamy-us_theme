@@ -39,7 +39,7 @@
     # Version of the offer, sent with every event and order line (docs/pair-offer-tracking.md). Raise it with every change
     # to the matches, texts, photos or place, so results before and after can be told apart.
     when 'version'
-      echo 'pair_v1'
+      echo 'pair_v2'
     when 'heading'
       if nt_he
         echo 'התאמנו עבורך'
@@ -56,14 +56,6 @@
     when 'cart_title'
       if nt_he
         echo 'יתכן שתאהבי גם...'
-      endif
-    # PDP button while the main product is not in the cart: one tap adds both, since the discount needs both.
-    # Wording approved by Ben (2026-12-24).
-    when 'add_both'
-      if nt_he
-        echo 'הוספת שניהם לסל'
-      else
-        echo 'Add both to cart'
       endif
     when 'sold_out'
       if nt_he

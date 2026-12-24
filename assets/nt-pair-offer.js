@@ -232,14 +232,8 @@ class NtPairItem extends HTMLElement {
     return this.querySelector('form');
   }
 
-  /** PDP: the main product's block while that product is not in the cart yet (the discount needs both), else null. */
-  get mainBlock() {
-    const block = this.closest('.nt-pair--pdp');
-    return block && block.dataset.mode !== 'checkbox' && block.dataset.mainInCart !== 'true' && ntMainForm(block) ? block : null;
-  }
-
   get addLabel() {
-    return (this.mainBlock && this.dataset.bothLabel) || this.dataset.addLabel;
+    return this.dataset.addLabel;
   }
 
   get pct() {
@@ -736,21 +730,9 @@ function ntOnMainSubmit(event, form) {
   ntPending = { productId: String(pfc.dataset.productId), picked, block, at: Date.now() };
 }
 
-/** The main product's own form on the PDP (not a match, the cart drawer, a quick add or the sticky bar). */
-function ntMainForm(block) {
-  return Array.from(document.querySelectorAll('product-form-component')).find(
-    (c) =>
-      c.dataset.productId === block.dataset.anchorId &&
-      !c.closest('nt-pair-item, cart-drawer-component, sticky-add-to-cart, dialog') &&
-      c.querySelector('form input[name="id"]')
-  );
-}
-
-/** Marks on the block whether the main product is in the cart; the buttons' text follows. */
+/** Marks on the block whether the main product is in the cart (the offer's limit depends on it, see ntReadCart). */
 function ntSetMainInCart(block, value) {
-  if (block.dataset.mainInCart === String(value)) return;
   block.dataset.mainInCart = String(value);
-  block.querySelectorAll('nt-pair-item').forEach((item) => item.resolve && item.resolve());
 }
 
 async function ntReadCart(block) {
@@ -768,87 +750,6 @@ async function ntReadCart(block) {
 
 const ntRefreshMain = () =>
   document.querySelectorAll('.nt-pair--pdp[data-anchor-id]').forEach((block) => ntReadCart(block).catch(() => {}));
-
-/** Main product still without a size: the theme's own prompt (size-dropdown-validation.js) marks it. */
-function ntMainNeedsSize(main) {
-  const id = main.querySelector('form input[name="id"]');
-  if (!main.classList.contains('size-unselected') && id && id.value) return false;
-  const wrapper = main.querySelector('add-to-cart-component');
-  if (wrapper && main.classList.contains('size-unselected')) wrapper.click();
-  const picker = document.querySelector(`variant-picker[data-section-id="${main.dataset.sectionId}"]`);
-  const empty = picker && Array.from(picker.querySelectorAll('select')).find((s) => !s.value);
-  (empty || main).scrollIntoView({ block: 'center', behavior: 'smooth' });
-  return true;
-}
-
-/** One request with the main product (its form as filled in: variant, quantity, properties) and the match. */
-async function ntAddBoth(item, block) {
-  const done = () => {
-    clearTimeout(item.addingTimer);
-    item.classList.remove('is-adding');
-  };
-  try {
-    // Asked again at the tap: the cart may have changed in another tab.
-    const inCart = await ntReadCart(block).catch(() => false);
-    if (block.hidden) {
-      done();
-      return;
-    }
-    if (inCart) {
-      done();
-      item.fromViewer = Boolean(item.adding && item.adding.viewer);
-      item.form.requestSubmit();
-      return;
-    }
-    const main = ntMainForm(block);
-    if (!main || ntMainNeedsSize(main)) {
-      if (main) ntTrack('pair_offer_size_missing', item.adding || ntSnapshot(item), { atc_source: 'main' });
-      done();
-      return;
-    }
-    const data = new FormData();
-    const put = (i, form) => {
-      for (const [key, value] of new FormData(form)) {
-        if (key === 'id' || key === 'quantity' || key === 'selling_plan') {
-          if (value) data.append(`items[${i}][${key}]`, value);
-        } else if (key.startsWith('properties[')) data.append(`items[${i}][properties]${key.slice(10)}`, value);
-      }
-    };
-    put(0, item.form);
-    put(1, main.querySelector('form'));
-    const sections = Array.from(document.querySelectorAll('cart-items-component'))
-      .map((c) => c.dataset.sectionId)
-      .filter(Boolean);
-    data.append('sections', sections.join(','));
-    data.append('sections_url', window.location.pathname);
-    // eslint-disable-next-line no-undef
-    const url = (typeof Theme !== 'undefined' && Theme.routes && Theme.routes.cart_add_url) || '/cart/add.js';
-    const response = await fetch(url, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
-    const result = await response.json();
-    if (!response.ok || result.status) {
-      item.showError(result.description || result.message);
-      done();
-      return;
-    }
-    done();
-    if (item.adding) item.adding.source = 'both';
-    ntSetMainInCart(block, true);
-    item.dispatchEvent(
-      new CustomEvent('cart:update', {
-        bubbles: true,
-        detail: {
-          resource: {},
-          sourceId: 'nt-pair',
-          data: { source: 'product-form-component', itemCount: 2, productId: block.dataset.anchorId, sections: result.sections, ntPair: true },
-        },
-      })
-    );
-  } catch (error) {
-    console.error('nt-pair: both items not added', error);
-    item.showError(item.dataset.errorLabel);
-    done();
-  }
-}
 
 async function ntAddPicked({ picked, block }) {
   const items = picked.map((item) => ({ id: Number(item.idInput.value), quantity: 1, properties: { _nt_pair: 'pdp' } }));
@@ -921,12 +822,6 @@ if (!window.ntPairSubmitGuard) {
       item.fromViewer = false;
       clearTimeout(item.addingTimer);
       item.addingTimer = setTimeout(() => item.classList.remove('is-adding'), 6000);
-      // PDP, main product not in the cart: the match alone would cost full price, so one tap adds both.
-      const block = item.mainBlock;
-      if (block) {
-        stop();
-        ntAddBoth(item, block);
-      }
     },
     true
   );
@@ -939,7 +834,7 @@ if (!window.ntPairSubmitGuard) {
       if (!item) return;
       clearTimeout(item.addingTimer);
       item.classList.remove('is-adding');
-      // tile_click_source: 'both' = one tap added the main product too, 'match' = the match only.
+      // Every button adds its own item only (Ben 2026-12-24), so tile_click_source is always 'match'.
       const added = item.adding;
       item.adding = null;
       if (added && !(event.detail && event.detail.data && event.detail.data.didError)) {
@@ -949,7 +844,7 @@ if (!window.ntPairSubmitGuard) {
     true
   );
 
-  // Any cart change (main product added, removed) and a page restored from the back button: button text follows.
+  // Any cart change (main product added, removed) and a page restored from the back button: check the offer's limit again.
   document.addEventListener('cart:update', () => setTimeout(ntRefreshMain, 300));
   window.addEventListener('pageshow', (event) => event.persisted && ntRefreshMain());
 

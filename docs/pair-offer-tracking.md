@@ -10,7 +10,7 @@ GTM forwards to GA4. No Meta or Google Ads tags, and no key events.
 | --- | --- | --- | --- |
 | `pair_offer_view` | Half of a match is on screen. Once per match and place per page view. | `pdp`, `cart` | |
 | `pair_offer_open` | The viewer (photos, video, description) opens. | `pdp`, `cart` | |
-| `pair_offer_add` | The store confirmed the match was added. | `pdp`, `cart`, `viewer` | `tile_click_source`: `both` = one tap added the main product too, `match` = the match only |
+| `pair_offer_add` | The store confirmed the match was added. | `pdp`, `cart`, `viewer` | `tile_click_source`: always `match` (each button adds its own item only) |
 | `pair_offer_size_missing` | Add was tapped with an option still empty. Nothing is added. | `pdp`, `cart` | `atc_source`: `match` (on the card), `viewer`, `main` (the main product needs a size); `option_name` |
 | `pair_offer_close` / `pair_offer_reopen` | The cart panel is closed to one row / opened again. | `cart` | |
 
@@ -20,7 +20,7 @@ Names are the existing ones, so they need no new GTM variable or GA4 dimension.
 
 | Field | Value |
 | --- | --- |
-| `feature_version` | version of the offer, `pair_v1` (`snippets/nt-pair-config.liquid`, key `version`). Raise it with every change to matches, texts, photos or place. |
+| `feature_version` | version of the offer, `pair_v2` (`snippets/nt-pair-config.liquid`, key `version`). Raise it with every change to matches, texts, photos or place. |
 | `tile_product_id` | the match (product id) |
 | `tile_collection` | `pair:<main product handle>` |
 | `tile_price` | the pair price shown, after the discount |
