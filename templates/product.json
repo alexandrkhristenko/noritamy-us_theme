@@ -185,13 +185,6 @@
               },
               "blocks": {}
             },
-            "nt_pair_offer": {
-              "type": "nt-pair-offer",
-              "settings": {
-                "max_items": 2
-              },
-              "blocks": {}
-            },
             "buy_buttons_eYQEYi": {
               "type": "buy-buttons",
               "settings": {
@@ -1183,7 +1176,6 @@
             "size_guide_FY9Rkx",
             "ring_sizer_modal_com",
             "buy_buttons_eYQEYi",
-            "nt_pair_offer",
             "shipping_estimate_gLd9mN",
             "nt_trust",
             "nt_mrow_block",
