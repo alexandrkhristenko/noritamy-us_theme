@@ -1,0 +1,738 @@
+/* Pair offer (PDP block + cart drawer). Tokens follow the NORITAMY design system:
+   ink #141414, muted #6B6B6B, line #E5E5E5, mist #F5F5F5; sizes 16/14/12; 44px pill controls. */
+.nt-pair {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  margin-block: 8px 4px;
+  color: #141414;
+}
+
+/* Past the discount's limit the PDP block is hidden (nt-pair-offer.liquid, nt-pair-offer.js). */
+.nt-pair[hidden] {
+  display: none;
+}
+
+/* Heading, then the offer as a line of text under it (Ben 2026-12-22: the pill looked like a button). */
+.nt-pair__head {
+  display: grid;
+  justify-content: start;
+  gap: 2px;
+}
+
+.nt-pair .nt-pair__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.nt-pair__offer {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.nt-pair--cart .nt-pair__offer {
+  font-size: 13px;
+}
+
+.nt-pair__list {
+  display: grid;
+  gap: 8px;
+}
+
+.nt-pair-item {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+}
+
+.nt-pair-item__top {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.nt-pair-item__media {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+.nt-pair-item__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(var(--nt-zoom, 1));
+}
+
+.nt-pair-item__info {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nt-pair-item__name {
+  font-size: 14px;
+  line-height: 1.35;
+  color: inherit;
+  text-decoration: none;
+}
+
+.nt-pair-item__price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.nt-pair-item__was {
+  color: #6b6b6b;
+}
+
+.nt-pair-item__pfc {
+  display: block;
+}
+
+.nt-pair-item__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+
+/* The chevron is an element beside the select, as in the theme: the theme clears every select background in RTL
+   (html[dir=rtl] select { background: none !important }). The field border is the theme's muted one (!important). */
+/* Each field starts at its own content width (base-select sizes to the chosen value), so a long finish name gets
+   more room than a short letter field; the row wraps when they do not fit. */
+.nt-pair-item__selwrap {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 96px;
+  max-width: 100%;
+}
+
+.nt-pair-item__chev {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #141414;
+}
+
+/* Outranks the theme's base-select rule (html:root:root body select) so the field stays one line. */
+html:root:root body .nt-pair-item select.nt-pair-item__select {
+  flex: 1 1 auto;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  height: 44px;
+  min-width: 0;
+  margin: 0;
+  padding-block: 0;
+  padding-inline: 16px 36px;
+  border: 1px solid #e5e5e5;
+  border-radius: 999px;
+  background-color: #fff;
+  color: #141414;
+  font-size: 14px;
+  text-overflow: ellipsis;
+}
+
+@supports not (appearance: base-select) {
+  html:root:root body .nt-pair-item select.nt-pair-item__select {
+    appearance: none;
+    -webkit-appearance: none;
+  }
+}
+
+html:root:root body .nt-pair-item select.nt-pair-item__select.is-missing {
+  border-color: #141414;
+  box-shadow: 0 0 0 1px #141414;
+}
+
+/* Outline, like the theme's "מעבר לתשלום": the solid black button stays the main add to cart only. */
+.nt-pair-item .nt-pair-item__add {
+  flex: 1 0 auto;
+  height: 44px;
+  padding-inline: 20px;
+  border: 1px solid #141414;
+  border-radius: 999px;
+  background: #fff;
+  color: #141414;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .nt-pair-item .nt-pair-item__add:not([disabled]):hover {
+    background: #141414;
+    color: #fff;
+  }
+}
+
+/* While an add is on its way: one click = one item. */
+.nt-pair-item.is-adding .nt-pair-item__add {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.nt-pair-item__error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #141414;
+}
+
+.nt-pair-item .nt-pair-item__add[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Cart drawer: one match, tighter, above the theme's own upsell list */
+.nt-pair--cart {
+  margin-block: 0 8px;
+  gap: 8px;
+}
+
+.nt-pair--cart .nt-pair-item {
+  gap: 10px;
+  padding: 10px;
+}
+
+.nt-pair--cart .nt-pair-item__top {
+  grid-template-columns: 56px minmax(0, 1fr);
+}
+
+html:root:root body .nt-pair--cart .nt-pair-item select.nt-pair-item__select,
+.nt-pair--cart .nt-pair-item .nt-pair-item__add {
+  font-size: 13px;
+}
+
+
+
+/* Photo and name open the viewer; a play mark when the product has a video. */
+.nt-pair-item__media {
+  position: relative;
+  cursor: zoom-in;
+}
+
+.nt-pair-item__play {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-start: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.9);
+  color: #141414;
+}
+
+.nt-pair-item__play svg {
+  margin-inline-start: 1px;
+}
+
+[dir='rtl'] .nt-pair-item__play svg {
+  margin-inline-start: 0;
+  margin-inline-end: 1px;
+}
+
+/* Viewer: every photo and video of the matched product, with its options and add button. */
+dialog.nt-pv {
+  width: min(520px, 100vw);
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: #141414;
+  overflow: hidden;
+}
+
+dialog.nt-pv::backdrop {
+  background: rgb(20 20 20 / 0.5);
+}
+
+/* The box scrolls (description under the add button); the close button is placed on the dialog, so it stays. */
+.nt-pv__box {
+  display: flex;
+  flex-direction: column;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nt-pv__desc {
+  padding: 0 16px 24px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #141414;
+  overflow-wrap: anywhere;
+}
+
+.nt-pv__desc > * {
+  margin: 0 0 8px;
+  font-size: inherit;
+}
+
+.nt-pv__close {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #141414;
+  cursor: pointer;
+}
+
+.nt-pv__stage {
+  position: relative;
+  flex: 0 0 auto;
+  background: #f5f5f5;
+}
+
+.nt-pv__track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.nt-pv__track::-webkit-scrollbar {
+  display: none;
+}
+
+.nt-pv__slide {
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100dvh - 290px);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: grid;
+  /* One cell of the slide's own size: without it a tall photo or video grows past the slide and is cut off. */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+.nt-pv__slide img,
+.nt-pv__slide video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nt-pv__arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #141414;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.nt-pv__arrow--prev {
+  inset-inline-start: 12px;
+}
+
+.nt-pv__arrow--next {
+  inset-inline-end: 12px;
+}
+
+/* The chevron points to inline-start; "next" and RTL mirror it. */
+.nt-pv__arrow--next svg,
+[dir='rtl'] .nt-pv__arrow--prev svg {
+  transform: scaleX(-1);
+}
+
+[dir='rtl'] .nt-pv__arrow--next svg {
+  transform: none;
+}
+
+.nt-pv__arrow[disabled] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nt-pv--single .nt-pv__arrow,
+.nt-pv--single .nt-pv__dots {
+  display: none;
+}
+
+@media (hover: none) {
+  .nt-pv__arrow {
+    display: none;
+  }
+}
+
+.nt-pv__dots {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  padding-block: 8px 0;
+}
+
+.nt-pv__dot {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.nt-pv__dot::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  border-radius: 50%;
+  background: #e5e5e5;
+}
+
+.nt-pv__dot[aria-current='true']::before {
+  background: #141414;
+}
+
+.nt-pv__foot {
+  display: grid;
+  gap: 12px;
+  padding: 8px 16px 16px;
+}
+
+.nt-pv__info {
+  display: grid;
+  gap: 4px;
+}
+
+.nt-pv__name {
+  font-size: 16px;
+  line-height: 1.35;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nt-pv .nt-pv__item {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Phones: the viewer fills the screen, media on top, name / options / add at the bottom. */
+@media (max-width: 559px) {
+  dialog.nt-pv {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .nt-pv__box {
+    height: 100%;
+  }
+
+  .nt-pv__stage {
+    height: calc(100dvh - 300px);
+    min-height: 240px;
+  }
+
+  .nt-pv__track {
+    height: 100%;
+  }
+
+  .nt-pv__slide {
+    height: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+  }
+}
+
+/* ---------- 'checkbox' style (2026-12-22). Rollback: snippets/nt-pair-config.liquid, style = 'button'. ----------
+   Quieter than the first version: no box per item and no add button. A hairline list, a tick box,
+   photo / name / price; the options open under a ticked item. The offer is a line of text, not a pill. */
+.nt-pair[data-mode='checkbox'] .nt-pair__head {
+  display: grid;
+  justify-content: start;
+  gap: 2px;
+}
+
+.nt-pair[data-mode='checkbox'] .nt-pair__offer {
+  display: block;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+.nt-pair[data-mode='checkbox'] .nt-pair__list {
+  gap: 0;
+  border-top: 1px solid #e5e5e5;
+}
+
+.nt-pair[data-mode='checkbox'] .nt-pair-item {
+  gap: 0;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid #e5e5e5;
+  background: none;
+}
+
+.nt-pair[data-mode='checkbox'] .nt-pair-item__top {
+  grid-template-columns: 20px 56px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.nt-pair[data-mode='checkbox'] .nt-pair-item__name {
+  cursor: pointer;
+}
+
+/* Options only under a ticked item, lined up with the photo. */
+.nt-pair[data-mode='checkbox'] .nt-pair-item__pfc {
+  padding-inline-start: 32px;
+}
+
+.nt-pair[data-mode='checkbox'] .nt-pair-item:not(.is-on) .nt-pair-item__pfc {
+  display: none;
+}
+
+.nt-pair[data-mode='checkbox'] .nt-pair-item.is-on .nt-pair-item__pfc {
+  padding-block-start: 12px;
+}
+
+.nt-pair[data-mode='checkbox'] .nt-pair-item.is-adding {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Tick box: outranks theme form styles. */
+html:root:root body .nt-pair-item input.nt-pair-item__check {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #141414;
+  border-radius: 2px;
+  background: #fff;
+  cursor: pointer;
+}
+
+html:root:root body .nt-pair-item input.nt-pair-item__check::before {
+  content: '';
+  width: 10px;
+  height: 5px;
+  border: solid #fff;
+  border-width: 0 0 1.5px 1.5px;
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+}
+
+html:root:root body .nt-pair-item input.nt-pair-item__check:checked {
+  background: #141414;
+}
+
+html:root:root body .nt-pair-item input.nt-pair-item__check:checked::before {
+  opacity: 1;
+}
+
+html:root:root body .nt-pair-item input.nt-pair-item__check:focus-visible {
+  outline: 2px solid #141414;
+  outline-offset: 2px;
+}
+
+/* Cart drawer, 'checkbox' style */
+.nt-pair--cart[data-mode='checkbox'] .nt-pair__offer {
+  font-size: 13px;
+}
+
+.nt-pair--cart[data-mode='checkbox'] .nt-pair-item {
+  padding: 10px 0;
+}
+
+.nt-pair--cart[data-mode='checkbox'] .nt-pair-item__top {
+  grid-template-columns: 20px 48px minmax(0, 1fr);
+}
+
+/* In the viewer the add button is the only action: solid. */
+.nt-pv .nt-pair-item .nt-pair-item__add {
+  background: #141414;
+  color: #fff;
+}
+
+/* More than 8 media: a counter instead of the dots. */
+.nt-pv__count {
+  display: none;
+  padding-block: 8px 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 20px;
+  color: #6b6b6b;
+  direction: ltr;
+}
+
+.nt-pv--many .nt-pv__dots {
+  display: none;
+}
+
+.nt-pv--many .nt-pv__count {
+  display: block;
+}
+
+.nt-pv--single .nt-pv__count {
+  display: none;
+}
+
+/* Cart drawer suggestion panel: the title row opens / closes it (nt-panel-toggle in nt-pair-offer.js).
+   Heading, then the offer on its own line under it, like the PDP block (Ben 2026-12-22: the 12px title and the
+   13px offer at the far end of the row were the smallest text in the drawer, "לא רואים את הכותרות"). */
+.nt-cdp-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nt-cdp-text {
+  display: grid;
+  gap: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.nt-cdp-toggle .cart-drawer-products__title,
+.nt-cdp-toggle .nt-cdp-title {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #141414;
+}
+.nt-cdp-toggle .nt-cdp-offer {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: #141414;
+}
+.nt-cdp-chev {
+  flex: none;
+  display: inline-flex;
+  padding: 4px;
+  margin-inline-end: -4px;
+  transition: transform 0.2s ease;
+}
+/* IL: no tab underline and no line under the heading (the card has its own border), so the open panel
+   stays about as tall as before and the order total keeps its place above the checkout button. */
+.cart-drawer-products__header.nt-cdp-head {
+  padding-bottom: 8px;
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+/* noritamy.com: own panel in place of the cart slider (snippets/nt-pair-cart.liquid), same spacing as that slider. */
+.nt-cdp {
+  padding: 15px var(--cart-drawer-padding, 15px);
+  border-top: 1px solid var(--color-border, #e5e5e5);
+  width: 100%;
+}
+@media screen and (min-width: 750px) {
+  .nt-cdp {
+    padding-left: var(--cart-drawer-padding-desktop, 30px);
+    padding-right: var(--cart-drawer-padding-desktop, 30px);
+  }
+}
+.nt-cdp .nt-cdp-body {
+  padding-top: 12px;
+}
+/* Horizon fades the top 16px (desktop 24px) of the cart summary (mask-image, snippets/header-actions.liquid) so content
+   scrolled under its top edge fades out. With the summary's top padding at 2px that strip held our heading
+   (Ben 2026-12-22: "עדיין דהוי למעלה"). No fade while the summary is at its top; it returns once it scrolls
+   (html.nt-sum-scrolled, set in nt-pair-offer.js). */
+html:not(.nt-sum-scrolled) .cart-drawer__summary:has(.nt-cdp-head) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.nt-cdp-toggle:focus-visible {
+  outline: 2px solid #141414;
+  outline-offset: 2px;
+}
+html.nt-cdp-closed .nt-cdp-body {
+  display: none;
+}
+html.nt-cdp-closed .nt-cdp-chev {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-cdp-chev {
+    transition: none;
+  }
+}
+
+/* With the offer open, the order total stays in view right above the checkout button. Sticky works only
+ inside the parent's box, so the total's two wrappers step aside (display: contents). */
+.cart-drawer__summary:has(.nt-pair--cart) .cart__summary-totals,
+.cart-drawer__summary:has(.nt-pair--cart) .cart__total-container {
+  display: contents;
+}
+.cart-drawer__summary:has(.nt-pair--cart) .cart__summary-totals > .cart-actions,
+.cart-drawer__summary:has(.nt-pair--cart) .cart__total-container > * {
+  width: 100%;
+}
+.cart-drawer__summary:has(.nt-pair--cart) .cart__total {
+  position: sticky;
+  bottom: 44px;
+  z-index: 2;
+  padding-block: 10px;
+  background: var(--color-background, #fff);
+}
