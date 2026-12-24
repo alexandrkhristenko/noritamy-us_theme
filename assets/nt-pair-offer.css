@@ -695,14 +695,6 @@ html:root:root body .nt-pair-item input.nt-pair-item__check:focus-visible {
 .nt-cdp .nt-cdp-body {
   padding-top: 12px;
 }
-/* Horizon fades the top 16px (desktop 24px) of the cart summary (mask-image, snippets/header-actions.liquid) so content
-   scrolled under its top edge fades out. With the summary's top padding at 2px that strip held our heading
-   (Ben 2026-12-22: "עדיין דהוי למעלה"). No fade while the summary is at its top; it returns once it scrolls
-   (html.nt-sum-scrolled, set in nt-pair-offer.js). */
-html:not(.nt-sum-scrolled) .cart-drawer__summary:has(.nt-cdp-head) {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
 .nt-cdp-toggle:focus-visible {
   outline: 2px solid #141414;
   outline-offset: 2px;
@@ -719,20 +711,59 @@ html.nt-cdp-closed .nt-cdp-chev {
   }
 }
 
-/* With the offer open, the order total stays in view right above the checkout button. Sticky works only
- inside the parent's box, so the total's two wrappers step aside (display: contents). */
-.cart-drawer__summary:has(.nt-pair--cart) .cart__summary-totals,
-.cart-drawer__summary:has(.nt-pair--cart) .cart__total-container {
+/* One scroll area for the whole cart drawer (Ben 2026-12-24: a third item was hidden and the cart did not move).
+   Before: only the item list scrolled, so a swipe or wheel over the offer, the totals or the button did nothing.
+   Now items, offer and totals scroll together, and the order total + checkout button stay pinned at the bottom.
+   The summary and its wrappers step aside (display: contents), because sticky works only inside the parent's box. */
+html .cart-drawer__content .cart-drawer__items {
+  flex: none;
+  height: auto;
+  overflow: visible;
+  padding-bottom: 16px;
+}
+html .cart-drawer__content .cart-drawer__summary,
+.cart-drawer__summary .cart__summary-totals,
+.cart-drawer__summary .cart__total-container {
   display: contents;
 }
-.cart-drawer__summary:has(.nt-pair--cart) .cart__summary-totals > .cart-actions,
-.cart-drawer__summary:has(.nt-pair--cart) .cart__total-container > * {
-  width: 100%;
+.cart-drawer__summary > *,
+.cart-drawer__summary .cart__summary-totals > *,
+.cart-drawer__summary .cart__total-container > *,
+.cart-drawer__summary .cart__ctas > * {
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
-.cart-drawer__summary:has(.nt-pair--cart) .cart__total {
+.cart-drawer__summary > *:not(.cart__summary-totals, .cart__ctas),
+.cart-drawer__summary .cart__summary-totals > *:not(.cart__total-container),
+.cart-drawer__summary .cart__total-container > * {
+  width: 100%;
+  padding-inline: var(--cart-drawer-summary-padding);
+}
+/* Its lines keep the same side gap as the rest. */
+.cart-drawer__summary .cart__summary-totals > .cart-actions {
+  width: calc(100% - 2 * var(--cart-drawer-summary-padding));
+  margin-inline: var(--cart-drawer-summary-padding);
+  padding-inline: 0;
+}
+/* A short cart: the summary still sits at the bottom of the drawer. */
+.cart-drawer__summary > :first-child:not(.cart__summary-totals),
+.cart-drawer__summary > .cart__summary-totals:first-child > .cart-actions {
+  margin-top: auto;
+}
+.cart-drawer__summary .cart__total {
   position: sticky;
-  bottom: 44px;
+  bottom: 60px; /* height of the pinned checkout block */
   z-index: 2;
   padding-block: 10px;
   background: var(--color-background, #fff);
+}
+html .cart-drawer__content .cart-drawer__summary .nt-checkout-pin {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding: 8px var(--cart-drawer-summary-padding);
+  background: var(--color-background, #fff);
+}
+.cart-drawer__summary .cart__ctas > *:not(.nt-checkout-pin) {
+  padding-inline: var(--cart-drawer-summary-padding);
 }

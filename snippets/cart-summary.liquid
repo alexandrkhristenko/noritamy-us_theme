@@ -111,6 +111,7 @@
 </div>
 
 <div class="cart__ctas">
+  <div class="nt-checkout-pin">
   <button
     type="submit"
     id="checkout"
@@ -123,6 +124,7 @@
   >
     {{ 'content.checkout' | t }}
   </button>
+  </div>
 
   {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons %}
     <div class="additional-checkout-buttons additional-checkout-buttons--vertical">
