@@ -40,7 +40,14 @@
   assign catalogue_fallback = '/collections/shop-all'
   assign home_fallback = '/'
 
+  # The language and country prefix of this store (/en-gb) does not exist on noritamy.co.il, so drop it.
   assign il_path = request.path
+  if routes.root_url != '/'
+    assign il_path = il_path | remove_first: routes.root_url
+    if il_path == blank
+      assign il_path = '/'
+    endif
+  endif
   assign resolved = false
 
   case request.page_type
