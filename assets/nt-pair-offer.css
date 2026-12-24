@@ -99,6 +99,14 @@
   color: #6b6b6b;
 }
 
+/* "when bought together": its own line under the price */
+.nt-pair-item__note {
+  flex-basis: 100%;
+  margin-top: -6px;
+  color: #6b6b6b;
+  font-size: 12px;
+}
+
 .nt-pair-item__pfc {
   display: block;
 }

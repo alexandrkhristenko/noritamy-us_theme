@@ -52,6 +52,14 @@
       else
         echo '20% off Second piece'
       endif
+    # Under the price on the PDP: the discount needs both items in the cart, the match alone costs full price
+    # (agreed with Ben 2026-12-24).
+    when 'price_note'
+      if nt_he
+        echo 'בקנייה יחד'
+      else
+        echo 'when bought together'
+      endif
     # Title of the cart panel when it shows a match. Blank = the theme setting's own title.
     when 'cart_title'
       if nt_he

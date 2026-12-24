@@ -178,6 +178,9 @@
         {%- if pct > 0 -%}
           <span class="nt-pair-item__now" data-now>{{ now_cents | money_without_trailing_zeros }}</span>
           <s class="nt-pair-item__was" data-was>{{ pv.price | money_without_trailing_zeros }}</s>
+          {%- if context == 'pdp' -%}
+            <span class="nt-pair-item__note">{%- render 'nt-pair-config', key: 'price_note' -%}</span>
+          {%- endif -%}
         {%- else -%}
           <span class="nt-pair-item__now" data-now>{{ pv.price | money_without_trailing_zeros }}</span>
         {%- endif -%}
