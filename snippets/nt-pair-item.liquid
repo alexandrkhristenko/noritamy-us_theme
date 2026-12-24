@@ -8,6 +8,7 @@
   @param {string} context - 'pdp' or 'cart'. Stored on the line item as _nt_pair (to measure the offer), and used as
     the form's data-section-id: NOT the main section id, so the theme's ring size check
     (size-dropdown-validation.js, keyed on the main section id) does not lock this button.
+  @param {string} [main_handle] - Handle of the main product this match is offered for (tracking only).
   @param {string} [mode] - 'checkbox': a tick box, the options show once ticked, no add button of its own
     (PDP: ticked items go in with the main add to cart; cart: ticking adds). 'button' (default): the first
     version, options + "add to cart" button always shown. Switch: snippets/nt-pair-config.liquid, key 'style'.
@@ -32,6 +33,10 @@
     render 'nt-pair-config', key: 'sold_out'
   endcapture
   assign sold_out = sold_out | strip
+  capture version
+    render 'nt-pair-config', key: 'version'
+  endcapture
+  assign version = version | strip
   # PDP: the button adds the main product too while it is not in the cart (nt-pair-offer.js).
   capture add_both
     render 'nt-pair-config', key: 'add_both'
@@ -144,6 +149,8 @@
   data-l-prev="{{ 'accessibility.slideshow_previous' | t | escape }}"
   data-l-next="{{ 'accessibility.slideshow_next' | t | escape }}"
   data-product-id="{{ p.id }}"
+  data-main="{{ main_handle | escape }}"
+  data-version="{{ version | escape }}"
 >
   <div class="nt-pair-item__top">
     {%- liquid
@@ -196,6 +203,7 @@
       <input type="hidden" name="id" ref="variantId" value="{{ ready_id }}">
       <input type="hidden" name="quantity" value="1">
       <input type="hidden" name="properties[_nt_pair]" value="{{ context }}">
+      <input type="hidden" name="properties[_nt_pair_v]" value="{{ version | escape }}">
       {%- unless p.has_only_default_variant -%}
         {%- for option in p.options_with_values -%}
           {%- liquid

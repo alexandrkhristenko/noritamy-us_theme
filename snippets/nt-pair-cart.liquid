@@ -46,6 +46,7 @@
       endif
     endfor
     assign nt_handles = ''
+    assign nt_src = ''
     assign nt_match = ''
     for item in cart.items
       if nt_units > nt_max
@@ -79,6 +80,11 @@
         assign nt_csv = nt_keep
       endif
       assign nt_handles = nt_handles | append: nt_csv | append: ','
+      # Which cart product each match belongs to (tracking): ",match>main".
+      assign nt_src_list = nt_csv | split: ','
+      for h in nt_src_list
+        assign nt_src = nt_src | append: ',' | append: h | append: '>' | append: item.product.handle
+      endfor
       if nt_match == blank
         assign nt_match = item.variant.options | join: '|'
       endif
@@ -97,7 +103,9 @@
       {%- if nt_in_cart contains pid -%}{%- continue -%}{%- endif -%}
       {%- assign nt_shown = nt_shown | plus: 1 -%}
       {%- assign nt_pair_ids = nt_pair_ids | append: p.id | append: ',' -%}
-      {%- render 'nt-pair-item', p: p, pct: nt_pct, match: nt_match, section_id: section.id, context: 'cart', mode: nt_style -%}
+      {%- assign nt_key = ',' | append: h | append: '>' -%}
+      {%- assign nt_main = nt_src | split: nt_key | slice: 1, 1 | join: '' | split: ',' | first -%}
+      {%- render 'nt-pair-item', p: p, pct: nt_pct, match: nt_match, section_id: section.id, context: 'cart', mode: nt_style, main_handle: nt_main -%}
     {%- endfor -%}
   {%- endcapture -%}
 {%- endunless -%}

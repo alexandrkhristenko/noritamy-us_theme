@@ -60,7 +60,7 @@
     {%- if p == blank or p.available == false or p.id == product.id -%}{%- continue -%}{%- endif -%}
     {%- if cheaper_only == 'yes' and p.price_max > ref_price -%}{%- continue -%}{%- endif -%}
     {%- assign shown = shown | plus: 1 -%}
-    {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style, main_in_cart: main_in_cart -%}
+    {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style, main_in_cart: main_in_cart, main_handle: product.handle -%}
   {%- endfor -%}
 {%- endcapture -%}
 {%- if items != blank and product.available -%}

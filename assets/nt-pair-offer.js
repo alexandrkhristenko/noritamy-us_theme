@@ -10,6 +10,85 @@
  * each time, listeners sit on this element (delegated), and after a morph the shopper's own choices are
  * put back (resync). The submit guard resolves the variant again right before every add.
  */
+/* ---------------------------------------------------------------- tracking
+ * Pushes to window.dataLayer only; GTM forwards to GA4 (docs/pair-offer-tracking.md). Same envelope and field names as
+ * assets/product-tracking.js, so no new GTM variable or GA4 dimension is needed, only the event names in the trigger.
+ */
+const NT_EVENT_FIELDS = {
+  position_served: null, position_shown: null, personalized: null, tile_product_id: null, tile_price: null,
+  tile_discount_pct: null, tile_on_sale: null, tile_material: null, tile_letter: null, tile_window: null,
+  tile_click_source: null, tile_collection: null, media_type: null, details_name: null, image_index: null,
+  option_name: null, option_value: null, pdp_mode: null, deep_trigger: null, atc_source: null,
+};
+
+/** The match as it is now. Taken at the tap: the cart drawer can put another product into the same element right after. */
+function ntSnapshot(item) {
+  const variant = item.current();
+  const slots = item.parentElement ? Array.from(item.parentElement.querySelectorAll('nt-pair-item')) : [];
+  const name = item.querySelector('.nt-pair-item__name');
+  return {
+    main: item.dataset.main || null,
+    version: item.dataset.version || null,
+    pct: item.pct,
+    window: item.dataset.context || null,
+    position: slots.indexOf(item) + 1 || null,
+    id: String(item.dataset.productId),
+    variant: variant ? String(variant.id) : null,
+    price: variant ? item.pairCents(variant.p) / 100 : null,
+    name: name ? name.textContent.trim() : null,
+  };
+}
+
+function ntTrack(event, snap, fields) {
+  try {
+    const layer = (window.dataLayer = window.dataLayer || []);
+    const currency = (window.Shopify && window.Shopify.currency && window.Shopify.currency.active) || null;
+    layer.push({ ecommerce: null });
+    layer.push({
+      ...NT_EVENT_FIELDS,
+      event,
+      feature_version: snap.version,
+      tile_collection: snap.main && `pair:${snap.main}`,
+      tile_product_id: snap.id,
+      tile_price: snap.price,
+      tile_discount_pct: snap.pct,
+      tile_window: snap.window,
+      position_served: snap.position,
+      position_shown: snap.position,
+      ...fields,
+      ecommerce: {
+        currency,
+        value: snap.price,
+        items: [{ item_id: snap.id, item_variant: snap.variant, item_name: snap.name, price: snap.price, quantity: 1 }],
+      },
+    });
+  } catch {}
+}
+
+/** pair_offer_view: half of a match is on screen. Once per match and place (page / cart) per page view. */
+const ntSeen = new Set();
+const ntViewWatch =
+  'IntersectionObserver' in window
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach(({ isIntersecting, target }) => {
+            if (!isIntersecting) return;
+            const key = `${target.dataset.context}:${target.dataset.productId}`;
+            if (ntSeen.has(key)) return;
+            ntSeen.add(key);
+            ntTrack('pair_offer_view', ntSnapshot(target));
+          });
+        },
+        { threshold: 0.5 }
+      )
+    : null;
+/** Again after a new product was put into the element: the observer only reports changes. */
+function ntWatchView(item) {
+  if (!ntViewWatch) return;
+  ntViewWatch.unobserve(item);
+  ntViewWatch.observe(item);
+}
+
 class NtPairItem extends HTMLElement {
   static observedAttributes = ['data-product-id'];
 
@@ -76,6 +155,7 @@ class NtPairItem extends HTMLElement {
   }
 
   init() {
+    ntWatchView(this);
     if (this.selects.length) {
       this.preferAvailable();
       this.resolve();
@@ -184,6 +264,7 @@ class NtPairItem extends HTMLElement {
   flagMissing() {
     const missing = this.selects.find((s) => !s.value);
     if (!missing) return;
+    ntTrack('pair_offer_size_missing', ntSnapshot(this), { atc_source: 'match', option_name: missing.getAttribute('aria-label') });
     missing.classList.add('is-missing');
     missing.focus();
     // Size: the button says "בחרי מידה", like the PDP button before a size is chosen. Any change restores it (resolve).
@@ -294,6 +375,8 @@ class NtPanelToggle extends HTMLElement {
       this.addEventListener('click', (event) => {
         if (!(event.target instanceof Element) || !event.target.closest('button')) return;
         ntCdpClosed = !ntCdpClosed;
+        const offered = document.querySelector('.nt-pair--cart nt-pair-item');
+        if (offered) ntTrack(ntCdpClosed ? 'pair_offer_close' : 'pair_offer_reopen', ntSnapshot(offered));
         try {
           sessionStorage.setItem(NT_CDP_KEY, ntCdpClosed ? '1' : '0');
         } catch {}
@@ -404,6 +487,7 @@ class NtPairViewer {
 
   open(item) {
     this.item = item;
+    ntTrack('pair_offer_open', ntSnapshot(item));
     this.token = (this.token || 0) + 1;
     const token = this.token;
     const d = this.dialog;
@@ -584,6 +668,10 @@ class NtPairViewer {
     if (!idInput || !idInput.value) {
       const missing = this.clones.find((s) => !s.value);
       if (missing) {
+        ntTrack('pair_offer_size_missing', ntSnapshot(item), {
+          atc_source: 'viewer',
+          option_name: missing.getAttribute('aria-label'),
+        });
         missing.classList.add('is-missing');
         missing.focus();
         if (missing.hasAttribute('data-size') && item.dataset.chooseSize) this.addBtn.textContent = item.dataset.chooseSize;
@@ -592,6 +680,7 @@ class NtPairViewer {
     }
     const form = item.form;
     const button = item.button;
+    item.fromViewer = true;
     this.dialog.close();
     // Added here, so it must not be added a second time with the main product.
     if (item.checked && !item.isCartPick) item.checked = false;
@@ -698,11 +787,13 @@ async function ntAddBoth(item, block) {
     const inCart = await ntReadCart(block).catch(() => false);
     if (inCart) {
       done();
+      item.fromViewer = Boolean(item.adding && item.adding.viewer);
       item.form.requestSubmit();
       return;
     }
     const main = ntMainForm(block);
     if (!main || ntMainNeedsSize(main)) {
+      if (main) ntTrack('pair_offer_size_missing', item.adding || ntSnapshot(item), { atc_source: 'main' });
       done();
       return;
     }
@@ -731,6 +822,7 @@ async function ntAddBoth(item, block) {
       return;
     }
     done();
+    if (item.adding) item.adding.source = 'both';
     ntSetMainInCart(block, true);
     item.dispatchEvent(
       new CustomEvent('cart:update', {
@@ -815,6 +907,8 @@ if (!window.ntPairSubmitGuard) {
       }
       item.hideError();
       item.classList.add('is-adding');
+      item.adding = { ...ntSnapshot(item), source: 'match', viewer: Boolean(item.fromViewer) };
+      item.fromViewer = false;
       clearTimeout(item.addingTimer);
       item.addingTimer = setTimeout(() => item.classList.remove('is-adding'), 6000);
       // PDP, main product not in the cart: the match alone would cost full price, so one tap adds both.
@@ -835,6 +929,12 @@ if (!window.ntPairSubmitGuard) {
       if (!item) return;
       clearTimeout(item.addingTimer);
       item.classList.remove('is-adding');
+      // tile_click_source: 'both' = one tap added the main product too, 'match' = the match only.
+      const added = item.adding;
+      item.adding = null;
+      if (added && !(event.detail && event.detail.data && event.detail.data.didError)) {
+        ntTrack('pair_offer_add', added, { tile_click_source: added.source, tile_window: added.viewer ? 'viewer' : added.window });
+      }
     },
     true
   );
