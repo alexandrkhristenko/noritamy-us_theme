@@ -18,6 +18,12 @@
         display: inline-block;
     }
 
+    /* Only the last step may wrap, so each slash stays next to its own step on a phone. */
+    .breadcrumbs__item:has(~ .breadcrumbs__item) {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
     .breadcrumbs__item:has(~ .breadcrumbs__item):after {
         content: '/';
         display: inline-block;
@@ -56,7 +62,7 @@ font-family: var(--font-body--family);
     <nav class="breadcrumbs section-content-wrapper section-content-wrapper" role="navigation" aria-label="breadcrumbs">
         <ol class="breadcrumbs__list">
             <li class="breadcrumbs__item">
-                <a class="breadcrumbs__link" href="/">Home</a>
+                <a class="breadcrumbs__link" href="{{ routes.root_url }}">Home</a>
             </li>
             {%- case t -%}
                 {%- when 'page' -%}
@@ -83,6 +89,24 @@ font-family: var(--font-body--family);
                       if collection.handle != blank and collection.handle != crumb_category.handle
                         assign crumb_subcategory = collection
                       endif
+
+                      # No collection in the URL (the usual case): show the product's own collection, so each
+                      # Hand Chains or Bismuth product links back to that page. First match in this order wins.
+                      # Only collections named here are used: price, sale and app collections never show.
+                      if crumb_subcategory.url == blank
+                        assign nt_crumb_handles = 'hand-chains,bismuth,scripted,linked-theory,paper-clips,pine,lines,geometry,body-chains,ear-cuffs,ear-chains,studs,chokers,cuffs' | split: ','
+                        for h in nt_crumb_handles
+                          for c in product.collections
+                            if c.handle == h
+                              assign crumb_subcategory = c
+                              break
+                            endif
+                          endfor
+                          if crumb_subcategory.url != blank
+                            break
+                          endif
+                        endfor
+                      endif
                     -%}
 
                     {%- if crumb_category and crumb_category.url -%}
@@ -99,41 +123,7 @@ font-family: var(--font-body--family);
                         <a class="breadcrumbs__link" href="{{ product.url }}"
                            aria-current="page">{{ product.title }}</a>
                     </li>
-                    <script type="application/ld+json">
-                    {
-                      "@context": "https://schema.org",
-                      "@type": "BreadcrumbList",
-                      "itemListElement": [
-                        {
-                          "@type": "ListItem",
-                          "position": 1,
-                          "name": "Home",
-                          "item": "{{ shop.url }}"
-                        }
-                        {%- if collection.url -%}
-                        ,{
-                          "@type": "ListItem",
-                          "position": 2,
-                          "name": {{ collection.title | json }},
-                          "item": "{{ shop.url }}{{ collection.url }}"
-                        },
-                        {
-                          "@type": "ListItem",
-                          "position": 3,
-                          "name": {{ product.title | json }},
-                          "item": "{{ shop.url }}{{ product.url }}"
-                        }
-                        {%- else -%}
-                        ,{
-                          "@type": "ListItem",
-                          "position": 2,
-                          "name": {{ product.title | json }},
-                          "item": "{{ shop.url }}{{ product.url }}"
-                        }
-                        {%- endif -%}
-                      ]
-                    }
-                    </script>
+                    {% render 'nt-breadcrumb-data', home_name: 'Home', category: crumb_category, subcategory: crumb_subcategory, current_name: product.title, current_url: product.url %}
                 {%- when 'collection' -%}
                     {%- if current_tags -%}
                         <li class="breadcrumbs__item">
@@ -149,6 +139,7 @@ font-family: var(--font-body--family);
                             <a class="breadcrumbs__link" href="{{ collection.url }}"
                                aria-current="page">{{ collection.title }}</a>
                         </li>
+                        {% render 'nt-breadcrumb-data', home_name: 'Home', current_name: collection.title, current_url: collection.url %}
                     {%- endif -%}
                 {%- when 'blog' -%}
                     {%- if current_tags -%}

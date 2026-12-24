@@ -1,0 +1,51 @@
+{%- comment -%}
+  Breadcrumb data for Google (LIN-419). Same steps as the visible breadcrumbs: rendered by
+  sections/breadcrumps.liquid, which passes the category it already worked out.
+
+  Accepts:
+  - home_name: {String}
+  - category: {Collection} optional
+  - subcategory: {Collection} optional
+  - current_name: {String}
+  - current_url: {String}
+{%- endcomment -%}
+{%- assign position = 1 -%}
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": {{ home_name | json }},
+        "item": {{ request.origin | append: routes.root_url | json }}
+      },
+      {%- if category.url != blank -%}
+        {%- assign position = position | plus: 1 -%}
+        {
+          "@type": "ListItem",
+          "position": {{ position }},
+          "name": {{ category.title | json }},
+          "item": {{ request.origin | append: category.url | json }}
+        },
+      {%- endif -%}
+      {%- if subcategory.url != blank -%}
+        {%- assign position = position | plus: 1 -%}
+        {
+          "@type": "ListItem",
+          "position": {{ position }},
+          "name": {{ subcategory.title | json }},
+          "item": {{ request.origin | append: subcategory.url | json }}
+        },
+      {%- endif -%}
+      {%- assign position = position | plus: 1 -%}
+      {
+        "@type": "ListItem",
+        "position": {{ position }},
+        "name": {{ current_name | json }},
+        "item": {{ request.origin | append: current_url | json }}
+      }
+    ]
+  }
+</script>
