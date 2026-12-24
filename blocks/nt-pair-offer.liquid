@@ -27,6 +27,15 @@
   assign cheaper_only = cheaper_only | strip
   assign ref_price = product.price_min
 
+  # The discount needs the main product in the cart as well; until it is there, the button adds both.
+  assign main_in_cart = false
+  for ci in cart.items
+    if ci.product_id == product.id
+      assign main_in_cart = true
+      break
+    endif
+  endfor
+
   assign handles = ''
   assign mf = product.metafields.veridian.pair_with.value
   if mf != blank
@@ -51,13 +60,13 @@
     {%- if p == blank or p.available == false or p.id == product.id -%}{%- continue -%}{%- endif -%}
     {%- if cheaper_only == 'yes' and p.price_max > ref_price -%}{%- continue -%}{%- endif -%}
     {%- assign shown = shown | plus: 1 -%}
-    {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style -%}
+    {%- render 'nt-pair-item', p: p, pct: pct, match: match, section_id: section.id, context: 'pdp', mode: style, main_in_cart: main_in_cart -%}
   {%- endfor -%}
 {%- endcapture -%}
-{%- if items != blank -%}
+{%- if items != blank and product.available -%}
   {{ 'nt-pair-offer.css' | asset_url | stylesheet_tag }}
   <script src="{{ 'nt-pair-offer.js' | asset_url }}" type="module"></script>
-  <div class="nt-pair nt-pair--pdp" data-mode="{{ style }}" data-anchor-id="{{ product.id }}" {{ block.shopify_attributes }}>
+  <div class="nt-pair nt-pair--pdp" data-mode="{{ style }}" data-anchor-id="{{ product.id }}" data-main-in-cart="{{ main_in_cart }}" {{ block.shopify_attributes }}>
     <div class="nt-pair__head">
       <h3 class="nt-pair__title">{{ heading | strip }}</h3>
       {%- assign offer = offer | strip -%}

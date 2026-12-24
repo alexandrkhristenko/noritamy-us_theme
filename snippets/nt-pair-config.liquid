@@ -53,6 +53,14 @@
       if nt_he
         echo 'יתכן שתאהבי גם...'
       endif
+    # PDP button while the main product is not in the cart: one tap adds both, since the discount needs both.
+    # PROVISIONAL wording, waiting for Elinor's approval (2026-12-24).
+    when 'add_both'
+      if nt_he
+        echo 'הוספת שניהם לסל'
+      else
+        echo 'Add both to cart'
+      endif
     when 'sold_out'
       if nt_he
         echo 'התכשיט אינו במלאי כרגע'

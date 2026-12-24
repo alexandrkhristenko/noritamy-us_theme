@@ -711,3 +711,21 @@ html.nt-cdp-closed .nt-cdp-chev {
     transition: none;
   }
 }
+
+/* With the offer open, the order total stays in view right above the checkout button. Sticky works only
+ inside the parent's box, so the total's two wrappers step aside (display: contents). */
+.cart-drawer__summary:has(.nt-pair--cart) .cart__summary-totals,
+.cart-drawer__summary:has(.nt-pair--cart) .cart__total-container {
+  display: contents;
+}
+.cart-drawer__summary:has(.nt-pair--cart) .cart__summary-totals > .cart-actions,
+.cart-drawer__summary:has(.nt-pair--cart) .cart__total-container > * {
+  width: 100%;
+}
+.cart-drawer__summary:has(.nt-pair--cart) .cart__total {
+  position: sticky;
+  bottom: 44px;
+  z-index: 2;
+  padding-block: 10px;
+  background: var(--color-background, #fff);
+}

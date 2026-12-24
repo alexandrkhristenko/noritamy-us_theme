@@ -32,6 +32,11 @@
     render 'nt-pair-config', key: 'sold_out'
   endcapture
   assign sold_out = sold_out | strip
+  # PDP: the button adds the main product too while it is not in the cart (nt-pair-offer.js).
+  capture add_both
+    render 'nt-pair-config', key: 'add_both'
+  endcapture
+  assign add_both = add_both | strip
   capture round
     render 'nt-pair-config', key: 'round'
   endcapture
@@ -40,6 +45,12 @@
   # Preselect: options with up to 3 values take the anchor's value when it exists (same finish), else the first.
   # Options with more values (letter) and every size option start empty and must be chosen: the PDP size
   # dropdown never preselects a size either (variant-main-picker.liquid, same size test).
+  # Good Eye Bracelet: every gold color shares one photo (red string, clear stone), so those are preselected.
+  # Without this the card showed a red bracelet with "black" chosen.
+  assign photo_values = ''
+  if p.handle == 'the-good-eye-chain-bracelet-ge-100'
+    assign photo_values = '|אדום|לבן|Red|White|'
+  endif
   assign chosen = ''
   for option in p.options_with_values
     assign pick = ''
@@ -54,6 +65,12 @@
         assign vn = val | append: ''
         if match_list contains vn
           assign pick = vn
+        endif
+      endfor
+      for val in option.values
+        assign vn = '|' | append: val | append: '|'
+        if photo_values contains vn
+          assign pick = val | append: ''
         endif
       endfor
     endif
@@ -121,6 +138,7 @@
   data-sold-out="{{ sold_out | escape }}"
   data-choose-size="{{ choose_size | escape }}"
   data-add-label="{{ 'actions.add_to_cart' | t | escape }}"
+  {% if context == 'pdp' %}data-both-label="{{ add_both | escape }}"{% endif %}
   data-url="{{ p.url }}"
   data-l-close="{{ 'accessibility.close_dialog' | t | escape }}"
   data-l-prev="{{ 'accessibility.slideshow_previous' | t | escape }}"
@@ -224,7 +242,7 @@
         {%- endfor -%}
       {%- endunless -%}
       {%- if mode != 'checkbox' -%}
-        <button type="submit" name="add" class="nt-pair-item__add" data-add>{{ 'actions.add_to_cart' | t }}</button>
+        <button type="submit" name="add" class="nt-pair-item__add" data-add>{% if context == 'pdp' and main_in_cart != true %}{{ add_both }}{% else %}{{ 'actions.add_to_cart' | t }}{% endif %}</button>
       {%- endif -%}
     {%- endform -%}
   </product-form-component>
