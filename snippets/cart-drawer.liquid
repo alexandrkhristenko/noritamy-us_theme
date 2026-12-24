@@ -12,12 +12,6 @@ added.
         src="{{ 'cart-drawer.js' | asset_url }}"
         type="module"
 ></script>
-{%- comment -%}
-  NT pair offer: loaded with the drawer, on every page. A script inside the drawer's re-rendered content does not
-  run when the first item is added from a page without the offer (quick add on a collection or search page).
-{%- endcomment -%}
-{{ 'nt-pair-offer.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'nt-pair-offer.js' | asset_url }}" type="module"></script>
 
 <cart-drawer-component
         class="cart-drawer"
@@ -112,11 +106,7 @@ added.
             <div
                     class="cart-drawer__summary"
             >
-              {%- comment -%} NT pair offer: a match of a cart product, in place of the slider (snippets/nt-pair-cart.liquid). {%- endcomment -%}
-              {%- capture nt_pair_cart -%}{% render 'nt-pair-cart', title: settings.cart_drawer_slider_title %}{%- endcapture -%}
-              {%- if nt_pair_cart != blank -%}
-                {{ nt_pair_cart }}
-              {%- elsif settings.cart_drawer_slider_collection != blank -%}
+              {%- if settings.cart_drawer_slider_collection != blank -%}
                 {% render 'cart-drawer-slider', slider_collection: settings.cart_drawer_slider_collection, slider_title: settings.cart_drawer_slider_title %}
               {%- endif -%}
               {% render 'cart-summary' %}
