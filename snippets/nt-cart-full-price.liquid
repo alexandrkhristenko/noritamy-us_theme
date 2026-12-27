@@ -1,0 +1,19 @@
+{%- doc -%}
+  What the cart costs without any discount, in cents: compare-at prices where there is a sale, before the second piece
+  discount and codes. Lines that cost nothing (a free gift) are left out. Shown crossed out next to the order total.
+{%- enddoc -%}
+{%- liquid
+  assign nt_full = 0
+  for item in cart.items
+    if item.final_line_price == 0
+      continue
+    endif
+    assign nt_unit = item.original_price
+    if item.variant.compare_at_price > nt_unit
+      assign nt_unit = item.variant.compare_at_price
+    endif
+    assign nt_line = nt_unit | times: item.quantity
+    assign nt_full = nt_full | plus: nt_line
+  endfor
+  echo nt_full
+-%}

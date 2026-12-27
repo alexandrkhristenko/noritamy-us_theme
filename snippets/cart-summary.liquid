@@ -57,6 +57,10 @@
     else
       assign total_price = cart.total_price | money | replace: '.00', ''
     endif
+    capture nt_full
+      render 'nt-cart-full-price'
+    endcapture
+    assign nt_full = nt_full | strip | plus: 0
   -%}
 
   <div class="cart__total-container">
@@ -65,6 +69,12 @@
       role="status"
     >
       <span class="cart__total-label cart-primary-typography">{{ 'content.cart_estimated_total' | t }}</span>
+      {%- if nt_full > cart.total_price -%}
+        <span class="nt-cart-full">
+          <span class="visually-hidden">{{ 'content.price_regular' | t }}</span>
+          <s>{{ nt_full | money | replace: '.00', '' }}</s>
+        </span>
+      {%- endif -%}
       <text-component
         ref="cartTotal"
         value="{{ total_price | strip_html }}"
@@ -175,6 +185,21 @@
 
   .cart__installments {
     color: var(--color-foreground);
+  }
+
+  /* Full price, crossed out, right next to the total. */
+  .cart__total:has(.nt-cart-full) {
+    display: flex;
+    align-items: baseline;
+    column-gap: 8px;
+  }
+
+  .nt-cart-full {
+    margin-inline-start: auto;
+    font-weight: 400;
+    font-size: 14px;
+    opacity: 0.65;
+    white-space: nowrap;
   }
 
   .cart__market-terms a {
