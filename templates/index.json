@@ -12,22 +12,22 @@
     "nt_hero": {
       "type": "nt-hero",
       "settings": {
-        "video": "shopify://files/videos/banner-glasses-necklace-720p.mp4",
-        "image_2": "shopify://shop_images/noritamy-hero-red-visor.jpg",
         "image_2_position": "object-position: 50% 85%",
-        "video_3": "shopify://files/videos/banner-instories-720p_e30cfc4f-ef6c-481d-a72e-fe15c5c6e791.mp4",
-        "mobile_video": "shopify://files/videos/banner-instories-720p_e30cfc4f-ef6c-481d-a72e-fe15c5c6e791.mp4",
         "video_file_url": "https://cdn.shopify.com/videos/c/o/v/3e45283b029c43d38e733df5ac542965.mp4",
         "video_3_file_url": "https://cdn.shopify.com/videos/c/o/v/fa260b82a6284a2f860a4a653db3dade.mp4",
         "mobile_video_file_url": "https://cdn.shopify.com/videos/c/o/v/fa260b82a6284a2f860a4a653db3dade.mp4",
-        "image": "shopify://shop_images/IMG_5811.jpg",
-        "mobile_image": "shopify://shop_images/IMG_5712.jpg",
-        "mobile_position": "object-position: 38% 50%",
+        "image": "shopify://shop_images/ny-hero-desktop-2027.jpg",
+        "mobile_image": "shopify://shop_images/ny-hero-mobile-2027.jpg",
+        "mobile_position": "object-position: 50% 50%",
         "collection_1": "new-1",
         "collection_2": "shop-all",
         "label_1": "NEW IN",
         "label_2": "ALL JEWELRY"
-      }
+      },
+      "custom_css": [
+        "@media (min-width: 750px) { .nt-hero { --nyh: min(68svh, max(640px, 33.3vw), 50vw); height: var(--nyh) !important; min-height: 0 !important; } .nt-hero__media img { object-position: 50% 50% !important; } .nt-hero__content { padding-bottom: calc(var(--nyh) * .3) !important; transform: translateX(calc(var(--nyh) * .4)); } }",
+        "@media (max-width: 749px) { .nt-hero { height: min(131vw, 86svh) !important; min-height: 0 !important; } .nt-hero__content { padding-bottom: 20px !important; } }"
+      ]
     },
     "nt_strip": {
       "type": "nt-strip",
