@@ -5,9 +5,22 @@
   Review text comes from customers (Judge.me), so every field is escaped; escape_once keeps entities Judge.me already encoded.
 {%- enddoc -%}
 {%- liquid
+  # Judge.me stores a full URL, and since the noritamy.com / noritamy.co.il review sync it can belong to the other
+  # store. Only the handle is used; a review from the other store is linked only if the product exists here.
   assign r_url = blank
   if review.product_url contains '/products/'
-    assign r_url = routes.root_url | append: review.product_url | replace: '//', '/'
+    assign r_handle = review.product_url | split: '/products/' | last | split: '?' | first | split: '#' | first | split: '/' | first
+    assign r_here = true
+    if review.product_url contains '://'
+      unless review.product_url contains shop.domain or review.product_url contains shop.permanent_domain
+        if all_products[r_handle].id == blank
+          assign r_here = false
+        endif
+      endunless
+    endif
+    if r_here and r_handle != blank
+      assign r_url = routes.root_url | append: '/products/' | append: r_handle | replace: '//', '/'
+    endif
   endif
   assign r_stars = ''
   for i in (1..5)
