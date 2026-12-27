@@ -23,13 +23,20 @@ class ShippingEstimate extends HTMLElement {
 
         while (addedDays < daysToAdd) {
             currentDate.setDate(currentDate.getDate() + 1);
-            // 0 is Sunday, 6 is Saturday. Skip them.
-            if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6) {
+            // 0 is Sunday, 6 is Saturday. Skip them and the carrier holidays.
+            if (currentDate.getDay() !== 0 && currentDate.getDay() !== 6 && !this.isHoliday(currentDate)) {
                 addedDays++;
             }
         }
 
         return currentDate;
+    }
+
+    // No deliveries on December 25 and January 1 (getMonth() starts at 0).
+    isHoliday(date) {
+        const month = date.getMonth();
+        const day = date.getDate();
+        return (month === 11 && day === 25) || (month === 0 && day === 1);
     }
 
     formatDate(date) {
