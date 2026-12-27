@@ -11,8 +11,10 @@
     assign nt_he = true
   endif
   case key
+    # The 15% sale (from 2026-12-27) is already in the price, so the automatic discount takes 6% off the sale price:
+    # 0.85 x 0.94 = 0.80, the second piece is 20% off its FULL price, not 32%. Without the sale both go back to 20.
     when 'pct'
-      echo '20'
+      echo '6'
     # Pair price display. 'unit' = up to a whole shekel (the IL site shows no agorot); 'cent' = exact, as Shopify
     # computes the discount (price - round(price x pct)), for $, £ and the other currencies.
     when 'round'
@@ -39,7 +41,7 @@
     # Version of the offer, sent with every event and order line (docs/pair-offer-tracking.md). Raise it with every change
     # to the matches, texts, photos or place, so results before and after can be told apart.
     when 'version'
-      echo 'pair_v2'
+      echo 'pair_v3'
     when 'heading'
       if nt_he
         echo 'התאמנו עבורך'

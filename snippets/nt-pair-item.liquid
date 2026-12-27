@@ -127,6 +127,11 @@
     assign off_cents = pv.price | times: pct | divided_by: 100.0 | round
     assign now_cents = pv.price | minus: off_cents
   endif
+  # Crossed-out price: the full price, before the sale.
+  assign was_cents = pv.price
+  if pv.compare_at_price > pv.price
+    assign was_cents = pv.compare_at_price
+  endif
 -%}
 <nt-pair-item
   class="nt-pair-item{% if mode == 'checkbox' %} nt-pair-item--check{% endif %}"
@@ -177,7 +182,7 @@
       <div class="nt-pair-item__price">
         {%- if pct > 0 -%}
           <span class="nt-pair-item__now" data-now>{{ now_cents | money_without_trailing_zeros }}</span>
-          <s class="nt-pair-item__was" data-was>{{ pv.price | money_without_trailing_zeros }}</s>
+          <s class="nt-pair-item__was" data-was>{{ was_cents | money_without_trailing_zeros }}</s>
           {%- if context == 'pdp' -%}
             <span class="nt-pair-item__note">{%- render 'nt-pair-config', key: 'price_note' -%}</span>
           {%- endif -%}
@@ -266,7 +271,7 @@
           endif
         endif
       -%}
-      {"id":{{ x.id }},"o":{{ x.options | json }},"a":{{ x.available }},"p":{{ x.price }}{% if xi %},"i":{{ xi | image_url: width: 320 | json }},"z":{{ xz | json }}{% endif %}}{%- unless forloop.last -%},{%- endunless -%}
+      {"id":{{ x.id }},"o":{{ x.options | json }},"a":{{ x.available }},"p":{{ x.price }},"c":{{ x.compare_at_price | default: 0 }}{% if xi %},"i":{{ xi | image_url: width: 320 | json }},"z":{{ xz | json }}{% endif %}}{%- unless forloop.last -%},{%- endunless -%}
     {%- endfor -%}]
   </script>
 </nt-pair-item>
