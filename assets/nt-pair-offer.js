@@ -306,7 +306,7 @@ class NtPairItem extends HTMLElement {
     // Only on a real change: a hidden input's value is its 'value' attribute, which the morph watch observes.
     const id = v && v.a ? String(v.id) : '';
     if (idInput && idInput.value !== id) idInput.value = id;
-    if (v) this.setPrice(v.p);
+    if (v) this.setPrice(v.p, v.c);
     this.setImage();
     const soldOut = Boolean(v && !v.a);
     const button = this.button;
@@ -334,10 +334,11 @@ class NtPairItem extends HTMLElement {
     return cents - Math.round((cents * this.pct) / 100);
   }
 
-  setPrice(cents) {
+  /** The crossed-out price is the full price (compare-at) when the match is on sale. */
+  setPrice(cents, full) {
     const was = this.querySelector('[data-was]');
     const now = this.querySelector('[data-now]');
-    if (was) was.textContent = this.format(cents);
+    if (was) was.textContent = this.format(full > cents ? full : cents);
     if (now) now.textContent = this.format(this.pairCents(cents));
   }
 }
