@@ -3,6 +3,7 @@
   Prints one value. Usage:
     {%- capture nt_pct -%}{%- render 'nt-pair-config', key: 'pct' -%}{%- endcapture -%}
   Texts approved by Elinor 2026-12-22 (pair-offer-copy-elinor-2026-12-22-1552.json). Change them here only.
+  Exception: 'offer' reworded by Ben 2026-12-27 ("second piece" read as a sitewide deal).
   The percent must equal the automatic BXGY discount; this file does not create any discount.
 {%- endcomment -%}
 {%- liquid
@@ -41,7 +42,7 @@
     # Version of the offer, sent with every event and order line (docs/pair-offer-tracking.md). Raise it with every change
     # to the matches, texts, photos or place, so results before and after can be told apart.
     when 'version'
-      echo 'pair_v3'
+      echo 'pair_v4'
     when 'heading'
       if nt_he
         echo 'התאמנו עבורך'
@@ -50,9 +51,9 @@
       endif
     when 'offer'
       if nt_he
-        echo 'פריט שני ב-20% הנחה'
+        echo '20% הנחה בקנייה יחד עם הפריט הזה'
       else
-        echo '20% off Second piece'
+        echo '20% off when bought together with this piece'
       endif
     # Under the price on the PDP: the discount needs both items in the cart, the match alone costs full price
     # (agreed with Ben 2026-12-24).
