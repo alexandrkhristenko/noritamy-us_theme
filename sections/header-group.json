@@ -51,13 +51,12 @@
         "announcement_DKDV48": {
           "type": "_announcement",
           "name": "t:names.announcement",
-          "disabled": true,
           "settings": {
-            "text": "Singles Day Sale: 20% Off store-wide",
+            "text": "New Year Sale - 15% Off Site-Wide",
             "text_uk": "",
-            "link": "shopify://collections/scripted",
-            "enable_klaviyo_popup": true,
-            "klaviyo_form_id": "WhpzHA",
+            "link": "shopify://collections/shop-all",
+            "enable_klaviyo_popup": false,
+            "klaviyo_form_id": "",
             "font": "var(--font-body--family)",
             "font_size": "1rem",
             "weight": "",
