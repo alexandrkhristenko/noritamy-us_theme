@@ -290,6 +290,9 @@
   },
   "shopify": {
     "checkout": {
+      "order_summary": {
+        "total_savings": "Additional discount"
+      },
       "marketing": {
         "sms": {
           "disclaimer": {
