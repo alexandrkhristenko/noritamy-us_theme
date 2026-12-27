@@ -243,7 +243,15 @@
           -%}
           <select class="nt-pair-item__select" data-opt aria-label="{{ option.name | escape }}"{% if is_size %} data-size{% endif %}>
             {%- if is_size -%}<option value="">{{ size_placeholder }}</option>{%- elsif option.values.size > 3 -%}<option value="">{{ option.name }}</option>{%- endif -%}
+            {%- comment -%} custom.hidden_sizes: see variant-main-picker.liquid {%- endcomment -%}
+            {%- assign nt_hidden_sizes = p.metafields.custom.hidden_sizes.value | default: '' -%}
             {%- for val in option.values -%}
+              {%- liquid
+                assign nt_hidden_key = '|' | append: val | append: '|'
+                if nt_hidden_sizes contains nt_hidden_key
+                  continue
+                endif
+              -%}
               {%- assign vn = val | append: '' -%}
               <option value="{{ vn | escape }}"{% if vn == c %} selected{% endif %}>{% if name_prefix %}{{ option.name }}: {% endif %}{{ vn }}</option>
             {%- endfor -%}

@@ -4,6 +4,11 @@
   @param {object} product_resource - The product object.
 {%- enddoc -%}
 
+{%- comment -%}
+  Sizes kept in Shopify but not offered here: product metafield custom.hidden_sizes, e.g. |3.75|4.25|
+  They keep the SKU list equal to noritamy.co.il, which Judge.me needs to share reviews between the stores.
+{%- endcomment -%}
+{%- assign nt_hidden_sizes = product_resource.metafields.custom.hidden_sizes.value | default: '' -%}
 {% unless product_resource.has_only_default_variant %}
   {% liquid
     assign button_background_brightness = section.settings.color_scheme.settings.foreground | color_brightness
@@ -62,6 +67,12 @@
               {%- endif %}
             </legend>
             {%- for product_option_value in product_option.values -%}
+              {%- liquid
+                assign nt_hidden_key = '|' | append: product_option_value | append: '|'
+                if nt_hidden_sizes contains nt_hidden_key
+                  continue
+                endif
+              -%}
               {% if product_option_value.size > longest_value and option_id_attribute %}
                 {% assign longest_value = product_option_value.size %}
               {% endif %}
@@ -161,6 +172,12 @@
                   <option value="" data-option-value-id="unselected" disabled hidden{% if nt_pick %} selected="selected"{% endif %}>{%- if request.locale.iso_code == 'he' -%}בחירת מידה{%- else -%}Choose a size{%- endif -%}</option>
                 {%- endif -%}
                 {%- for product_option_value in product_option.values -%}
+                  {%- liquid
+                    assign nt_hidden_key = '|' | append: product_option_value | append: '|'
+                    if nt_hidden_sizes contains nt_hidden_key
+                      continue
+                    endif
+                  -%}
                   <option
                     value="{{ product_option_value | escape }}"
                     data-input-id="{{ product_option.position }}-{{ forloop.index0 }}"

@@ -32,6 +32,8 @@
 {%- liquid
   assign size_option = ''
   assign is_ring = false
+  # sizes not offered in the picker (see variant-main-picker.liquid) must not decide whether this is a ring
+  assign nt_hidden_sizes = product.metafields.custom.hidden_sizes.value | default: ''
   for opt in product.options_with_values
     assign lo = opt.name | downcase
     if lo == 'size' or lo == 'ring size'
@@ -54,6 +56,10 @@
           assign all_letters = true
           assign beyond_sml = false
           for val in opt.values
+            assign nt_hidden_key = '|' | append: val | append: '|'
+            if nt_hidden_sizes contains nt_hidden_key
+              continue
+            endif
             assign letter = val | strip | remove: '½'
             if letter.size != 1
               assign all_letters = false
