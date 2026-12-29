@@ -1884,6 +1884,18 @@
     ]
   },
   {
+    "name": "NT pair offer",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "nt_pair_sale_mode",
+        "label": "Site-wide sale mode",
+        "info": "On: the matches show at their sale price, with no word of the 20% pair discount. The two automatic pair discounts in Shopify admin (Discounts) must be off while this is on, and on at 20% while it is off.",
+        "default": false
+      }
+    ]
+  },
+  {
     "name": "t:names.drawers",
     "settings": [
       {

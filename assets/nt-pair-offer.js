@@ -334,11 +334,14 @@ class NtPairItem extends HTMLElement {
     return cents - Math.round((cents * this.pct) / 100);
   }
 
-  /** The crossed-out price is the full price (compare-at) when the match is on sale. */
+  /** The crossed-out price is the full price (compare-at) when the match is on sale. No pair percent and no sale: none. */
   setPrice(cents, full) {
     const was = this.querySelector('[data-was]');
     const now = this.querySelector('[data-now]');
-    if (was) was.textContent = this.format(full > cents ? full : cents);
+    if (was) {
+      was.textContent = this.format(full > cents ? full : cents);
+      was.hidden = !this.pct && !(full > cents);
+    }
     if (now) now.textContent = this.format(this.pairCents(cents));
   }
 }

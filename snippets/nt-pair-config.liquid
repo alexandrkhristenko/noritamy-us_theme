@@ -5,17 +5,29 @@
   Texts approved by Elinor 2026-12-22 (pair-offer-copy-elinor-2026-12-22-1552.json). Change them here only.
   Exception: 'offer' reworded by Ben 2026-12-27 ("second piece" read as a sitewide deal).
   The percent must equal the automatic BXGY discount; this file does not create any discount.
+
+  Two modes, theme setting "Site-wide sale mode" (nt_pair_sale_mode):
+    off = regular: 20% off the match, texts and price show it. Also right while only some products are on sale.
+    on  = site-wide sale: same matches and heading, no word of the 20%, the match at its sale price ('pct' = 0).
+  The setting does not touch the discounts. Change both together: pair-mode.ts in the internal-manager repo.
 {%- endcomment -%}
 {%- liquid
   assign nt_he = false
   if request.locale.iso_code == 'he'
     assign nt_he = true
   endif
+  assign nt_sale = false
+  if settings.nt_pair_sale_mode
+    assign nt_sale = true
+  endif
   case key
-    # The 15% sale (from 2026-12-27) is already in the price, so the automatic discount takes 6% off the sale price:
-    # 0.85 x 0.94 = 0.80, the second piece is 20% off its FULL price, not 32%. Without the sale both go back to 20.
+    # 0 hides the offer line, the price note and the pair price everywhere (page, cart panel, viewer).
     when 'pct'
-      echo '6'
+      if nt_sale
+        echo '0'
+      else
+        echo '20'
+      endif
     # Pair price display. 'unit' = up to a whole shekel (the IL site shows no agorot); 'cent' = exact, as Shopify
     # computes the discount (price - round(price x pct)), for $, £ and the other currencies.
     when 'round'
@@ -42,7 +54,11 @@
     # Version of the offer, sent with every event and order line (docs/pair-offer-tracking.md). Raise it with every change
     # to the matches, texts, photos or place, so results before and after can be told apart.
     when 'version'
-      echo 'pair_v4'
+      if nt_sale
+        echo 'pair_v5_sale'
+      else
+        echo 'pair_v5'
+      endif
     when 'heading'
       if nt_he
         echo 'התאמנו עבורך'

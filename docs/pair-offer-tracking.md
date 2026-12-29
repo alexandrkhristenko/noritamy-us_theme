@@ -20,11 +20,11 @@ Names are the existing ones, so they need no new GTM variable or GA4 dimension.
 
 | Field | Value |
 | --- | --- |
-| `feature_version` | version of the offer, `pair_v2` (`snippets/nt-pair-config.liquid`, key `version`). Raise it with every change to matches, texts, photos or place. |
+| `feature_version` | version of the offer: `pair_v5`, or `pair_v5_sale` in site-wide sale mode (`snippets/nt-pair-config.liquid`, key `version`). Raise it with every change to matches, texts, photos or place. |
 | `tile_product_id` | the match (product id) |
 | `tile_collection` | `pair:<main product handle>` |
-| `tile_price` | the pair price shown, after the discount |
-| `tile_discount_pct` | `20` |
+| `tile_price` | the price shown: after the pair discount, or the sale price in sale mode |
+| `tile_discount_pct` | `20`, or `0` in site-wide sale mode (it was `6` from 2026-12-27, `pair_v3` and `pair_v4`) |
 | `position_served`, `position_shown` | the match's place in the list, from 1 |
 | `ecommerce` | one item: the match |
 

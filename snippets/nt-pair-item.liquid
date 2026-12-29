@@ -188,6 +188,7 @@
           {%- endif -%}
         {%- else -%}
           <span class="nt-pair-item__now" data-now>{{ pv.price | money_without_trailing_zeros }}</span>
+          <s class="nt-pair-item__was" data-was{% if was_cents <= pv.price %} hidden{% endif %}>{{ was_cents | money_without_trailing_zeros }}</s>
         {%- endif -%}
       </div>
     </div>
