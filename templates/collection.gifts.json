@@ -172,7 +172,7 @@
         "advice_title": "Need advice?",
         "advice_text": "Tell us about her and we will help you choose.",
         "advice_button": "Contact us",
-        "advice_link": "/pages/contact",
+        "advice_link": "shopify://pages/contact",
         "faq_title": "Gifts for her: common questions",
         "q1": "When will it arrive?",
         "a1": "<p>Each piece is made by hand in our studio, which takes 6-10 business days. Standard delivery is free, and the delivery time after that depends on your country.</p><p><a href=\"/pages/shipping-returns\">See shipping details</a></p>",
