@@ -1,0 +1,199 @@
+{
+  "sections": {
+    "gifts": {
+      "type": "nt-gifts",
+      "blocks": {
+        "product-card": {
+          "type": "_product-card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 16,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "card-gallery": {
+              "type": "_product-card-gallery",
+              "settings": {
+                "image_ratio": "portrait",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {}
+            },
+            "group": {
+              "type": "_product-card-group",
+              "settings": {
+                "link": "",
+                "open_in_new_tab": false,
+                "content_direction": "column",
+                "vertical_on_mobile": true,
+                "horizontal_alignment": "flex-start",
+                "vertical_alignment": "center",
+                "align_baseline": false,
+                "horizontal_alignment_flex_direction_column": "center",
+                "vertical_alignment_flex_direction_column": "center",
+                "gap": 4,
+                "width": "fill",
+                "custom_width": 100,
+                "width_mobile": "fill",
+                "custom_width_mobile": 100,
+                "height": "fit",
+                "custom_height": 100,
+                "inherit_color_scheme": true,
+                "color_scheme": "",
+                "background_media": "none",
+                "video_position": "cover",
+                "background_image_position": "cover",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "toggle_overlay": false,
+                "overlay_color": "#00000026",
+                "overlay_style": "solid",
+                "gradient_direction": "to top",
+                "padding-block-start": 0,
+                "padding-block-end": 10,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              },
+              "blocks": {
+                "product_title_anJjPJ": {
+                  "type": "product-title",
+                  "name": "t:names.product_title",
+                  "settings": {
+                    "width": "100%",
+                    "max_width": "normal",
+                    "alignment": "center",
+                    "type_preset": "h5",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "price": {
+                  "type": "price",
+                  "settings": {
+                    "show_sale_price_first": true,
+                    "show_installments": false,
+                    "show_tax_info": false,
+                    "type_preset": "h6",
+                    "width": "100%",
+                    "alignment": "center",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "color": "var(--color-foreground)",
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "swatches": {
+                  "type": "swatches",
+                  "settings": {
+                    "product_swatches_alignment": "center",
+                    "product_swatches_alignment_mobile": "center",
+                    "hide_padding": true,
+                    "product_swatches_padding_top": 4,
+                    "product_swatches_padding_bottom": 0,
+                    "product_swatches_padding_left": 0,
+                    "product_swatches_padding_right": 0
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "product_title_anJjPJ",
+                "price",
+                "swatches"
+              ]
+            }
+          },
+          "block_order": [
+            "card-gallery",
+            "group"
+          ]
+        }
+      },
+      "settings": {
+        "image": "shopify://shop_images/gifts-open-box-retouched.jpg",
+        "title": "The ideal gift for her",
+        "text": "The pieces we picked especially for gifting, the ones women love to receive most.",
+        "benefits": "Free shipping · 1-year warranty · 30-day returns",
+        "benefits_intl": "Free delivery, duties paid · 1-year warranty · 30-day returns",
+        "products": [
+          "initial-necklace-l-l",
+          "oval-links-gourmette-necklace-with-crystal-stone-oval-n-1",
+          "gold-hand-chain",
+          "nexa-drop-tie-necklace-21136",
+          "annoory-let-your-waters-flow-teardrop-diamond-studs",
+          "cuban-and-oval-links-necklace-19077",
+          "oval-link-chain-bracelet",
+          "annoory-upgrade-your-aura-small-diamond-necklace",
+          "initials-necklace-sterling-silver-lr-n-200",
+          "annoory-evil-eye-evolves-diamond-necklace"
+        ],
+        "color_scheme": "scheme-1",
+        "card_title": "Not sure? Let her choose",
+        "card_text": "She will find something she loves here. All you have to do is hand her the card.",
+        "card_button": "Choose an amount",
+        "advice_title": "Need advice?",
+        "advice_text": "Tell us about her and we will help you choose.",
+        "advice_button": "Contact us",
+        "advice_link": "/pages/contact",
+        "faq_title": "Gifts for her: common questions",
+        "q1": "When will it arrive?",
+        "a1": "<p>Each piece is made by hand in our studio, which takes 6-10 business days. Standard delivery is free, and the delivery time after that depends on your country.</p><p><a href=\"/pages/shipping-returns\">See shipping details</a></p>",
+        "q2": "Does it come in a box?",
+        "a2": "<p>Yes. Every order arrives in a Noritamy box, ready to give.</p>",
+        "q3": "What if she wants something else?",
+        "a3": "<p>You can return a piece within 30 days of delivery, unworn and in its original packaging, and then order the one she prefers. That includes initials.</p><p><a href=\"/pages/shipping-returns\">Full details</a></p>",
+        "q4": "What should I get her for her birthday?",
+        "a4": "<p>A necklace with her initial is a personal gift that is easy to choose. It comes with a <a href=\"/products/initial-necklace-l-l\">large letter</a> or a <a href=\"/products/initials-necklace-sterling-silver-lr-n-200\">small letter</a>. If she likes a piece with more presence, go for a <a href=\"/products/cuban-and-oval-links-necklace-19077\">link necklace</a>.</p>",
+        "q5": "What is a good anniversary gift?",
+        "a5": "<p>The <a href=\"/products/gold-hand-chain\">Aura hand chain</a> is solid 14K gold, set with a lab-grown diamond. Another option is a <a href=\"/products/oval-links-gourmette-necklace-with-crystal-stone-oval-n-1\">link necklace set with a crystal</a>.</p>",
+        "q6": "Which letter should I choose?",
+        "a6": "<p>Start with the first letter of her name. You can also choose the initial of a child or a partner. The large letter is 2 inches (5 cm) and the small one is 0.8 inches (2 cm).</p>",
+        "q7": "Do I need to know her size to buy a necklace?",
+        "a7": "<p>No. The initial necklaces are 15.7 inches (40 cm) long with a 2-inch extension, so she can wear them at two lengths.</p>",
+        "q8": "What are the pieces made of?",
+        "a8": "<p>We have pieces in 24K gold plating, sterling silver and solid 14K gold, all nickel-free. The exact material is listed on each product page.</p>"
+      }
+    }
+  },
+  "order": [
+    "gifts"
+  ]
+}
