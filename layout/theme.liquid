@@ -199,7 +199,7 @@
           if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
           else fn();
         }
-        var STRICT = /^(GB|AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE|IS|LI|NO|CH)/;
+        var STRICT = /^(USCA|USFL|USPA|USMA|USWA|GB|AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IE|IT|LV|LT|LU|MT|NL|PL|PT|RO|SK|SI|ES|SE|IS|LI|NO|CH)/;
         // Triple Whale is an app embed, so the theme cannot wrap it. Its snippet skips initialising when
         // localStorage holds the key below, and it accepts TriplePixel('trackingConsent', bool). The
         // snippet renders after this script, so the flag is set synchronously here: from the visitor's
@@ -224,7 +224,7 @@
         // Klaviyo only follows Shopify's cookie banner for UK/EU/Swiss visitors, so in every STRICT
         // region its tracking is switched off with the __kla_off cookie until marketing consent is given.
         function klaviyoAllowed(strict, marketing) {
-          if (strict && !marketing) {
+          if (!marketing) {
             document.cookie = '__kla_off=true; path=/; max-age=31536000; SameSite=Lax';
           } else if (document.cookie.indexOf('__kla_off=') !== -1) {
             document.cookie = '__kla_off=; path=/; max-age=0; SameSite=Lax';
@@ -265,6 +265,8 @@
           var choice = cp.currentVisitorConsent ? cp.currentVisitorConsent() : {};
           var analytics = strict ? choice.analytics === 'yes' : choice.analytics !== 'no';
           var marketing = strict ? choice.marketing === 'yes' : choice.marketing !== 'no';
+          // "Do not sell or share" and GPC land in sale_of_data; treat them as a marketing opt-out (CCPA/CPRA).
+          if (choice.sale_of_data === 'no') marketing = false;
           gtag('consent', 'update', {
             analytics_storage: analytics ? 'granted' : 'denied',
             ad_storage: marketing ? 'granted' : 'denied',
