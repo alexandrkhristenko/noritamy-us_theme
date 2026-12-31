@@ -41,6 +41,9 @@
       if gwp_variant == null or item.variant_id != gwp_variant.id
         assign gwp_foreign_gift = true
       endif
+    elsif item.gift_card
+      # A gift card alone does not earn the free gift.
+      continue
     else
       assign gwp_other_lines = gwp_other_lines | plus: 1
     endif

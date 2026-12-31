@@ -135,3 +135,141 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+
+/* ── Gift card page ─────────────────────────────────────────
+   Standalone page (layout none). Palette from the theme tokens:
+   mocha #7D5449 · olive #3E4539 · ivory #F3F0EB · ink #241E1A
+   ---------------------------------------------------------- */
+.gcp {
+  margin: 0;
+  background: #F3F0EB;
+  color: #241E1A;
+  font-family: var(--font-body--family, Arial, sans-serif);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.gcp__wrap { max-width: 440px; margin: 0 auto; background: #FBFAF8; overflow: hidden; }
+
+/* 1 · the card itself - black and gold, matching the physical Noritamy card
+   and the preview the buyer built on the product page. Occasion sets the
+   headline only; the artwork never changes colour. */
+.gcp__card-art {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .55rem;
+  aspect-ratio: 1.6 / 1;
+  padding: 1.5rem 1.75rem;
+  background: radial-gradient(120% 140% at 50% 0%, #262220 0%, #0B0A09 68%);
+  color: #F4F1EC;
+  text-align: center;
+}
+.gcp__brand {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px; letter-spacing: .44em; text-transform: uppercase; opacity: .9;
+}
+.gcp__giftcard {
+  font-size: clamp(23px, 6.5vw, 32px); line-height: 1;
+  letter-spacing: .16em; text-transform: uppercase;
+  background: linear-gradient(180deg, #F3E2B4 0%, #C9A961 46%, #8C6C31 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.gcp__rule { width: 44%; height: 1px; background: rgba(244,241,236,.3); }
+.gcp__occ { font-size: 14px; letter-spacing: .1em; opacity: .92; }
+
+/* the human line + amount sit below the card, on the panel */
+.gcp__lede { padding: 26px; border-bottom: 1px solid #E7E1D8; }
+.gcp__to { font-size: 15px; color: #8B7F75; }
+.gcp__from { margin: 4px 0 0; font-size: 22px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; }
+.gcp__amount { margin-top: 14px; font-size: 38px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+.gcp__expired {
+  margin-top: 14px; display: inline-block; padding: .25rem .6rem; border-radius: 2px;
+  background: #F3E3DE; color: #A85A44; font-size: 12px;
+}
+
+/* shared section shell */
+.gcp__sec { padding: 26px; border-bottom: 1px solid #E7E1D8; }
+.gcp__eyebrow {
+  margin: 0 0 12px; font-size: 11px; letter-spacing: .14em;
+  text-transform: uppercase; color: #8B7F75;
+}
+
+/* 2 · message */
+.gcp__msg-body {
+  border: 1px dashed #DDD5CB; border-radius: 4px; padding: 18px 20px;
+  font-size: 15.5px; line-height: 1.75; color: #5A4F47;
+}
+.gcp__msg-sig { margin-top: 12px; font-size: 14px; color: #8B7F75; }
+
+/* 3 · code */
+.gcp__code {
+  font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  font-size: 19px; letter-spacing: 2px; direction: ltr; text-align: center;
+  padding: 15px 10px; background: #EAE5DE; border: 1px solid #DDD5CB; border-radius: 3px;
+}
+.gcp__btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 10px; padding: 15px; border-radius: 3px;
+  font-family: inherit; font-size: 15px; font-weight: 600;
+  text-decoration: none; cursor: pointer; border: 1px solid #241E1A;
+  min-height: 48px;
+}
+.gcp__btn--primary { background: #241E1A; color: #F3F0EB; }
+.gcp__btn--ghost { background: transparent; color: #241E1A; }
+.gcp__btn--wa { border-color: #DDD5CB; }
+.gcp__btn:focus-visible { outline: 2px solid #7D5449; outline-offset: 2px; }
+.gcp__copy { display: block; }
+.gcp__wallet {
+  display: block; margin-top: 12px; text-align: center;
+  font-size: 13px; color: #7D5449;
+}
+.gcp__balance {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-top: 18px; padding-top: 14px; border-top: 1px solid #E7E1D8;
+  font-size: 14px; color: #5A4F47;
+}
+.gcp__balance b { font-size: 17px; color: #241E1A; font-variant-numeric: tabular-nums; }
+.gcp__keep { margin: 8px 0 0; font-size: 12.5px; line-height: 1.6; color: #8B7F75; }
+
+/* 4 · steps */
+.gcp__steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.gcp__steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; color: #5A4F47; }
+.gcp__step-n {
+  flex: none; width: 23px; height: 23px; border-radius: 50%; border: 1px solid #DDD5CB;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: #8B7F75; font-variant-numeric: tabular-nums;
+}
+
+/* 5 · shop */
+.gcp__shop-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+.gcp__shop-head h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; }
+.gcp__shop-head a { font-size: 13px; color: #7D5449; text-decoration: none; border-bottom: 1px solid currentColor; }
+.gcp__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gcp__card { display: block; text-decoration: none; color: inherit; }
+.gcp__card img {
+  width: 100%; aspect-ratio: 1 / 1.15; object-fit: cover;
+  border-radius: 3px; display: block; background: #EAE5DE;
+}
+.gcp__card-t { display: block; margin-top: 8px; font-size: 13px; line-height: 1.4; }
+.gcp__card-p { display: block; margin-top: 2px; font-size: 13px; color: #8B7F75; font-variant-numeric: tabular-nums; }
+
+/* 6 · studio */
+.gcp__studio { padding: 26px; background: #3E4539; color: #EDF0E9; }
+.gcp__studio h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.gcp__studio p { margin: 0; font-size: 14px; line-height: 1.65; opacity: .86; }
+
+/* 7 · share + footer */
+.gcp__share { text-align: center; }
+.gcp__share > p { margin: 0 0 12px; font-size: 13.5px; color: #8B7F75; }
+.gcp__footer {
+  padding: 22px 26px 34px; text-align: center; font-size: 12px;
+  line-height: 1.7; color: #8B7F75; border-top: 1px solid #E7E1D8;
+}
+.gcp__footer a { color: #7D5449; }
+
+@media (max-width: 380px) {
+  .gcp__amount { font-size: 33px; }
+  .gcp__from { font-size: 20px; }
+  .gcp__occ { font-size: 18px; }
+}
