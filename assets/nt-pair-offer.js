@@ -306,7 +306,11 @@ class NtPairItem extends HTMLElement {
     // Only on a real change: a hidden input's value is its 'value' attribute, which the morph watch observes.
     const id = v && v.a ? String(v.id) : '';
     if (idInput && idInput.value !== id) idInput.value = id;
-    if (v) this.setPrice(v.p, v.c);
+    // An option is still empty (size, letter): the price of the first variant that agrees with the options chosen so far,
+    // as the server does, so a changed option (pair / single) shows its own price at once.
+    const values = this.selects.map((s) => s.value);
+    const priced = v || this.variants.find((x) => x.o.every((o, i) => !values[i] || o === values[i]));
+    if (priced) this.setPrice(priced.p, priced.c);
     this.setImage();
     const soldOut = Boolean(v && !v.a);
     const button = this.button;
