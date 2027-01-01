@@ -16,21 +16,21 @@
         "video_file_url": "https://cdn.shopify.com/videos/c/o/v/3e45283b029c43d38e733df5ac542965.mp4",
         "video_3_file_url": "https://cdn.shopify.com/videos/c/o/v/fa260b82a6284a2f860a4a653db3dade.mp4",
         "mobile_video_file_url": "https://cdn.shopify.com/videos/c/o/v/fa260b82a6284a2f860a4a653db3dade.mp4",
-        "image": "shopify://shop_images/ny-hero-desktop-2027-extended.jpg",
-        "mobile_image": "shopify://shop_images/ny-hero-mobile-2027-extended.jpg",
-        "mobile_position": "object-position: 50% 50%",
+        "image": "shopify://shop_images/ny-hero-desktop-2027-extended-v2.jpg",
+        "mobile_image": "shopify://shop_images/ny-hero-mobile-2027-extended-v2.jpg",
+        "mobile_position": "object-position: 50% 100%",
         "collection_1": "new-1",
         "collection_2": "shop-all",
         "label_1": "NEW IN",
         "label_2": "ALL JEWELRY"
       },
       "custom_css": [
-        ".nt-hero{min-height:0;height:min(131vw,86svh)!important}",
+        ".nt-hero{min-height:0;height:min(148vw,100svh)!important}",
         ".nt-hero__content{padding-bottom:20px}",
         ".nt-hero__media:after{display:none}",
         ".nt-btn{background:#000!important;border-color:#000!important}",
         ".nt-btn+.nt-btn{background:none!important;color:#000!important}",
-        "@media(min-width:750px){.nt-hero{--h:max(33.34vw,min(68svh,640px,35vw));height:var(--h)!important}img{object-position:30%}.nt-hero__actions{position:absolute;left:calc(30vw - .589*var(--h));bottom:calc(.232*var(--h));transform:translateY(50%)}}"
+        "@media(min-width:750px){.nt-hero{--h:max(33.34vw,min(68svh,640px,35vw));height:var(--h)!important}img{object-position:30%}.nt-hero__actions{position:absolute;left:calc(30vw - .456*var(--h));bottom:calc(.232*var(--h));transform:translateY(50%)}}"
       ]
     },
     "nt_strip": {
