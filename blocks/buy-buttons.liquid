@@ -12,6 +12,15 @@
     assign inventory_managed = true
   endif
 
+  comment
+    Gift cards only: show the recipient form, hide the quantity and the express checkout buttons.
+    Shopify's recipient validation does not support accelerated checkout. No change on other products.
+  endcomment
+  assign gc_form = false
+  if product.gift_card?
+    assign gc_form = true
+  endif
+
   if variant.quantity_rule.min > variant.inventory_quantity and inventory_managed and inventory_policy == 'deny'
     assign quantity_rule_soldout = true
   endif
@@ -62,11 +71,17 @@
           ref="variantId"
           value="{{ product.selected_or_first_available_variant.id }}"
         >
+        {%- if gc_form -%}
+          {%- render 'gift-card-recipient-form', product: product -%}
+        {%- endif -%}
+
         <div
           class="product-form-buttons spacing-style{% if block.settings.stacking %} product-form-buttons--stacked{% endif %}"
           style="{% render 'spacing-style', settings: block.settings %}"
         >
-          {% content_for 'block', type: 'quantity', id: 'quantity' %}
+          {% unless gc_form %}
+            {% content_for 'block', type: 'quantity', id: 'quantity' %}
+          {% endunless %}
 
           {% content_for 'block',
             type: 'add-to-cart',
@@ -82,11 +97,13 @@
               {{- 'icon-error.svg' | inline_asset_content -}}
             </span>
           </span>
-          {% content_for 'block',
-            type: 'accelerated-checkout',
-            id: 'accelerated-checkout',
-            can_add_to_cart: can_add_to_cart
-          %}
+          {% unless gc_form %}
+            {% content_for 'block',
+              type: 'accelerated-checkout',
+              id: 'accelerated-checkout',
+              can_add_to_cart: can_add_to_cart
+            %}
+          {% endunless %}
         </div>
       {%- endform -%}
     </product-form-component>

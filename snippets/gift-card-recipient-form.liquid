@@ -1,0 +1,349 @@
+{%- doc -%}
+  Gift card recipient form (same as noritamy.co.il, English only).
+
+  Native fields, read by Shopify: __shopify_send_gift_card_to_recipient, Recipient email,
+  Recipient name, Message (max 200), Send on (yyyy-mm-dd, max 90 days), __shopify_offset.
+  Our own line item properties: Occasion, Sender name, Gift to (copy of the recipient name).
+
+  The recipient email is optional. When it is empty, Shopify sends the card to the buyer.
+  Shopify rejects the send flag without an email, so the flag is off until
+  gift-card-recipient.js sees a valid address.
+
+  Shopify's recipient validation does not support accelerated checkout, so buy-buttons.liquid
+  hides those buttons, and templates/product.gift-card.json has no sticky add to cart bar.
+
+  @param {object} product - the gift card product
+{%- enddoc -%}
+
+{%- liquid
+  assign gc_product = product | default: closest.product
+  assign today = 'now' | date: '%Y-%m-%d'
+  assign max_send = 'now' | date: '%s' | plus: 7776000 | date: '%Y-%m-%d'
+
+  assign t_to_name       = "Recipient's name"
+  assign t_to_name_sub   = 'Shown on the gift card'
+  assign t_from_name     = 'Who is it from?'
+  assign t_from_name_sub = 'Shown with your message'
+  assign t_occasion      = "What's the occasion?"
+  assign t_occasion_sub  = 'We will suggest a message'
+  assign t_message       = 'Message'
+  assign t_message_sub   = 'Edit our suggestion, or write your own'
+  assign t_clear         = 'Clear'
+  assign t_to_email      = "Recipient's email"
+  assign t_to_email_sub  = 'Optional. Leave it empty and we will send the gift card to you, so you can pass it on yourself'
+  assign t_send_on       = 'When should we send it?'
+  assign t_send_on_sub   = 'Choose today and it goes out right after payment'
+  assign t_email_error   = 'Please check the email address'
+  assign t_how           = 'How it works'
+  assign t_h1            = 'Choose an amount and write a message'
+  assign t_h2            = 'We email the gift card to them, or to you'
+  assign t_h3            = 'They choose the piece they love on noritamy.com'
+  assign t_how_note      = 'No expiry date · No fees · Use it more than once, the balance stays'
+  assign occ_labels      = 'Birthday,Anniversary,Holidays,Thank you,With love' | split: ','
+
+  assign gc_foreign = false
+  if cart.currency.iso_code != shop.currency
+    assign gc_foreign = true
+  endif
+-%}
+
+{%- comment -%}
+  Variant id -> price, formatted by Shopify so the card shows exactly what the
+  page shows. Read on `variant:update`; scraping the price node does not work
+  because the theme morphs that part of the DOM on every variant change.
+{%- endcomment -%}
+{%- capture gc_price_map -%}
+  {
+  {%- for v in gc_product.variants -%}
+    "{{ v.id }}": {{ v.price | money_without_trailing_zeros | json }}{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+  }
+{%- endcapture -%}
+
+<gift-card-recipient
+  class="gcr"
+  data-today="{{ today }}"
+  data-prices='{{ gc_price_map | strip_newlines | strip }}'
+  data-initial-variant="{{ gc_product.selected_or_first_available_variant.id }}"
+>
+
+  {%- comment -%} 5 · how it works {%- endcomment -%}
+  <section class="gcr__how">
+    <p class="gcr__how-title">{{ t_how }}</p>
+    <ol class="gcr__how-steps">
+      <li><span class="gcr__how-n">1</span><span>{{ t_h1 }}</span></li>
+      <li><span class="gcr__how-n">2</span><span>{{ t_h2 }}</span></li>
+      <li><span class="gcr__how-n">3</span><span>{{ t_h3 }}</span></li>
+    </ol>
+    <p class="gcr__how-note">{{ t_how_note }}</p>
+    {%- if gc_foreign -%}
+      <p class="gcr__how-note">The card holds {{ shop.currency }}. At checkout the balance is converted to your currency.</p>
+    {%- endif -%}
+  </section>
+
+  {%- comment -%}
+    The card, live. A real photo of the physical Noritamy card - brand and
+    title are baked into the shot, so only name + amount render as text.
+    The recipient's name appears below it as it is typed.
+  {%- endcomment -%}
+  <div class="gcr__card">
+    <img
+      class="gcr__card-img"
+      src="{{ 'gift-card-front.jpg' | asset_url }}"
+      width="1000"
+      height="653"
+      alt="Noritamy Gift Card"
+    >
+    <span class="gcr__card-line" aria-hidden="true"></span>
+    <span class="gcr__card-to" ref="previewName"></span>
+    {%- comment -%}
+      Server-rendered so the card is never blank on first paint. JS takes over
+      from here and repaints it on every variant:update.
+    {%- endcomment -%}
+    <span class="gcr__card-amount" ref="previewAmount">
+      {{- gc_product.selected_or_first_available_variant.price | money_without_trailing_zeros -}}
+    </span>
+  </div>
+
+  {%- comment -%}
+    Shopify REQUIRES a recipient email whenever this flag is set, so the flag is
+    disabled by default and gift-card-recipient.js enables it only once a valid
+    email has been typed. With no email, Shopify falls back to its normal
+    behaviour and sends the card to the buyer's checkout address - which is the
+    path for someone who knows their friend's phone but not their inbox.
+  {%- endcomment -%}
+  <input type="hidden" name="properties[__shopify_send_gift_card_to_recipient]" value="true" ref="sendFlag" disabled>
+  <input type="hidden" name="properties[__shopify_offset]" ref="offset">
+
+  {%- comment -%}
+    Mirror of the recipient's name under a name of our own.
+
+    Shopify consumes its native gift card properties (Recipient name, Recipient
+    email, Message, Send on) when it issues the card - they are stripped from
+    the line item and are blank by the time the notification renders. Our custom
+    properties are untouched, which is why Sender name and Occasion survived the
+    first test order and Recipient name did not.
+  {%- endcomment -%}
+  <input type="hidden" name="properties[Gift to]" ref="toNameMirror">
+
+  {%- comment -%} 1 · who it is for, and from {%- endcomment -%}
+  <div class="gcr__row">
+    <div class="gcr__field">
+      <label class="gcr__label" for="gcr-to-name-{{ section.id }}">{{ t_to_name }}</label>
+      <p class="gcr__sub">{{ t_to_name_sub }}</p>
+      <input
+        type="text"
+        id="gcr-to-name-{{ section.id }}"
+        name="properties[Recipient name]"
+        class="gcr__input"
+        maxlength="255"
+        autocomplete="off"
+        ref="toName"
+      >
+    </div>
+    <div class="gcr__field">
+      <label class="gcr__label" for="gcr-from-{{ section.id }}">{{ t_from_name }}</label>
+      <p class="gcr__sub">{{ t_from_name_sub }}</p>
+      <input
+        type="text"
+        id="gcr-from-{{ section.id }}"
+        name="properties[Sender name]"
+        class="gcr__input"
+        maxlength="255"
+        autocomplete="off"
+        ref="fromName"
+      >
+    </div>
+  </div>
+
+  {%- comment -%} 2 · occasion - seeds the message directly below it {%- endcomment -%}
+  <fieldset class="gcr__field">
+    <legend class="gcr__label">{{ t_occasion }}</legend>
+    <p class="gcr__sub">{{ t_occasion_sub }}</p>
+    <div class="gcr__chips">
+      {%- comment -%}
+        Nothing is pre-selected on purpose: a buyer who fills in nothing must not send a message they never wrote.
+      {%- endcomment -%}
+      {%- assign occasions = 'birthday,anniversary,holidays,thanks,love' | split: ',' -%}
+      {%- for occ in occasions -%}
+        <label class="gcr__chip">
+          <input
+            type="radio"
+            name="properties[Occasion]"
+            value="{{ occ }}"
+            class="gcr__chip-input"
+          >
+          <span class="gcr__chip-face">{{ occ_labels[forloop.index0] }}</span>
+        </label>
+      {%- endfor -%}
+    </div>
+  </fieldset>
+
+  {%- comment -%}
+    3 · the message, immediately under the occasion so the suggestion appears
+    the moment an occasion is picked. One suggestion per occasion.
+  {%- endcomment -%}
+  <div class="gcr__field">
+    <label class="gcr__label" for="gcr-message-{{ section.id }}">{{ t_message }}</label>
+    <p class="gcr__sub">{{ t_message_sub }}</p>
+    <textarea
+      id="gcr-message-{{ section.id }}"
+      name="properties[Message]"
+      class="gcr__input gcr__textarea"
+      maxlength="200"
+      rows="4"
+      ref="message"
+    ></textarea>
+    <div class="gcr__msg-bar">
+      <button type="button" class="gcr__clear" ref="clear">{{ t_clear }}</button>
+      <span class="gcr__counter"><span ref="count">0</span>/200</span>
+    </div>
+  </div>
+
+  {%- comment -%} 4 · how it reaches them {%- endcomment -%}
+  <div class="gcr__field">
+    <label class="gcr__label" for="gcr-email-{{ section.id }}">{{ t_to_email }}</label>
+    <p class="gcr__sub">{{ t_to_email_sub }}</p>
+    <input
+      type="email"
+      id="gcr-email-{{ section.id }}"
+      name="properties[Recipient email]"
+      class="gcr__input"
+      inputmode="email"
+      autocomplete="off"
+      dir="ltr"
+      ref="toEmail"
+    >
+    <p class="gcr__error" ref="emailError" data-message="{{ t_email_error | escape }}" hidden></p>
+  </div>
+
+  <div class="gcr__field">
+    <label class="gcr__label" for="gcr-send-{{ section.id }}">{{ t_send_on }}</label>
+    <p class="gcr__sub">{{ t_send_on_sub }}</p>
+    <input
+      type="date"
+      id="gcr-send-{{ section.id }}"
+      name="properties[Send on]"
+      class="gcr__input"
+      min="{{ today }}"
+      max="{{ max_send }}"
+      value="{{ today }}"
+      ref="sendOn"
+    >
+  </div>
+
+</gift-card-recipient>
+
+{% stylesheet %}
+  .gcr { display: flex; flex-direction: column; gap: 1.4rem; margin-block: var(--padding-lg, 1rem); }
+
+  /* -- the card: real photo of the physical one, text below --- */
+  .gcr__card {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 0; text-align: center;
+    max-inline-size: 340px; margin-inline: auto;
+  }
+  .gcr__card-img { display: block; inline-size: 100%; block-size: auto; border-radius: 8px; }
+  .gcr__card-line {
+    inline-size: 78%; block-size: 1px; background: var(--border-color, rgba(0,0,0,.12));
+    margin-block-start: .9rem;
+  }
+  .gcr__card-to {
+    min-height: 1.15em; font-size: 15px; font-weight: 600; letter-spacing: .02em;
+    margin-block-start: .6rem;
+  }
+  .gcr__card-amount {
+    margin-block-start: .15rem; font-size: 14px; letter-spacing: .02em;
+    font-variant-numeric: tabular-nums; color: #A8763F;
+  }
+
+  /* -- fields -------------------------------------------- */
+  .gcr__field { display: block; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+  .gcr__row { display: flex; gap: 1rem; align-items: stretch; }
+  .gcr__row > * { flex: 1 1 0; min-inline-size: 0; display: flex; flex-direction: column; }
+  /* the input hugs the bottom of its column, so the two fields line up even
+     when one sub-label wraps to a second line */
+  .gcr__row .gcr__input { margin-block-start: auto; }
+
+  .gcr__label {
+    display: block; padding: 0; margin: 0;
+    font-size: 15px; font-weight: 500; color: var(--color-foreground);
+  }
+  /* sub-label sits under the label, never under the input */
+  .gcr__sub {
+    margin: .2rem 0 .55rem; font-size: 12px; line-height: 1.5;
+    color: var(--color-foreground-muted);
+  }
+
+  .gcr__input {
+    width: 100%; padding: .7rem .85rem; font-family: inherit; font-size: 16px;
+    color: var(--color-input-text, inherit);
+    background: var(--color-input-background, transparent);
+    border: 1px solid var(--color-input-border, var(--color-border));
+    border-radius: var(--style-border-radius-inputs, 3px);
+    min-height: var(--minimum-touch-target, 44px);
+  }
+  .gcr__textarea { min-height: 6rem; resize: vertical; line-height: 1.65; }
+  .gcr__input:focus-visible { outline: 2px solid #C9A961; outline-offset: 1px; }
+  .gcr__input[aria-invalid='true'] { border-color: var(--color-error, #8B0000); }
+
+  .gcr__error { margin: .4rem 0 0; font-size: 12px; color: var(--color-error, #8B0000); }
+  .gcr__error[hidden] { display: none; }
+
+  /* -- occasion chips ------------------------------------ */
+  .gcr__chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .gcr__chip { cursor: pointer; }
+  .gcr__chip-input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .gcr__chip-face {
+    display: inline-block; padding: .5rem .85rem; font-size: 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-inputs, 3px);
+    transition: border-color .14s ease, background-color .14s ease, color .14s ease;
+  }
+  .gcr__chip-input:checked + .gcr__chip-face {
+    border-color: var(--color-foreground); background: var(--color-foreground);
+    color: var(--color-background);
+  }
+  .gcr__chip-input:focus-visible + .gcr__chip-face { outline: 2px solid #C9A961; outline-offset: 2px; }
+
+  /* -- message bar: clear + counter ----------------------- */
+  .gcr__msg-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .75rem; margin-top: .5rem; flex-wrap: wrap;
+  }
+  .gcr__clear {
+    padding: 0; font-family: inherit; font-size: 12px;
+    color: var(--color-foreground-muted); background: none; border: 0;
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  .gcr__clear:hover { color: var(--color-foreground); }
+  .gcr__counter { font-size: 12px; color: var(--color-foreground-muted); font-variant-numeric: tabular-nums; }
+
+  /* -- how it works -------------------------------------- */
+  .gcr__how {
+    padding: 1.1rem 1.2rem; border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-inputs, 3px);
+  }
+  .gcr__how-title {
+    margin: 0 0 .8rem; font-size: 11px; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--color-foreground-muted);
+  }
+  .gcr__how-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .65rem; }
+  .gcr__how-steps li { display: flex; gap: .7rem; align-items: flex-start; font-size: 14px; line-height: 1.55; }
+  .gcr__how-n {
+    flex: none; width: 21px; height: 21px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: #8C6C31; border: 1px solid #C9A961;
+    font-variant-numeric: tabular-nums;
+  }
+  .gcr__how-note {
+    margin: .9rem 0 0; padding-block-start: .75rem; font-size: 12px; line-height: 1.6;
+    color: var(--color-foreground-muted); border-block-start: 1px solid var(--color-border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gcr__chip-face { transition: none; }
+  }
+{% endstylesheet %}
+
+<script src="{{ 'gift-card-recipient.js' | asset_url }}" type="module"></script>

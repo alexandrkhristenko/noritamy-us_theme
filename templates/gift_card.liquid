@@ -36,10 +36,9 @@
       name="theme-color"
       content="{{ settings.color_schemes.scheme-1.settings.background }}"
     >
-    <link
-      rel="canonical"
-      href="{{ canonical_url }}"
-    >
+    {%- if canonical_url != blank -%}
+      <link rel="canonical" href="{{ canonical_url }}">
+    {%- endif -%}
 
     {%- if settings.favicon != blank -%}
       <link
@@ -108,112 +107,198 @@
     {{ 'template-giftcard.css' | asset_url | stylesheet_tag }}
   </head>
 
-  <body class="gift-card">
-    <header>
-      <div class="gift-card__text-wrapper">
-        <h2>{{ shop.name }}</h2>
-      </div>
-    </header>
+  {%- liquid
+    assign occasion   = gift_card.properties['Occasion'] | default: 'default'
+    assign sender     = gift_card.properties['Sender name']
 
-    <main class="gift-card__main">
-      <div class="gift-card__image-wrapper">
-        {%- if settings.logo != blank -%}
-          {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
-          {{
-            settings.logo
-            | image_url: width: 324
-            | image_tag: class: 'gift-card__image gift-card__image-border', alt: logo_alt
-          }}
-        {%- else %}
-          <img
-            class="gift-card__image"
-            src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
-            alt=""
-            height="200"
-            width="334"
-            loading="eager"
-          >
-        {%- endif %}
-      </div>
-      <div class="gift-card__price">
-        <h2>
-          {{ gift_card.balance | money_with_currency }}
-        </h2>
+    comment
+      With the recipient email optional, Shopify leaves gift_card.message and
+      gift_card.recipient empty whenever the buyer chose to forward the card
+      themselves. The buyer's own words are still on the order as line item
+      properties - read those, or the greeting silently disappears.
+    endcomment
+    assign msg = gift_card.message
+    if msg == blank
+      assign msg = gift_card.properties['Message']
+    endif
+
+    assign to_name = gift_card.recipient.name
+    if to_name == blank
+      assign to_name = gift_card.properties['Recipient name']
+    endif
+
+    comment
+      The buyer types these. Escape them, so nobody can put code on a noritamy.com page.
+    endcomment
+    assign msg = msg | escape
+    assign to_name = to_name | escape
+    assign sender = sender | escape
+
+    case occasion
+      when 'birthday'
+        assign occ_label = 'Happy Birthday'
+      when 'anniversary'
+        assign occ_label = 'Happy Anniversary'
+      when 'holidays'
+        assign occ_label = 'Happy Holidays'
+      when 'thanks'
+        assign occ_label = 'Thank You'
+      when 'love'
+        assign occ_label = 'With Love'
+      else
+        assign occ_label = 'A gift for you'
+    endcase
+
+    assign share_url    = canonical_url | default: gift_card.url
+    assign t_from       = sender | append: ' sent you a gift'
+    assign t_from_plain = 'You received a gift'
+    assign t_msg        = 'Your message'
+    assign t_code       = 'Gift card code'
+    assign t_copy       = 'Copy code'
+    assign t_copied     = 'Code copied'
+    assign t_balance    = 'Your balance'
+    assign t_keep       = 'Keep the link to this page. It always shows your current balance.'
+    assign t_how        = 'How to use it'
+    assign t_s1         = 'Choose a piece on noritamy.com'
+    assign t_s2         = 'Enter the code at checkout'
+    assign t_s3         = 'Use it more than once, the balance stays'
+    assign t_shop_h     = 'What to choose'
+    assign t_shop_all   = 'See all'
+    assign t_shop_cta   = 'Start choosing'
+    assign t_share_p    = 'Want to pass this gift on?'
+    assign t_share_b    = 'Send by email'
+    assign t_share_c    = 'Copy link'
+    assign t_share_ok   = 'Link copied'
+    assign t_expired    = 'This gift card is no longer active'
+    assign t_valid      = 'Valid until '
+    assign t_wallet     = 'Add to Apple Wallet'
+    assign mail_subject = 'A Noritamy gift card for you' | url_encode | replace: '+', '%20'
+    assign mail_body    = 'I sent you a Noritamy gift card. Open it here: ' | append: share_url | url_encode | replace: '+', '%20'
+
+    comment
+      The card holds the store currency. Visitors from other markets see its code, so the amount is clear.
+    endcomment
+    assign gc_show_currency = false
+    if localization.country.iso_code != 'US'
+      assign gc_show_currency = true
+    endif
+
+    assign gc_collection = collections['best-sellers']
+    if gc_collection.products.size == 0
+      assign gc_collection = collections.all
+    endif
+  -%}
+
+  <body class="gcp">
+    <div class="gcp__wrap">
+
+      {%- comment -%}
+        1 · the card itself. Deliberately quiet - light ground, hairline brass
+        rule, wide-tracked caps - matching the physical card design. The amount
+        and the "from" line sit on the panel below rather than on the card,
+        exactly as they do on the printed one.
+      {%- endcomment -%}
+      <section class="gcp__card-art">
+        <span class="gcp__brand">{{ shop.name }}</span>
+        <span class="gcp__giftcard">Gift Card</span>
+        <span class="gcp__rule" aria-hidden="true"></span>
+        <span class="gcp__occ">{{ occ_label }}</span>
+      </section>
+
+      <section class="gcp__lede">
+        {%- if to_name != blank -%}<div class="gcp__to">{{ to_name }},</div>{%- endif -%}
+        <h1 class="gcp__from">{% if sender != blank %}{{ t_from }}{% else %}{{ t_from_plain }}{% endif %}</h1>
+        <div class="gcp__amount">{{ gift_card.balance | money_without_trailing_zeros }}{% if gc_show_currency %} {{ gift_card.currency }}{% endif %}</div>
         {%- if gift_card.enabled == false or gift_card.expired -%}
-          <p class="gift-card__badge gift-card__badge--expired">{{ 'gift_cards.issued.expired' | t }}</p>
+          <p class="gcp__expired">{{ t_expired }}</p>
         {%- endif -%}
-      </div>
-      {% if gift_card.expires_on %}
-        {%- assign gift_card_expiration_date = gift_card.expires_on | date: '%B %e, %Y' -%}
-        <h4 class="gift-card__text-wrapper">
-          {{ 'gift_cards.issued.expiration_date' | t: expires_on: gift_card_expiration_date }}
-        </h4>
-      {% endif %}
-      <div class="gift-card__text-wrapper">
-        <h4>{{ 'gift_cards.issued.how_to_use_gift_card' | t }}</h4>
-        <h3
-          class="gift-card__code"
-        >
-          {{ gift_card.code | format_code }}
-        </h3>
-      </div>
-      <qr-code-image
-        class="gift-card__qr-code"
-        data-identifier="{{ gift_card.qr_identifier }}"
-        width="72"
-        height="72"
-        alt="{{ 'gift_cards.issued.qr_image_alt' | t }}"
-      ></qr-code-image>
-      <div class="gift-card__buttons buttons-container">
-        {%- if gift_card.pass_url -%}
-          <a
-            href="{{ gift_card.pass_url }}"
-            class="gift-card__buttons-full-width"
-          >
-            <img
-              src="{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}"
-              width="120"
-              height="40"
-              alt="{{ 'gift_cards.issued.add_to_apple_wallet' | t }}"
-              loading="lazy"
-            >
-          </a>
-        {%- endif -%}
-        <copy-to-clipboard-component
-          class="gift-card__buttons-full-width gift-card__copy-button"
-          text-to-copy="{{ gift_card.code }}"
-        >
-          <span
-            class="form__message visually-hidden"
-            ref="copySuccessMessage"
-            role="status"
-          >
-            <span class="svg-wrapper icon-success">
-              {{ 'icon-checkmark.svg' | inline_asset_content }}
-            </span>
-            {{ 'gift_cards.issued.copy_code_success' | t }}
-          </span>
-          <button
-            class="button gift-card__buttons-full-width"
-            on:click="/copyToClipboard"
-          >
-            {{ 'gift_cards.issued.copy_code' | t }}
-          </button>
-        </copy-to-clipboard-component>
-        <a
-          href="{{ shop.url }}"
-          class="gift-card__buttons-full-width button button-secondary"
-          target="_blank"
-          rel="noopener"
-          aria-describedby="a11y-new-window-message"
-        >
-          {{ 'gift_cards.issued.shop_link' | t }}
-        </a>
-      </div>
-    </main>
+      </section>
 
-    <div hidden>
-      <span id="a11y-new-window-message">{{ 'accessibility.new_window' | t }}</span>
+      {%- comment -%} 2 · the message - the reason the gift feels like one {%- endcomment -%}
+      {%- if msg != blank -%}
+        <section class="gcp__sec gcp__msg">
+          <p class="gcp__eyebrow">{{ t_msg }}</p>
+          <div class="gcp__msg-body">
+            {{ msg | newline_to_br }}
+            {%- if sender != blank -%}<div class="gcp__msg-sig">- {{ sender }}</div>{%- endif -%}
+          </div>
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} 3 · the code {%- endcomment -%}
+      <section class="gcp__sec">
+        <p class="gcp__eyebrow">{{ t_code }}</p>
+        <div class="gcp__code">{{ gift_card.code | format_code }}</div>
+
+        <copy-to-clipboard-component class="gcp__copy" text-to-copy="{{ gift_card.code }}">
+          <span class="gcp__copied visually-hidden" ref="copySuccessMessage" role="status">{{ t_copied }}</span>
+          <button class="gcp__btn gcp__btn--ghost" on:click="/copyToClipboard">{{ t_copy }}</button>
+        </copy-to-clipboard-component>
+
+        {%- if gift_card.pass_url != blank -%}
+          <a class="gcp__wallet" href="{{ gift_card.pass_url }}">{{ t_wallet }}</a>
+        {%- endif -%}
+
+        <div class="gcp__balance">
+          <span>{{ t_balance }}</span>
+          <b>{{ gift_card.balance | money_without_trailing_zeros }}{% if gc_show_currency %} {{ gift_card.currency }}{% endif %}</b>
+        </div>
+        <p class="gcp__keep">{{ t_keep }}</p>
+        {%- if gift_card.expires_on -%}
+          <p class="gcp__keep">{{ t_valid }}{{ gift_card.expires_on | date: '%B %e, %Y' }}</p>
+        {%- endif -%}
+      </section>
+
+      {%- comment -%} 4 · how {%- endcomment -%}
+      <section class="gcp__sec">
+        <p class="gcp__eyebrow">{{ t_how }}</p>
+        <ol class="gcp__steps">
+          <li><span class="gcp__step-n">1</span><span>{{ t_s1 }}</span></li>
+          <li><span class="gcp__step-n">2</span><span>{{ t_s2 }}</span></li>
+          <li><span class="gcp__step-n">3</span><span>{{ t_s3 }}</span></li>
+        </ol>
+      </section>
+
+      {%- comment -%}
+        5 · something to buy. The stock template offered one generic shop link;
+        this is the moment they are most likely to start choosing.
+      {%- endcomment -%}
+      {%- if gc_collection.products.size > 0 -%}
+        <section class="gcp__sec">
+          <div class="gcp__shop-head">
+            <h2>{{ t_shop_h }}</h2>
+            <a href="{{ routes.all_products_collection_url }}">{{ t_shop_all }}</a>
+          </div>
+          <div class="gcp__grid">
+            {%- for product in gc_collection.products limit: 4 -%}
+              <a class="gcp__card" href="{{ product.url }}">
+                {%- if product.featured_image -%}
+                  {{ product.featured_image | image_url: width: 420 | image_tag:
+                     loading: 'lazy', alt: product.featured_image.alt | default: product.title }}
+                {%- endif -%}
+                <span class="gcp__card-t">{{ product.title }}</span>
+                <span class="gcp__card-p">{{ product.price | money }}</span>
+              </a>
+            {%- endfor -%}
+          </div>
+          <a class="gcp__btn gcp__btn--primary" href="{{ routes.all_products_collection_url }}">{{ t_shop_cta }}</a>
+        </section>
+      {%- endif -%}
+
+      {%- comment -%} 6 · share {%- endcomment -%}
+      <section class="gcp__sec gcp__share">
+        <p>{{ t_share_p }}</p>
+        <a class="gcp__btn gcp__btn--ghost" href="mailto:?subject={{ mail_subject }}&amp;body={{ mail_body }}">{{ t_share_b }}</a>
+        <copy-to-clipboard-component class="gcp__copy" text-to-copy="{{ share_url }}">
+          <span class="gcp__copied visually-hidden" ref="copySuccessMessage" role="status">{{ t_share_ok }}</span>
+          <button class="gcp__btn gcp__btn--ghost" on:click="/copyToClipboard">{{ t_share_c }}</button>
+        </copy-to-clipboard-component>
+      </section>
+
+      <footer class="gcp__footer">
+        {{ shop.name }}<br>
+        <a href="mailto:hey@noritamy.com">hey@noritamy.com</a>
+      </footer>
     </div>
   </body>
 </html>

@@ -170,7 +170,8 @@ async function sync() {
   let changed = false;
 
   const wanted = config.enabled && config.available && config.variantId && !giftWasNotFree();
-  const hasOtherItems = cart.items.some((/** @type {any} */ item) => !isGiftLine(item));
+  // A gift card alone does not earn the free gift.
+  const hasOtherItems = cart.items.some((/** @type {any} */ item) => !isGiftLine(item) && !item.gift_card);
 
   // Remove gift lines that should not be there: feature off, gift sold out or replaced by
   // another product in the settings, or nothing else left in the cart. Keep at most one.
